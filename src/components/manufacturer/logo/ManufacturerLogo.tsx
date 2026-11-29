@@ -158,7 +158,8 @@ export const ManufacturerLogo = ({
         // Brand ink where it survives the theme it is painted on, the text colour where it does not.
         { color: asset.color?.dark ?? "text.primary" },
         (theme) => theme.applyStyles("light", { color: asset.color?.light ?? "text.primary" }),
-        { "& svg": { ...artwork, display: "block" } },
+        // An SVG can set its brand colour for standalone previews. Inherit the themed ink here.
+        { "& > svg": { ...artwork, display: "block", color: "inherit" } },
       ]}
       // Build-time assets from this repository, never user input.
       dangerouslySetInnerHTML={{ __html: asset.inlineSvg ?? "" }}
