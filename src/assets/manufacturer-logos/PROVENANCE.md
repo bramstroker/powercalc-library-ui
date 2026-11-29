@@ -39,11 +39,13 @@ trademark of each manufacturer; vectorised with potrace
 | `greenwave.svg`       | greenwave       | two-tone                                | square                                    | trademark of the manufacturer            |
 | `hifree.svg`          | hifree          | monochrome, single ink                  | square                                    | trademark of the manufacturer            |
 | `innr.svg`            | innr            | monochrome, single ink                  | square                                    | trademark of the manufacturer            |
+| `kauf.svg`            | kauf            | monochrome, single ink                  | square                                    | trademark of the manufacturer            |
 | `kobi.svg`            | kobi            | full colour (square), two-tone (wide)   | square + wide                             | trademark of the manufacturer            |
 | `ledworks.svg`        | ledworks        | two-tone                                | square                                    | trademark of the manufacturer            |
 | `lexman.svg`          | lexman          | two-tone                                | square                                    | trademark of the manufacturer            |
 | `lightinginside.svg`  | lightinginside  | monochrome, single ink                  | square                                    | trademark of the manufacturer            |
 | `lindby.svg`          | lindby          | monochrome, single ink                  | square                                    | trademark of the manufacturer            |
+| `linptech.svg`        | linptech        | monochrome, single ink                  | square                                    | trademark of the manufacturer            |
 | `lsc.svg`             | lsc             | full colour                             | square                                    | trademark of the manufacturer            |
 | `luedd.svg`           | luedd           | full colour                             | square                                    | trademark of the manufacturer            |
 | `lumiman.svg`         | lumiman         | monochrome, single ink                  | square + wide                             | trademark of the manufacturer            |
@@ -72,6 +74,9 @@ Source artwork for the 2026-08 batch: [Antela manufacturer site](https://www.ant
 
 SwitchBot square artwork: [WebCatalog](https://cdn-1.webcatalog.io/catalog/switchbot/switchbot-social-preview.png?v=1785717142747), vectorised once per ink. Wide lockup: [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:SwitchBoot_logo.svg), Public domain (`PD-textlogo`).
 
+Kauf source: [site icon](https://kaufha.com/wp-content/uploads/2021/07/home-modern1.png).
+Linptech source: [site header wordmark](https://www.linptech.com/wp-content/themes/linptech2020/images/logo-header.png).
+
 ## Wikimedia Commons
 
 Source: <https://commons.wikimedia.org> — per file, below
@@ -80,6 +85,7 @@ Source: <https://commons.wikimedia.org> — per file, below
 | ------------------- | ------------- | --------------------------------------- | ------------------------------------------ | ------------- |
 | `apc.svg`           | apc           | two-tone                                | square + wide                              | Public domain |
 | `bang-olufsen.svg`  | bang olufsen  | monochrome                              | square + wide                              | Public domain |
+| `canon.svg`         | canon         | monochrome                              | square                                     | Public domain (`PD-textlogo`) |
 | `cree.svg`          | cree          | monochrome                              | square                                     | Public domain |
 | `dyson.svg`         | dyson         | monochrome                              | square                                     | Public domain |
 | `eglo.svg`          | eglo          | full colour                             | square                                     | Public domain |
@@ -101,7 +107,11 @@ Source: <https://commons.wikimedia.org> — per file, below
 | `tp-link.svg`       | tp-link       | monochrome                              | square + wide                              | Public domain |
 | `tripp-lite.svg`    | tripp lite    | monochrome                              | square                                     | Public domain |
 | `trust.svg`         | trust         | two-tone                                | square                                     | Public domain |
+| `ubiquiti.svg`      | ubiquiti      | monochrome                              | square                                     | Public domain (`PD-textlogo`) |
 | `velux.svg`         | velux         | full colour                             | square                                     | Public domain |
+
+Source artwork: [Canon wordmark](https://commons.wikimedia.org/wiki/File:Canon_wordmark.svg)
+and [Ubiquiti U mark](https://commons.wikimedia.org/wiki/File:Ubiquiti_Logo_2023.svg).
 
 ## Supplied by the maintainer
 
@@ -175,6 +185,8 @@ trademark of each manufacturer; taken from the brand's own site
 
 ELRO source: <https://www.elro.eu/static/version1787833378/frontend/Elro/b2c/en_US/images/logo.svg>
 
+Ledisons source: [site header wordmark](https://www.ledisons.nl/media/4d/42/e1/1701077547/logo_%281%29.svg?ts=1768565322).
+
 | File            | Manufacturer | Rendering                             | Shapes                                     | Licence                       |
 | --------------- | ------------ | ------------------------------------- | ------------------------------------------ | ----------------------------- |
 | `aqara.svg`     | aqara        | monochrome                            | square                                     | trademark of the manufacturer |
@@ -185,6 +197,7 @@ ELRO source: <https://www.elro.eu/static/version1787833378/frontend/Elro/b2c/en_
 | `govee.svg`     | govee        | monochrome                            | square                                     | trademark of the manufacturer |
 | `inovelli.svg`  | inovelli     | monochrome                            | square                                     | trademark of the manufacturer |
 | `laundrify.svg` | laundrify    | full colour (square), two-tone (wide) | square + wide                              | trademark of the manufacturer |
+| `ledisons.svg`  | ledisons     | monochrome                            | square                                     | trademark of the manufacturer |
 | `linkind.svg`   | linkind      | monochrome                            | square                                     | trademark of the manufacturer |
 | `malmbergs.svg` | malmbergs    | monochrome                            | square                                     | trademark of the manufacturer |
 | `nanoleaf.svg`  | nanoleaf     | two-tone                              | square + wide                              | trademark of the manufacturer |
