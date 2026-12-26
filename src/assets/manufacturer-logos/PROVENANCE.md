@@ -11,7 +11,7 @@ Traced entries were vectorised from a bitmap. Those marked `single ink` carry on
 any second colour in the original is lost; the rest were traced once per ink and keep both.
 
 The following manufacturers ship a `<slug>.wide.svg` with the full lockup, because their square file is either
-cropped to the mark or a different file entirely: `antela`, `apc`, `apollo-automation`, `bang-olufsen`, `belkin`, `everspring`, `ewelink`, `fibaro`, `forever-light`, `gledopto`, `hornbach`, `kobi`, `laundrify`, `ledvance`, `lumiman`, `mercator-ikuu`, `mueller-licht`, `nanoleaf`, `netatmo`, `philips`, `reolink`, `roborock`, `sagemcom`, `signify`, `switchbot`, `sylvania`, `third-reality`, `tp-link`, `zengge`.
+cropped to the mark or a different file entirely: `antela`, `apc`, `apollo-automation`, `bang-olufsen`, `belkin`, `everspring`, `ewelink`, `fibaro`, `forever-light`, `ggmm`, `gledopto`, `hornbach`, `kobi`, `laundrify`, `ledvance`, `lg`, `lumiman`, `mercator-ikuu`, `mueller-licht`, `nanoleaf`, `netatmo`, `philips`, `reolink`, `roborock`, `sagemcom`, `signify`, `switchbot`, `sylvania`, `third-reality`, `tp-link`, `zengge`.
 
 ## Traced from a raster
 
@@ -69,6 +69,7 @@ trademark of each manufacturer; vectorised with potrace
 | `youless.svg`         | youless         | monochrome, single ink                  | square                                    | trademark of the manufacturer            |
 | `zemismart.svg`       | zemismart       | monochrome, single ink                  | square                                    | trademark of the manufacturer            |
 | `zengge.svg`          | zengge          | full colour                             | square + wide (square from `zengge-mark`) | trademark of the manufacturer            |
+| `zooz.svg`            | zooz            | monochrome, single ink                  | square                                    | trademark of the manufacturer            |
 
 Source artwork for the 2026-08 batch: [Antela manufacturer site](https://www.antelaglobal.com/cdn/shop/files/ANTELA_LOGO.png?v=1680858853&width=1200), [Forever Light press downloads](https://www.foreverlight.pl/products/instructions-technical-drawings-certificates-logos/), [HiFree product manual](https://m.media-amazon.com/images/I/811n%2BteC5bL.pdf), [Kobi manufacturer site](https://kobi.pl/wp-content/uploads/2018/12/logo-lt.png), Megos and Sagemcom artwork supplied by the maintainer, [Smartmi manufacturer site](https://smartmi.io/cdn/shop/files/smartmi-logo_1200x1200.png?v=1661392656), [Sunco manufacturer site](https://sunco.com/cdn/shop/files/Sunco_Lighting_Logo_1092x320_119d4bf3-239e-46cc-9036-42a51873b78b.png?v=1701453762&width=1092), and [Sylstar product manual](https://m.media-amazon.com/images/I/B1uUfFFDMQL.pdf).
 
@@ -76,6 +77,8 @@ SwitchBot square artwork: [WebCatalog](https://cdn-1.webcatalog.io/catalog/switc
 
 Kauf source: [site icon](https://kaufha.com/wp-content/uploads/2021/07/home-modern1.png).
 Linptech source: [site header wordmark](https://www.linptech.com/wp-content/themes/linptech2020/images/logo-header.png).
+
+Zooz source: [manufacturer header wordmark](https://www.getzooz.com/wp-content/uploads/2022/03/zooz-logo-1.png).
 
 ## Wikimedia Commons
 
@@ -97,6 +100,7 @@ Source: <https://commons.wikimedia.org> — per file, below
 | `ikea.svg`          | ikea          | full colour                             | square                                     | Public domain |
 | `intelbras.svg`     | intelbras     | monochrome                              | square                                     | Public domain |
 | `ledvance.svg`      | ledvance      | full colour                             | square + wide                              | Public domain |
+| `lg.svg`            | lg            | full colour (square), two-tone (wide)   | square + wide                              | Public domain (`PD-textlogo`) |
 | `lidl.svg`          | lidl          | full colour                             | square                                     | Public domain |
 | `moes.svg`          | moes          | monochrome                              | square                                     | CC BY-SA 4.0  |
 | `osram.svg`         | osram         | monochrome                              | square                                     | Public domain |
@@ -112,6 +116,8 @@ Source: <https://commons.wikimedia.org> — per file, below
 
 Source artwork: [Canon wordmark](https://commons.wikimedia.org/wiki/File:Canon_wordmark.svg)
 and [Ubiquiti U mark](https://commons.wikimedia.org/wiki/File:Ubiquiti_Logo_2023.svg).
+
+LG source: [LG logo (2014)](https://commons.wikimedia.org/wiki/File:LG_logo_(2014).svg). The square uses the emblem and the wide version themes the grey lettering.
 
 ## Supplied by the maintainer
 
@@ -187,6 +193,8 @@ ELRO source: <https://www.elro.eu/static/version1787833378/frontend/Elro/b2c/en_
 
 Ledisons source: [site header wordmark](https://www.ledisons.nl/media/4d/42/e1/1701077547/logo_%281%29.svg?ts=1768565322).
 
+WiiM source: [manufacturer wordmark](https://www.wiimhome.com/assets/wiimLogo-CafusUd-.svg).
+
 | File            | Manufacturer | Rendering                             | Shapes                                     | Licence                       |
 | --------------- | ------------ | ------------------------------------- | ------------------------------------------ | ----------------------------- |
 | `aqara.svg`     | aqara        | monochrome                            | square                                     | trademark of the manufacturer |
@@ -207,7 +215,17 @@ Ledisons source: [site header wordmark](https://www.ledisons.nl/media/4d/42/e1/1
 | `nuki.svg`      | nuki         | two-tone                              | square                                     | trademark of the manufacturer |
 | `reolink.svg`   | reolink      | monochrome                            | square + wide (square from `reolink-mark`) | trademark of the manufacturer |
 | `tuya.svg`      | tuya         | full colour                           | square                                     | trademark of the manufacturer |
+| `wiim.svg`      | wiim         | monochrome                            | square                                     | trademark of the manufacturer |
 | `wiz.svg`       | wiz          | monochrome                            | square                                     | trademark of the manufacturer |
+
+## Manufacturer manuals
+
+GGMM artwork from the cover of the [E3 Setup Guide](https://techplatoon.com.bd/wp-content/uploads/2017/12/E3_Guide.pdf#page=1).
+The square uses the symbol and the wide version preserves the stacked wordmark.
+
+| File       | Manufacturer | Rendering  | Shapes        | Licence                       |
+| ---------- | ------------ | ---------- | ------------- | ----------------------------- |
+| `ggmm.svg` | ggmm         | monochrome | square + wide | trademark of the manufacturer |
 
 ## Manufacturer press kit
 
