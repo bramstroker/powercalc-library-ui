@@ -22,7 +22,7 @@ export const DeviceComparison = ({
 }: ComparisonData) => {
   const plugs = group === "smart-plugs" || group === "zigbee-vs-wifi";
   const vacuums = group === "robot-vacuums";
-  const powerLabel = plugs ? "Off" : vacuums ? "Docked idle" : "Standby";
+  const powerLabel = plugs ? "Off" : "Standby";
   const hue = group === "philips-hue";
   const lights = hue || group === "ikea-vs-hue" || group === "smart-bulbs";
   const [socket, setSocket] = useState("");
@@ -331,11 +331,9 @@ export const DeviceComparison = ({
           : vacuums
             ? "Annual energy assumes 24 hours a day at full charge on the dock."
             : "Annual energy assumes 24 hours a day in standby."}{" "}
-        {lights
+        {lights || vacuums
           ? "We exclude estimated standby values and profiles linked to other models. "
-          : vacuums
-            ? "We include only profiles with a measured docked idle value and exclude linked profiles. "
-            : ""}
+          : ""}
         We multiply watts by hours per day and 365 days, then divide by 1,000 to get kWh. Costs use
         your price per kWh. Contributors use different meters and test conditions. Open a device to
         check its measurement details.

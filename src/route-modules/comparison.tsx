@@ -30,14 +30,11 @@ const loadComparison = async ({ params }: LoaderFunctionArgs) => {
   const { powerProfiles } = await queryClient.ensureQueryData(libraryQuery());
   const lights = ["philips-hue", "smart-bulbs", "ikea-vs-hue"].includes(group);
   const devices = powerProfiles.flatMap((profile) => {
-    if (!belongsToComparison(profile, group)) return [];
-    const standby = group === "robot-vacuums" ? profile.dockedIdlePower : profile.standbyPower;
-    if (standby == null) return [];
+    if (profile.standbyPower == null || !belongsToComparison(profile, group)) return [];
     return [
       {
         ...deviceLink(profile),
-        standby,
-        estimated: group !== "robot-vacuums" && Boolean(profile.standbyPowerEstimated),
+        standby: profile.standbyPower,
         on: profile.standbyPowerOn,
         voltage: profile.mainsVoltage,
         sockets: lights ? profile.deviceSpecs?.socket : undefined,

@@ -61,20 +61,6 @@ describe("mapToBasePowerProfile", () => {
     });
   });
 
-  it("keeps docked idle power separate from empty dock standby", () => {
-    const model = createModel({
-      device_type: "vacuum_robot",
-      standby_power: 0.3,
-      docked_idle_power: 2,
-    });
-    const profile = mapToBasePowerProfile(model, manufacturer, usageStats);
-    expect(profile.standbyPower).toBe(0.3);
-    expect(profile.dockedIdlePower).toBe(2);
-    expect(
-      mapToBasePowerProfile(createModel(), manufacturer, usageStats).dockedIdlePower,
-    ).toBeUndefined();
-  });
-
   it("keeps the aliases as a list", () => {
     const profile = mapToBasePowerProfile(createModel(), manufacturer, usageStats);
 

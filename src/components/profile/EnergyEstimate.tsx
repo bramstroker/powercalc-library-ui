@@ -10,8 +10,7 @@ import { PriceField } from "../shared/PriceField";
 export const EnergyEstimate = ({ profile }: { profile: PowerProfile }) => {
   const { price, annualCost, updatePrice } = useElectricityPrice();
   const group = comparisonGroup(profile);
-  const docked = group === "robot-vacuums" ? profile.dockedIdlePower : undefined;
-  const standby = docked ?? profile.standbyPower;
+  const standby = profile.standbyPower;
   const on = hasSwitchStates(profile) ? profile.standbyPowerOn : undefined;
   const plug = isPlug(profile);
   const self = plug || profile.onlySelfUsage || on != null;
@@ -20,9 +19,9 @@ export const EnergyEstimate = ({ profile }: { profile: PowerProfile }) => {
   const states = [];
   if (standby != null)
     states.push({
-      label: docked != null ? "Docked idle" : on != null || plug ? "Switched off" : "Standby",
+      label: on != null || plug ? "Switched off" : "Standby",
       watts: standby,
-      estimated: docked == null && profile.standbyPowerEstimated,
+      estimated: profile.standbyPowerEstimated,
     });
   if (on != null) states.push({ label: "Switched on", watts: on, estimated: false });
 
@@ -46,8 +45,8 @@ export const EnergyEstimate = ({ profile }: { profile: PowerProfile }) => {
       {states.length > 0 && (
         <>
           <Typography variant="body2" color="text.secondary">
-            {docked != null &&
-              "This includes the fully charged robot and station. The profile’s standby field can refer to the empty dock. "}
+            {group === "robot-vacuums" &&
+              "Standby includes the fully charged robot resting on its idle dock. "}
             {states.length > 1
               ? "Compare a full year switched off with a full year switched on."
               : "This estimate assumes 24 hours a day in this state for 365 days."}

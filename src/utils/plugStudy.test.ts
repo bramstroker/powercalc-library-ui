@@ -65,26 +65,17 @@ describe("comparison membership", () => {
     expect(belongsToComparison(strip, "smart-bulbs")).toBe(false);
     expect(belongsToComparison({ ...light, name: "WiZ" }, "ikea-vs-hue")).toBe(false);
   });
-  it("uses only documented docked idle readings, including profiles with no empty dock value", () => {
-    const robot = {
-      ...light,
-      deviceType: DeviceType.VACUUM_ROBOT,
-      modelId: "NewRobot",
-      standbyPower: 0.3,
-      dockedIdlePower: 2,
-    };
+  it("requires measured standby for a fully charged robot on its dock", () => {
+    const robot = { ...light, deviceType: DeviceType.VACUUM_ROBOT, standbyPower: 2 };
     expect(belongsToComparison(robot, "robot-vacuums")).toBe(true);
-    expect(belongsToComparison({ ...robot, standbyPower: null }, "robot-vacuums")).toBe(true);
     expect(belongsToComparison({ ...robot, standbyPowerEstimated: true }, "robot-vacuums")).toBe(
-      true,
+      false,
     );
     expect(belongsToComparison({ ...robot, linkedProfile: "other/robot" }, "robot-vacuums")).toBe(
       false,
     );
-    for (const watts of [undefined, 0, -1, NaN, Infinity]) {
-      expect(belongsToComparison({ ...robot, dockedIdlePower: watts }, "robot-vacuums")).toBe(
-        false,
-      );
+    for (const watts of [null, 0, -1, NaN, Infinity]) {
+      expect(belongsToComparison({ ...robot, standbyPower: watts }, "robot-vacuums")).toBe(false);
     }
   });
   it("limits the radio comparison to distinct 230 V models and a single target radio", () => {

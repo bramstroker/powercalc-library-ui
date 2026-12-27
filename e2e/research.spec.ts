@@ -62,15 +62,14 @@ test.beforeEach(async ({ page }) => {
                 id: "NewRobot",
                 name: "Cleaner",
                 device_type: "vacuum_robot",
-                standby_power: 0.3,
-                docked_idle_power: 2,
+                standby_power: 2,
               },
               {
                 ...bulb,
-                id: "QSP51-01",
+                id: "EmptyDock",
                 name: "Empty dock only",
                 device_type: "vacuum_robot",
-                standby_power: 0.3,
+                standby_power: undefined,
               },
             ],
           },
@@ -130,9 +129,7 @@ test("keeps peak watts separate from standby costs and filters the light ranking
   await expect(rows.first()).toContainText("Tradfri");
 });
 
-test("compares new vacuum profiles by docked idle power and skips empty dock readings", async ({
-  page,
-}) => {
+test("compares robot standby and skips profiles without a docked measurement", async ({ page }) => {
   await page.goto("/compare/robot-vacuums");
   const rows = page.locator("tbody tr");
   await expect(rows).toHaveCount(1);
@@ -140,7 +137,8 @@ test("compares new vacuum profiles by docked idle power and skips empty dock rea
   await expect(rows).toContainText("17.52 kWh");
   await rows.getByRole("link", { name: /Cleaner/ }).click();
   const estimate = page.locator('section[aria-labelledby="annual-energy"]');
-  await expect(estimate).toContainText("Docked idle · 2 W");
+  await expect(estimate).toContainText("Standby · 2 W");
+  await expect(estimate).toContainText("fully charged robot");
   await expect(estimate).toContainText("17.52 kWh");
   await expect(estimate.getByRole("link")).toHaveAttribute("href", "/compare/robot-vacuums");
 });

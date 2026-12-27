@@ -93,7 +93,6 @@ export type PowerProfile = {
   calculationStrategy: CalculationStrategy;
   standbyPower: number | null;
   standbyPowerOn?: number;
-  dockedIdlePower?: number;
   maxPower?: number | null;
   authors: Author[];
   subProfileCount: number;

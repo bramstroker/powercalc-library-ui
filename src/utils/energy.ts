@@ -28,13 +28,6 @@ const isHue = (profile: PowerProfile) =>
   profile.manufacturer.dirName === "signify" && /^(?:Philips )?Hue\b/i.test(profile.name);
 
 export const comparisonGroup = (profile: PowerProfile): ComparisonGroup | null => {
-  // Standby can describe the empty dock, so only use the dedicated measurement.
-  if (profile.deviceType === DeviceType.VACUUM_ROBOT) {
-    const watts = profile.dockedIdlePower;
-    return !profile.linkedProfile && watts != null && Number.isFinite(watts) && watts > 0
-      ? "robot-vacuums"
-      : null;
-  }
   if (profile.standbyPower == null) return null;
   // USB adaptors can also have the plug form factor. Only compare documented mains supplies.
   if (
@@ -45,6 +38,12 @@ export const comparisonGroup = (profile: PowerProfile): ComparisonGroup | null =
   )
     return "smart-plugs";
   if (!profile.standbyPowerEstimated && !profile.linkedProfile) {
+    if (
+      profile.deviceType === DeviceType.VACUUM_ROBOT &&
+      Number.isFinite(profile.standbyPower) &&
+      profile.standbyPower > 0
+    )
+      return "robot-vacuums";
     if (profile.deviceType === DeviceType.LIGHT) {
       if (isHue(profile)) return "philips-hue";
       if (profile.deviceSpecs?.formFactor === "bulb") return "smart-bulbs";

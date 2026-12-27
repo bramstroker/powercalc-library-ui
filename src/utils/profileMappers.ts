@@ -77,7 +77,6 @@ export const mapToBasePowerProfile = (
     maxPower: model.max_power !== undefined && model.max_power > 0 ? model.max_power : null,
     standbyPower: model.standby_power ?? null,
     standbyPowerOn: model.standby_power_on,
-    dockedIdlePower: model.docked_idle_power,
     authors: (model.authors ?? []).map((author) => ({
       name: author.name,
       email: author.email,

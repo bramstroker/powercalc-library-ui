@@ -41,7 +41,7 @@ export const comparisons = {
     title: "Robot vacuum standby power when docked",
     description:
       "Compare the power used by a fully charged robot vacuum and its dock between cleaning sessions. Estimate the annual cost at your electricity price.",
-    note: "We use the docked idle value from each profile. The standby field can refer to an empty dock. Cleaning, active charging, washing and drying are excluded.",
+    note: "Standby covers the fully charged robot and idle station together. It excludes active charging, cleaning, emptying, washing and drying.",
   },
   "echo-vs-nest": {
     label: "Echo vs Nest",
