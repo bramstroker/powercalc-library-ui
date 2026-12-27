@@ -1,11 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
-import {
-  fetchDownloadLinks,
-  fetchPlots,
-  fetchProfileJson,
-  fetchSubProfiles,
-} from "../api/profileDetails.api";
+import { fetchDownloadLinks, fetchProfileJson } from "../api/profileDetails.api";
 import type { PowerProfile } from "../types/PowerProfile";
 
 const profileKey = (profile: PowerProfile) => [profile.manufacturer.dirName, profile.modelId];
@@ -22,14 +17,8 @@ export const profileFilesQuery = (profile: PowerProfile) =>
     queryFn: () => fetchDownloadLinks(profile),
   });
 
-export const subProfilesQuery = (profile: PowerProfile) =>
+export const graphFilesQuery = (profile: PowerProfile) =>
   queryOptions({
-    queryKey: ["profile-sub-profiles", ...profileKey(profile)],
-    queryFn: () => fetchSubProfiles(profile),
-  });
-
-export const profilePlotsQuery = (profile: PowerProfile) =>
-  queryOptions({
-    queryKey: ["profile-plots", ...profileKey(profile)],
-    queryFn: () => fetchPlots(profile),
+    queryKey: ["profile-graph-files", ...profileKey(profile)],
+    queryFn: () => fetchDownloadLinks(profile, true),
   });

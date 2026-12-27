@@ -274,6 +274,19 @@ describe("mapToBasePowerProfile", () => {
     expect(profile.mainsVoltage).toBeNull();
   });
 
+  it("preserves UTC for legacy timestamps and respects explicit offsets", () => {
+    const profile = mapToBasePowerProfile(
+      createModel({
+        updated_at: "2026-12-26T09:50:43",
+        measurement_updated_at: "2026-12-26T10:50:43+01:00",
+      }),
+      manufacturer,
+      usageStats,
+    );
+    expect(profile.updatedAt?.toISOString()).toBe("2026-12-26T09:50:43.000Z");
+    expect(profile.measurementUpdatedAt?.toISOString()).toBe("2026-12-26T09:50:43.000Z");
+  });
+
   it("maps the measurement date separately from the profile update date", () => {
     const model = createModel({ measurement_updated_at: "2024-05-03T09:11:32Z" });
 

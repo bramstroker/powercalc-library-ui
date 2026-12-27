@@ -157,14 +157,20 @@ test("stacks the Explore navigation within the phone viewport", async ({ page })
 
 test("keeps the profile within the phone viewport", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
-  await expect(page.getByRole("heading", { name: "Signify LCA001", level: 1 })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Philips Hue White and Color Ambiance A60", level: 1 }),
+  ).toBeVisible();
 
-  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-  }));
-
-  expect(scrollWidth).toBe(clientWidth);
+  await expect(
+    page
+      .getByRole("region", { name: "External resources" })
+      .getByRole("link", { name: /Blakadder/ }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    ),
+  ).toBe(0);
 });
 
 test("starts a newly navigated page at the top", async ({ page }) => {
@@ -193,14 +199,19 @@ test("starts a newly navigated page at the top", async ({ page }) => {
 test("groups the profile attributes into sections", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
 
+  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
   const groups = page.getByTestId("attribute-group");
   // allInnerTexts does not auto-wait, so settle on the rendered page first.
   await expect(groups.first()).toBeVisible();
 
-  const headings = (await groups.allInnerTexts()).map((text) => text.split("\n")[0]);
+  const headings = await groups.locator("h2").allTextContents();
 
-  // The overline variant uppercases the headings in CSS.
-  expect(headings).toEqual(["DEVICE", "POWER", "MEASUREMENT", "LIBRARY"]);
+  expect(headings.map((text) => text.trim())).toEqual([
+    "Power",
+    "Measurement",
+    "Library",
+    "Device",
+  ]);
   await expect(page.getByRole("heading", { name: "Device", level: 2, exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Power", level: 2, exact: true })).toBeVisible();
 
@@ -230,14 +241,9 @@ test("keeps every profile tab reachable", async ({ page }) => {
 
   await page.goto("/profiles/signify/LCA001");
 
-  const resources = page.getByRole("region", { name: "External resources" });
-  await expect(resources.getByRole("link", { name: /Blakadder/ })).toBeVisible();
-  expect(await resources.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.getByRole("tab", { name: "Graphs" }).click();
-  await expect(
-    page.getByRole("tabpanel", { name: "Graphs" }).getByText("Brightness", { exact: true }),
-  ).toBeVisible();
-  await expect(resources).toBeVisible();
+
+  await expect(page.getByRole("tabpanel").getByText("Brightness", { exact: true })).toBeVisible();
 });
 
 test("shows readable sensor categories and counts below the chart", async ({ page }) => {

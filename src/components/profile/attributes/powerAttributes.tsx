@@ -1,10 +1,8 @@
-import BoltIcon from "@mui/icons-material/Bolt";
-import ElectricalServicesIcon from "@mui/icons-material/ElectricalServices";
-import LightModeIcon from "@mui/icons-material/LightMode";
 import Typography from "@mui/material/Typography";
 
 import type { PowerProfile } from "../../../types/PowerProfile";
 import { hasSwitchStates, isPlug } from "../../../utils/energy";
+import { colorModeLabel, humanizeIdentifier } from "../../../utils/profilePresentation";
 
 import { watts } from "./AttributeRenderers";
 import type { ProfileAttribute } from "./types";
@@ -13,14 +11,12 @@ export const createPowerAttributes = (profile: PowerProfile): ProfileAttribute[]
   {
     label: "Max power",
     value: profile.maxPower,
-    icon: BoltIcon,
     group: "power",
     render: watts,
   },
   {
     label: "Power range",
     value: profile.powerRange?.min,
-    icon: BoltIcon,
     group: "power",
     render: () =>
       profile.powerRange ? watts(`${profile.powerRange.min} – ${profile.powerRange.max}`) : null,
@@ -28,7 +24,6 @@ export const createPowerAttributes = (profile: PowerProfile): ProfileAttribute[]
   {
     label: "Rated power",
     value: profile.deviceSpecs?.ratedPower,
-    icon: BoltIcon,
     group: "power",
     render: (value) => (
       <>
@@ -42,14 +37,12 @@ export const createPowerAttributes = (profile: PowerProfile): ProfileAttribute[]
   {
     label: "Maximum load",
     value: isPlug(profile) ? null : profile.deviceSpecs?.maxLoadWatts,
-    icon: ElectricalServicesIcon,
     group: "power",
     render: watts,
   },
   {
     label: "Light output",
     value: profile.deviceSpecs?.lumens,
-    icon: LightModeIcon,
     group: "power",
     render: (value) => (
       <>
@@ -66,15 +59,33 @@ export const createPowerAttributes = (profile: PowerProfile): ProfileAttribute[]
   {
     label: "Standby power",
     value: profile.standbyPower,
-    icon: BoltIcon,
     group: "power",
     render: watts,
   },
   {
     label: "Standby power on",
     value: hasSwitchStates(profile) ? null : profile.standbyPowerOn,
-    icon: BoltIcon,
     group: "power",
     render: watts,
+  },
+  {
+    label: "Calculation strategy",
+    value: profile.calculationStrategy,
+    group: "power",
+    filterKey: "calculationStrategy",
+    display: humanizeIdentifier,
+  },
+  {
+    label: "Connected load",
+    value: profile.onlySelfUsage ? "Excluded" : null,
+    group: "power",
+  },
+  {
+    label: "Color modes",
+    value: profile.colorModes,
+    group: "power",
+    filterKey: "colorMode",
+    stackValues: true,
+    display: colorModeLabel,
   },
 ];

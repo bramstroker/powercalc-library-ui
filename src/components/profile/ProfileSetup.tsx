@@ -1,7 +1,15 @@
+import CloseIcon from "@mui/icons-material/Close";
 import DownloadIcon from "@mui/icons-material/Download";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import HomeIcon from "@mui/icons-material/Home";
-import { Box, Button, Collapse, Paper, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  IconButton,
+  Typography,
+} from "@mui/material";
 import { lazy, Suspense, useState } from "react";
 
 import type { PowerProfile } from "../../types/PowerProfile";
@@ -12,52 +20,69 @@ const ProfileSetupDetails = lazy(() =>
   import("./ProfileSetupDetails").then((module) => ({ default: module.ProfileSetupDetails })),
 );
 
-export type ProfileSetupProps = {
+export const ProfileSetup = ({
+  profile,
+  selected,
+}: {
   profile: PowerProfile;
-};
-
-export const ProfileSetup = ({ profile }: ProfileSetupProps) => {
-  const [setupExpanded, setSetupExpanded] = useState(false);
+  selected?: string;
+}) => {
+  const [expanded, setExpanded] = useState(false);
+  const [visited, setVisited] = useState(false);
   return (
     <Box data-testid="profile-setup">
-      <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
-        <Button
-          variant="contained"
-          startIcon={<HomeIcon />}
-          sx={{ minHeight: 44 }}
-          aria-expanded={setupExpanded}
-          aria-controls="profile-setup-details"
-          endIcon={
-            <ExpandMoreIcon
-              sx={{ transform: setupExpanded ? "rotate(180deg)" : "none", transition: "0.2s" }}
-            />
-          }
-          onClick={() => setSetupExpanded((expanded) => !expanded)}
+      <Button
+        variant="contained"
+        startIcon={<HomeIcon />}
+        aria-haspopup="dialog"
+        sx={{ minHeight: 44 }}
+        onClick={() => {
+          setVisited(true);
+          setExpanded(true);
+        }}
+      >
+        Use in Home Assistant
+      </Button>
+      {visited && (
+        <Dialog
+          keepMounted
+          fullWidth
+          open={expanded}
+          onClose={() => setExpanded(false)}
+          aria-labelledby="setup-title"
         >
-          Use in Home Assistant
-        </Button>
-        <Button
-          variant="outlined"
-          startIcon={<DownloadIcon />}
-          sx={{ minHeight: 44 }}
-          href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=bramstroker&repository=homeassistant-powercalc&category=integration"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Install Powercalc
-        </Button>
-      </Box>
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-        View discovery and setup instructions for this profile.
-      </Typography>
-
-      <Collapse in={setupExpanded} timeout="auto" mountOnEnter>
-        <Paper id="profile-setup-details" variant="outlined" sx={{ p: 2, mt: 1 }}>
-          <Suspense fallback={<Typography role="status">Loading setup instructions…</Typography>}>
-            <ProfileSetupDetails profile={profile} expanded={setupExpanded} />
-          </Suspense>
-        </Paper>
-      </Collapse>
+          <DialogTitle id="setup-title" sx={{ pr: 6 }}>
+            Use in Home Assistant
+            <IconButton
+              aria-label="Close setup"
+              onClick={() => setExpanded(false)}
+              sx={{ position: "absolute", top: 10, right: 10 }}
+            >
+              <CloseIcon />
+            </IconButton>
+          </DialogTitle>
+          <DialogContent data-testid="setup-instructions">
+            <Suspense fallback={<Typography role="status">Loading setup instructions…</Typography>}>
+              <ProfileSetupDetails
+                key={selected}
+                profile={profile}
+                expanded={expanded}
+                selected={selected}
+              />
+            </Suspense>
+            <Button
+              sx={{ mt: 2 }}
+              variant="outlined"
+              startIcon={<DownloadIcon />}
+              href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=bramstroker&repository=homeassistant-powercalc&category=integration"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Install Powercalc
+            </Button>
+          </DialogContent>
+        </Dialog>
+      )}
     </Box>
   );
 };

@@ -135,11 +135,6 @@ export interface Manufacturer {
   description?: string | null;
 }
 
-export type SubProfile = {
-  name: string;
-  rawJson: Record<string, unknown>;
-};
-
 export interface PlotLink {
   url: string;
   label: string;

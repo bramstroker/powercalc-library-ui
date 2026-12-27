@@ -6,7 +6,7 @@ import { slugifyPathSegment } from "./urlSlugs.mjs";
 export const profileProductName = ({ manufacturer, name }: PowerProfile) =>
   manufacturer.dirName === "signify" && /^hue\b/i.test(name) ? `Philips ${name}` : name;
 
-export const profilePageTitle = (profile: PowerProfile) => {
+export const profileHeading = (profile: PowerProfile) => {
   const { manufacturer, modelId } = profile;
   const name = profileProductName(profile);
   const product =
@@ -15,7 +15,12 @@ export const profilePageTitle = (profile: PowerProfile) => {
       : `${manufacturer.fullName} ${name || modelId}`;
   const model = slugifyPathSegment(modelId);
   const hasModel = `-${slugifyPathSegment(product)}-`.includes(`-${model}-`);
-  return `${product}${hasModel ? "" : ` (${modelId})`} power consumption`;
+  return { product, hasModel };
+};
+
+export const profilePageTitle = (profile: PowerProfile) => {
+  const { product, hasModel } = profileHeading(profile);
+  return `${product}${hasModel ? "" : ` (${profile.modelId})`} power consumption`;
 };
 
 /**

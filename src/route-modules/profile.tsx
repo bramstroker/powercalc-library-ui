@@ -3,6 +3,7 @@ import { useLoaderData, type LoaderFunctionArgs, type MetaFunction } from "react
 import type { Summary } from "../api/analytics.api";
 import { profileJsonUrl } from "../api/profileDetails.api";
 import { Profile } from "../components/profile/Profile";
+import { PageBreadcrumbs } from "../components/shared/PageBreadcrumbs";
 import { SITE_URL } from "../config/site";
 import { prerenderedOrLiveClientLoader } from "../loaders/clientLoader";
 import { powerProfileLoader } from "../loaders/powerProfileLoader";
@@ -21,6 +22,7 @@ import type { PowerProfile } from "../types/PowerProfile";
 import { hasSwitchStates, isPlug, type DeviceLink } from "../utils/energy";
 import { profilePowerSummary } from "../utils/profilePowerSummary";
 import { humanizeIdentifier, profilePageTitle } from "../utils/profilePresentation";
+import { profileResources, type ResourceLink } from "../utils/profileResources";
 import {
   authorPath,
   manufacturerPath,
@@ -32,13 +34,17 @@ export type ProfileLoaderData = {
   profile: PowerProfile;
   summary: Summary;
   related: DeviceLink[];
+  resources: ResourceLink[];
 };
 
 const loadProfile = async (args: LoaderFunctionArgs): Promise<ProfileLoaderData> => {
   const { profile, related } = await powerProfileLoader(args);
-  const summary = await queryClient.ensureQueryData(dailySummaryQuery());
+  const [summary, resources] = await Promise.all([
+    queryClient.ensureQueryData(dailySummaryQuery()),
+    profileResources(profile),
+  ]);
 
-  return { profile, summary, related };
+  return { profile, summary, related, resources };
 };
 
 // React Router strips the server-only `loader` export from the browser bundle. Keep the shared
@@ -75,6 +81,13 @@ const socialImageAlt = (profile: PowerProfile) => {
     .join(" · ");
 };
 
+const profileBreadcrumbs = ({ manufacturer, modelId }: PowerProfile) => [
+  { label: "Home", to: "/" },
+  { label: "Manufacturers", to: "/manufacturers" },
+  { label: manufacturer.fullName, to: manufacturerPath(manufacturer.dirName) },
+  { label: modelId },
+];
+
 export const profileStructuredData = (profile: PowerProfile): StructuredData[] => {
   const { fullName: manufacturerName, dirName } = profile.manufacturer;
   const canonicalPath = profilePath(dirName, profile.modelId);
@@ -89,12 +102,7 @@ export const profileStructuredData = (profile: PowerProfile): StructuredData[] =
   }));
 
   return [
-    breadcrumbStructuredData([
-      { label: "Home", to: "/" },
-      { label: "Manufacturers", to: "/manufacturers" },
-      { label: manufacturerName, to: manufacturerPath(dirName) },
-      { label: profile.modelId },
-    ]),
+    breadcrumbStructuredData(profileBreadcrumbs(profile)),
     {
       "@type": "Dataset",
       "@id": `${profileUrl}#profile`,
@@ -182,12 +190,13 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData, location, error 
 };
 
 const ProfileRoute = () => {
-  const { profile, summary, related } = useLoaderData<typeof loader>();
+  const { profile, summary, related, resources } = useLoaderData<typeof loader>();
 
   return (
     <>
       <StructuredDataScript graph={profileStructuredData(profile)} />
-      <Profile profile={profile} summary={summary} related={related} />
+      <PageBreadcrumbs items={profileBreadcrumbs(profile)} includeStructuredData={false} />
+      <Profile profile={profile} summary={summary} related={related} resources={resources} />
     </>
   );
 };

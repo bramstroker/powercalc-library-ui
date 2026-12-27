@@ -8,20 +8,22 @@ test.beforeEach(async ({ page }) => {
 
 test("shows the profile details for a deep linked profile", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
+  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
 
-  await expect(page.getByRole("heading", { name: "Signify LCA001", level: 1 })).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Philips Hue White and Color Ambiance A60", level: 2 }),
+    page.getByRole("heading", { level: 1, name: "Philips Hue White and Color Ambiance A60" }),
   ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("LCA001");
+  await page.getByRole("button", { name: "Use in Home Assistant" }).click();
   const install = page.getByRole("link", { name: "Install Powercalc" });
   await expect(install).toBeVisible();
   await expect(install).toHaveAttribute(
     "href",
     "https://my.home-assistant.io/redirect/marketplace_repository/?owner=bramstroker&repository=homeassistant-powercalc&category=integration",
   );
-  const supportCard = page.getByRole("complementary", { name: "Support Powercalc" });
-  await expect(supportCard).toContainText("hosting and measurement hardware");
-  await expect(supportCard.getByRole("link", { name: "Support Powercalc" })).toHaveAttribute(
+  await page.getByRole("button", { name: "Close setup" }).click();
+  await expect(page.getByRole("link", { name: "Support Powercalc" })).toHaveAttribute(
     "href",
     "https://buymeacoffee.com/bramski",
   );
@@ -49,6 +51,8 @@ test("shows the profile details for a deep linked profile", async ({ page }) => 
     "Measured with the powercalc measure tool",
   );
   const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
+  await expect(breadcrumb.getByRole("link")).toHaveText(["Home", "Manufacturers", "Signify"]);
+  await expect(breadcrumb.getByRole("link", { name: "Home" })).toHaveAttribute("href", "/");
   await expect(breadcrumb.getByText("LCA001", { exact: true })).toHaveAttribute(
     "aria-current",
     "page",
@@ -108,10 +112,12 @@ test("loads extended profile data only after opening its tab", async ({ page }) 
 test("shows the usage stats loaded from the analytics endpoint", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
 
-  await expect(page.getByText("480 opted-in installations")).toBeVisible();
-  await expect(page.getByText("12.5% of 3,840 reporting installations")).toBeVisible();
-  await expect(page.getByRole("img", { name: "About installation analytics" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Opt in to analytics" })).toHaveAttribute(
+  const usage = page.getByRole("region", { name: "Community usage" });
+  await expect(usage).toContainText("480 installations");
+  await expect(usage).toContainText("12.5% of 3,840 opted-in installations");
+  await usage.getByRole("button", { name: /How to opt in/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Enable anonymous analytics");
+  await expect(page.getByRole("link", { name: /See what is shared/ })).toHaveAttribute(
     "href",
     "https://docs.powercalc.nl/misc/analytics/",
   );
@@ -140,6 +146,7 @@ test("uses a readable device type and a clear empty usage state", async ({ page 
 
 test("shows the LUT quality with its per color mode breakdown", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
+  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
 
   await expect(page.getByText("96.1 · Excellent")).toBeVisible();
   await expect(page.getByText("brightness 97.9 · color temp 96.1")).toBeVisible();
@@ -154,6 +161,7 @@ test("shows the LUT quality with its per color mode breakdown", async ({ page })
 
 test("omits the LUT quality for a profile without measured curves", async ({ page }) => {
   await page.goto("/profiles/sonoff/S31");
+  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
 
   await expect(
     page
@@ -172,12 +180,14 @@ test("does not show graphs for a fixed profile", async ({ page }) => {
 
 test("shows the voltage range the profile was measured at", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
+  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
 
   await expect(page.getByText("224.2 – 229.3 V")).toBeVisible();
 });
 
 test("omits the voltage range for a profile that did not record it", async ({ page }) => {
   await page.goto("/profiles/sonoff/S31");
+  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
 
   await expect(page.getByText("Voltage range")).toBeHidden();
 });
@@ -185,7 +195,10 @@ test("omits the voltage range for a profile that did not record it", async ({ pa
 test("navigates back to the library", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
 
-  await page.getByRole("button", { name: "Back to library" }).click();
+  await page
+    .getByRole("navigation", { name: "Breadcrumb" })
+    .getByRole("link", { name: "Home" })
+    .click();
 
   await expect(page).toHaveURL("/");
   await expect(page.getByText("4 profiles")).toBeVisible();
@@ -195,12 +208,15 @@ test("preserves the filtered library URL when navigating back to results", async
   await page.goto("/?q=LCA001&manufacturer=Signify");
   await page.getByRole("link", { name: "LCA001", exact: true }).click();
 
-  for (const name of ["JSON", "Graphs", "Info"]) {
+  for (const name of ["JSON", "Graphs", "Power"]) {
     await page.getByRole("tab", { name, exact: true }).click();
-    await expect(page.getByRole("button", { name: "Back to results" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Back to results" })).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Home" }),
+    ).toHaveAttribute("href", "/");
   }
 
-  await page.getByRole("button", { name: "Back to results" }).click();
+  await page.getByRole("link", { name: "Back to results" }).click();
 
   await expect(page).toHaveURL("/?q=LCA001&manufacturer=Signify");
   await expect(page.getByRole("gridcell", { name: "LCA001" })).toBeVisible();
@@ -224,17 +240,23 @@ test("links attributes to their relevant library pages", async ({ page }) => {
 
 test("stacks color modes and measurement settings for easier scanning", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
+  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
 
   const colorModeLinks = page
     .getByTestId("profile-attribute")
     .filter({ hasText: "Color modes" })
     .getByRole("link");
+  await expect(colorModeLinks).toHaveCount(3);
   const colorModeBoxes = await colorModeLinks.evaluateAll((links) =>
     links.map((link) => link.getBoundingClientRect().top),
   );
   expect(colorModeBoxes).toHaveLength(3);
   expect(new Set(colorModeBoxes).size).toBe(3);
 
+  const settings = page.getByText("Measurement settings (2)");
+  await expect(page.getByTestId("measure-setting").first()).toBeHidden();
+  await settings.click();
+  await expect(page.getByTestId("measure-setting").first()).toBeVisible();
   const settingTops = await page
     .getByTestId("measure-setting")
     .evaluateAll((settings) => settings.map((setting) => setting.getBoundingClientRect().top));
@@ -276,8 +298,10 @@ test("keeps barcode lists compact and reveals the full list on demand", async ({
 
 test("top-aligns attribute labels and values in a consistent text column", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
+  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
 
   const firstAttribute = page.getByTestId("profile-attribute").first();
+  await expect(firstAttribute).toBeVisible();
   const label = await firstAttribute.locator("dt span").boundingBox();
   const value = await firstAttribute.locator("dd").boundingBox();
 
@@ -297,10 +321,10 @@ test("top-aligns attribute labels and values in a consistent text column", async
 test("offers manual setup for a profile discovered by entity", async ({ page }) => {
   await page.goto("/profiles/sonoff/S31");
 
-  const setup = page.getByTestId("profile-setup");
+  const setup = page.getByTestId("setup-instructions");
 
   await expect(setup.getByText(/Look for a discovery prompt/)).toHaveCount(0);
-  await setup.getByRole("button", { name: "Use in Home Assistant" }).click();
+  await page.getByRole("button", { name: "Use in Home Assistant" }).click();
   await expect(setup.getByText(/Look for a discovery prompt/)).toBeVisible();
   await setup.getByText("Set up manually instead").click();
 
@@ -318,9 +342,9 @@ test("offers manual setup for a profile discovered by entity", async ({ page }) 
   await expect(setup.getByText("manufacturer: sonoff")).toBeVisible();
   await expect(setup.getByText("model: S31")).toBeVisible();
 
-  await setup.getByRole("button", { name: "Use in Home Assistant" }).click();
+  await page.getByRole("button", { name: "Close setup" }).click();
   await expect(setup.getByText("model: S31")).toBeHidden();
-  await setup.getByRole("button", { name: "Use in Home Assistant" }).click();
+  await page.getByRole("button", { name: "Use in Home Assistant" }).click();
   await expect(setup.getByText("model: S31")).toBeVisible();
 });
 
@@ -328,8 +352,8 @@ test("offers setup for profiles discovered by device", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
 
   await expect(page.getByText("Automatic, by device")).toBeVisible();
-  const setup = page.getByTestId("profile-setup");
-  await setup.getByRole("button", { name: "Use in Home Assistant" }).click();
+  const setup = page.getByTestId("setup-instructions");
+  await page.getByRole("button", { name: "Use in Home Assistant" }).click();
   await expect(
     setup.getByText(/Powercalc can discover this model automatically \(by device\)/),
   ).toBeVisible();
@@ -341,8 +365,8 @@ test("offers setup for manual-only profiles", async ({ page }) => {
   await page.goto("/profiles/signify/LCT010");
 
   await expect(page.getByText("Not available (manual setup only)")).toBeVisible();
-  const setup = page.getByTestId("profile-setup");
-  await setup.getByRole("button", { name: "Use in Home Assistant" }).click();
+  const setup = page.getByTestId("setup-instructions");
+  await page.getByRole("button", { name: "Use in Home Assistant" }).click();
   await expect(setup.getByText(/Automatic discovery is not available/)).toBeVisible();
   await expect(setup.getByRole("link", { name: "Open in Home Assistant" })).toBeVisible();
   await setup.getByText("Or configure with YAML").click();
@@ -354,9 +378,13 @@ test("offers setup for manual-only profiles", async ({ page }) => {
 
 test("shows the fields the API publishes beyond the basics", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
+  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
 
-  await expect(page.getByText("SAMPLE_COUNT: 2")).toBeVisible();
-  await expect(page.getByText("SLEEP_TIME: 3")).toBeVisible();
+  await page.getByText("Measurement settings (2)").click();
+  await expect(page.getByTestId("measure-setting")).toHaveText([
+    "SAMPLE_COUNT: 2",
+    "SLEEP_TIME: 3",
+  ]);
   await expect(page.getByText("ESPHome 2026.4.2")).toBeVisible();
   await expect(page.getByText("Automatic, by device")).toBeVisible();
 
@@ -394,6 +422,7 @@ test("redirects a legacy model ID to the current canonical profile URL", async (
 
 test("shows a stable UTC updated timestamp", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
+  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
 
   const updated = page.locator('time[datetime="2025-01-02T03:04:05.000Z"]');
   await expect(updated).toHaveText("Jan 2, 2025, 3:04 AM UTC");
@@ -409,14 +438,22 @@ test("renders an error page for an unknown profile", async ({ page }) => {
 
 test("shows the device metadata a contributor filled in", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
+  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
 
   const attributes = page.getByTestId("profile-attribute");
 
+  const device = page.getByRole("region", { name: "Device", exact: true });
+  await expect(
+    device.getByTestId("profile-attribute").filter({ hasText: "Model ID" }).locator("dd"),
+  ).toHaveText("LCA001");
   await expect(attributes.filter({ hasText: "Power range" })).toContainText("0.72 – 9 W");
   await expect(attributes.filter({ hasText: "Rated power" })).toContainText("9.5 W claimed");
   await expect(attributes.filter({ hasText: "Light output" })).toContainText("806 lm · 90 lm/W");
   await expect(attributes.filter({ hasText: "Socket" })).toContainText("E27");
-  await expect(attributes.filter({ hasText: "Connectivity" })).toContainText("Zigbee");
+  await expect(page.getByRole("link", { name: "Zigbee", exact: true })).toHaveAttribute(
+    "href",
+    "/?connectivity=zigbee",
+  );
   await expect(attributes.filter({ hasText: "Barcode" })).toContainText("8719514291218");
   await expect(attributes.filter({ hasText: "Mains voltage" })).toContainText("230 V");
 
@@ -439,12 +476,15 @@ test("marks a standby figure nobody could measure", async ({ page }) => {
 
   // The other profile measured its standby draw, so it carries no caveat.
   await page.goto("/profiles/signify/LCT010");
-  await expect(page.getByText("0.3 W", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Energy use" }).getByText("0.3 W", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByText("estimated, not measured")).toBeHidden();
 });
 
 test("separates the measurement date from the profile update date", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
+  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
 
   await expect(
     page.getByTestId("profile-attribute").filter({ hasText: "Measurements updated" }),

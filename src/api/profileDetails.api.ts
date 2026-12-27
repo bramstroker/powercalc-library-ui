@@ -1,5 +1,5 @@
 import { API_ENDPOINTS } from "../config/api";
-import type { PlotLink, PowerProfile, SubProfile } from "../types/PowerProfile";
+import type { PlotLink, PowerProfile } from "../types/PowerProfile";
 import { safeProfileResourceUrl } from "../utils/externalUrls";
 
 export interface DownloadLink {
@@ -51,20 +51,6 @@ export const subProfileLinks = (downloadLinks: DownloadLink[]) =>
     (link) => link.url.endsWith("model.json") && link.path !== "model.json",
   );
 
-export const fetchSubProfiles = async (profile: PowerProfile): Promise<SubProfile[]> => {
-  const links = subProfileLinks(await fetchDownloadLinks(profile));
-
-  return Promise.all(
-    links.map(async (link) => ({
-      name: link.path.split("/")[0],
-      rawJson: await fetchJson<Record<string, unknown>>(
-        link.url,
-        `Failed to fetch sub profile at ${link.url}`,
-      ),
-    })),
-  );
-};
-
 export const plotsFromDownloadLinks = (downloadLinks: DownloadLink[]): PlotLink[] => {
   // Prefer the vector version of a plot, falling back to the bitmap when needed.
   const byLabel = new Map<string, PlotLink & { isVector: boolean }>();
@@ -82,6 +68,3 @@ export const plotsFromDownloadLinks = (downloadLinks: DownloadLink[]): PlotLink[
 
   return [...byLabel.values()].map(({ url, label }) => ({ url, label }));
 };
-
-export const fetchPlots = async (profile: PowerProfile): Promise<PlotLink[]> =>
-  plotsFromDownloadLinks(await fetchDownloadLinks(profile, true));

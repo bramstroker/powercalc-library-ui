@@ -1,13 +1,12 @@
-import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import { Card, CardContent, Divider, Stack, Tooltip } from "@mui/material";
-import Box from "@mui/material/Box";
-import Link from "@mui/material/Link";
-import Typography from "@mui/material/Typography";
+import CloseIcon from "@mui/icons-material/Close";
+import PeopleIcon from "@mui/icons-material/People";
+import { Button, Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
+import { useState } from "react";
+import { Link } from "react-router";
 
 import type { Summary } from "../../api/analytics.api";
 import type { PowerProfile } from "../../types/PowerProfile";
 import { numberFormat } from "../../utils/formatters";
-import { SupportPowercalcPrompt } from "../shared/SupportPowercalc";
 
 export const ProfileMetrics = ({
   profile,
@@ -16,69 +15,106 @@ export const ProfileMetrics = ({
   profile: PowerProfile;
   summary: Summary;
 }) => {
-  const hasReportedUsage = profile.usageStats.installationCount > 0;
-  const installationCount = numberFormat.format(profile.usageStats.installationCount);
-  const sampledInstallations = numberFormat.format(summary.sampled_installations);
-
+  const [open, setOpen] = useState(false);
+  const { installationCount, deviceCount, percentage, available } = profile.usageStats;
   return (
-    <Card
-      variant="outlined"
-      sx={{
-        borderRadius: 2,
-        bgcolor: "background.paper",
-        backgroundImage: "var(--mui-overlays-6)",
-        borderColor: "divider",
-      }}
-    >
-      <CardContent sx={{ py: 1.5, "&:last-child": { pb: 1.5 } }}>
-        <Stack spacing={0.5}>
-          <Typography variant="overline" color="text.secondary">
-            Community usage
-          </Typography>
-
-          <Typography component="div" variant="subtitle2" sx={{ fontWeight: 700 }}>
-            {profile.usageStats.available === false
-              ? "Usage statistics unavailable"
-              : hasReportedUsage
-                ? `${installationCount} opted-in ${profile.usageStats.installationCount === 1 ? "installation" : "installations"}`
-                : "No opted-in usage yet"}
-          </Typography>
-
-          <Typography variant="caption" color="text.secondary">
-            {hasReportedUsage
-              ? `${profile.usageStats.percentage}% of ${sampledInstallations} reporting installations`
-              : `Based on ${sampledInstallations} reporting installations`}
-            <Tooltip
-              title="These are active installations whose users opted in to analytics."
-              arrow
-              describeChild
-            >
-              <Box
-                component="span"
-                role="img"
-                tabIndex={0}
-                aria-label="About installation analytics"
-                sx={{ display: "inline-flex", ml: 0.5, verticalAlign: "text-bottom" }}
-              >
-                <InfoOutlinedIcon aria-hidden="true" sx={{ fontSize: 16 }} />
-              </Box>
-            </Tooltip>
-          </Typography>
-
-          <Link
-            variant="caption"
+    <section className="pc-community" id="community" aria-labelledby="usage-heading">
+      <div className="pc-line">
+        <h2 id="usage-heading">
+          <PeopleIcon fontSize="small" /> Community usage
+        </h2>
+        <Link to="/analytics/profiles">All profiles →</Link>
+      </div>
+      {available === false ? (
+        <p>Usage statistics unavailable</p>
+      ) : installationCount > 0 ? (
+        <>
+          <div className="pc-counts">
+            <div>
+              <strong>{numberFormat.format(installationCount)}</strong>{" "}
+              {installationCount === 1 ? "installation" : "installations"}
+            </div>
+            <div>
+              <strong>{numberFormat.format(deviceCount)}</strong>{" "}
+              {deviceCount === 1 ? "sensor" : "sensors"}
+            </div>
+          </div>
+          {summary.sampled_installations > 0 && (
+            <p>
+              {percentage}% of {numberFormat.format(summary.sampled_installations)} opted-in
+              installations use this profile.
+            </p>
+          )}
+        </>
+      ) : (
+        <p>No opted-in usage yet</p>
+      )}
+      <button
+        type="button"
+        className="pc-invite"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+      >
+        How to opt in to analytics →
+      </button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        aria-labelledby="analytics-heading"
+        maxWidth="xs"
+      >
+        <DialogTitle id="analytics-heading" sx={{ pr: 6 }}>
+          Contribute to Powercalc analytics
+          <IconButton
+            aria-label="Close"
+            sx={{ position: "absolute", top: 10, right: 10 }}
+            onClick={() => setOpen(false)}
+          >
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent>
+          <p>
+            Sharing which profiles you use helps us choose devices to test and improve. Analytics is
+            optional and applies to your whole Powercalc installation. You can turn it off at any
+            time.
+          </p>
+          <p>
+            Powercalc sends usage counts, software versions and a generated installation ID. Your
+            device names and power readings stay in Home Assistant.
+          </p>
+          <a
             href="https://docs.powercalc.nl/misc/analytics/"
             target="_blank"
             rel="noopener noreferrer"
-            sx={{ alignSelf: "flex-start", mt: 0.25, fontWeight: 700 }}
           >
-            Opt in to analytics
-          </Link>
-
-          <Divider sx={{ my: 0.75 }} />
-          <SupportPowercalcPrompt />
-        </Stack>
-      </CardContent>
-    </Card>
+            See what is shared ↗
+          </a>
+          <ol>
+            <li>
+              Open Powercalc and select the gear next to <b>Global configuration</b>.
+            </li>
+            <li>
+              Under <b>Basic options</b>, expand <b>Advanced</b>.
+            </li>
+            <li>
+              Turn on <b>Enable anonymous analytics</b> and save.
+            </li>
+          </ol>
+          <Button
+            variant="contained"
+            href="https://my.home-assistant.io/redirect/integration/?domain=powercalc"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open Powercalc in Home Assistant ↗
+          </Button>
+          <details style={{ marginTop: 16 }}>
+            <summary>Configure with YAML</summary>
+            <pre>{"powercalc:\n  enable_analytics: true"}</pre>
+          </details>
+        </DialogContent>
+      </Dialog>
+    </section>
   );
 };
