@@ -17,7 +17,7 @@ import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
 import type { BreadcrumbItem } from "../../seo/breadcrumbs";
 import { CalculationStrategy } from "../../types/CalculationStrategy";
 import type { PowerProfile } from "../../types/PowerProfile";
-import { humanizeIdentifier } from "../../utils/profilePresentation";
+import { humanizeIdentifier, profileProductName } from "../../utils/profilePresentation";
 import { manufacturerPath } from "../../utils/urlSlugs.mjs";
 import { ManufacturerLogo } from "../manufacturer/logo/ManufacturerLogo";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
@@ -194,7 +194,7 @@ export const Profile = ({ profile, summary }: { profile: PowerProfile; summary: 
               </Typography>
               {profile.name && (
                 <Typography variant="h6" component="h2" sx={{ mt: 1 }}>
-                  {profile.name}
+                  {profileProductName(profile)}
                 </Typography>
               )}
             </Box>

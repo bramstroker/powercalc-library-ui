@@ -45,13 +45,18 @@ export const LibraryCardList = ({ rows }: LibraryCardListProps) => {
     <Box data-testid="library-card-list">
       <List disablePadding>
         {visible.map((profile) => (
-          <Box key={profileRowId(profile)}>
+          <Box component="li" key={profileRowId(profile)}>
             <ListItemButton
               component={RouterLink}
               to={profilePath(profile.manufacturer.dirName, profile.modelId)}
               state={{ libraryPath: `${location.pathname}${location.search}` }}
               prefetch="intent"
-              sx={{ alignItems: "flex-start", gap: 1.5, py: 1.5 }}
+              sx={{
+                alignItems: "flex-start",
+                gap: 1.5,
+                pt: 1.5,
+                pb: profile.aliases.length ? 0.75 : 1.5,
+              }}
             >
               <Box sx={{ width: 24, flexShrink: 0, mt: 0.25 }}>
                 <DeviceTypeIcon deviceType={profile.deviceType} />
@@ -79,20 +84,23 @@ export const LibraryCardList = ({ rows }: LibraryCardListProps) => {
                   {isRecentlyAdded(profile) && <NewBadge />}
                 </Stack>
 
-                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ mt: 0.25, overflowWrap: "anywhere" }}
+                >
                   {profile.name}
                 </Typography>
-
-                {profile.aliases.length > 0 && (
-                  <Box sx={{ mt: 0.75 }}>
-                    <AliasChips aliases={profile.aliases} maxVisible={2} />
-                  </Box>
-                )}
               </Box>
 
               <ChevronRightIcon fontSize="small" sx={{ color: "text.secondary", mt: 0.5 }} />
             </ListItemButton>
-            <Divider component="li" />
+            {profile.aliases.length > 0 && (
+              <Box sx={{ pl: 6.5, pr: 6, pb: 1.5 }}>
+                <AliasChips aliases={profile.aliases} maxVisible={2} />
+              </Box>
+            )}
+            <Divider component="div" role="presentation" />
           </Box>
         ))}
       </List>

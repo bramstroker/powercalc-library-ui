@@ -30,13 +30,13 @@ test("gives each page its own document title", async ({ page }) => {
   await mockApi(page);
 
   await page.goto("/");
-  await expect(page).toHaveTitle("Powercalc profile library");
+  await expect(page).toHaveTitle("Powercalc device profiles for Home Assistant");
 
   await page.getByRole("gridcell", { name: "LCA001" }).click();
   await expect(page).toHaveTitle(
-    "Signify Hue White and Color Ambiance A60 (LCA001) · Powercalc profile library",
+    "Philips Hue White and Color Ambiance A60 (LCA001) power consumption · Powercalc",
   );
 
   await page.goBack();
-  await expect(page).toHaveTitle("Powercalc profile library");
+  await expect(page).toHaveTitle("Powercalc device profiles for Home Assistant");
 });

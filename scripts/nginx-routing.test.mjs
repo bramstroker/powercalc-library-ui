@@ -30,6 +30,10 @@ test(
       await mkdir(join(root, canonical), { recursive: true });
       await writeFile(join(root, canonical, "index.html"), "<h1>Shelly Plus Plug S</h1>");
       await writeFile(join(root, "__spa-fallback.html"), "Loading Powercalc library…");
+      await writeFile(
+        join(root, "404.html"),
+        await readFile(new URL("../etc/404.html", import.meta.url)),
+      );
       const mapPath = join(directory, "redirects.conf");
       await writeFile(
         mapPath,
@@ -104,7 +108,15 @@ test(
       ]) {
         const response = await fetch(`${base}${path}`);
         assert.equal(response.status, 404, path);
-        assert.ok(!(await response.text()).includes("Loading Powercalc"));
+        const body = await response.text();
+        assert.ok(!body.includes("Loading Powercalc"));
+        if (path === "/profiles/unknown/model") {
+          assert.match(body, /<h1>Page not found<\/h1>/);
+          assert.match(body, /name="q"/);
+          assert.match(body, /href="\/contribute"/);
+          assert.match(response.headers.get("content-type"), /text\/html/);
+        }
+        if (path.endsWith(".data")) assert.ok(!body.includes('name="q"'));
       }
       // Publishing a new page and reloading redirects makes both URLs available without a rebuild.
       const next = "/profiles/shelly/new-model";

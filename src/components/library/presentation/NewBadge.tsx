@@ -11,7 +11,12 @@ export const NewBadge = () => (
       color="secondary"
       variant="outlined"
       sx={[
-        { height: 18, fontSize: "0.6875rem" },
+        {
+          height: 18,
+          fontSize: "0.6875rem",
+          color: "secondary.dark",
+          borderColor: "secondary.dark",
+        },
         (theme) =>
           theme.applyStyles("dark", {
             color: "secondary.light",

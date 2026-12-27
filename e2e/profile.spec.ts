@@ -11,7 +11,7 @@ test("shows the profile details for a deep linked profile", async ({ page }) => 
 
   await expect(page.getByRole("heading", { name: "Signify LCA001", level: 1 })).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Hue White and Color Ambiance A60", level: 2 }),
+    page.getByRole("heading", { name: "Philips Hue White and Color Ambiance A60", level: 2 }),
   ).toBeVisible();
   const install = page.getByRole("link", { name: "Install Powercalc" });
   await expect(install).toBeVisible();
@@ -26,7 +26,7 @@ test("shows the profile details for a deep linked profile", async ({ page }) => 
     "https://buymeacoffee.com/bramski",
   );
   await expect(page).toHaveTitle(
-    "Signify Hue White and Color Ambiance A60 (LCA001) · Powercalc profile library",
+    "Philips Hue White and Color Ambiance A60 (LCA001) power consumption · Powercalc",
   );
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",

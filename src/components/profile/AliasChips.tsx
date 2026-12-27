@@ -24,6 +24,8 @@ export const ValueChips = ({
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+    // The desktop grid also handles clicks on the surrounding row.
+    event.stopPropagation();
     setAnchorEl(event.currentTarget);
   };
 
@@ -35,7 +37,7 @@ export const ValueChips = ({
 
   const valueArray = values ?? [];
   const itemLabel = valueArray.length === 1 ? singularLabel : pluralLabel;
-  const popoverId = `${pluralLabel.replaceAll(" ", "-")}-popover`;
+  const popoverId = React.useId();
 
   if (valueArray.length === 0) {
     return null;
@@ -96,11 +98,16 @@ export const ValueChips = ({
             placement="top"
           >
             <Chip
+              component="button"
+              type="button"
               label={`+${remainingCount} more`}
               size="small"
               variant="outlined"
               color="primary"
               onClick={handleClick}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") event.stopPropagation();
+              }}
               aria-haspopup="dialog"
               aria-expanded={open}
               aria-controls={open ? popoverId : undefined}
@@ -111,6 +118,7 @@ export const ValueChips = ({
       </Stack>
       <Popover
         id={popoverId}
+        slotProps={{ paper: { role: "dialog", "aria-label": pluralLabel } }}
         open={open}
         anchorEl={anchorEl}
         onClose={handleClose}

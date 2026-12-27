@@ -97,6 +97,11 @@ const matchesRange = (profile: PowerProfile, key: RangeKey, range: Range): boole
 type SearchDocument = {
   fields: string[];
   words: string[];
+  brandedModel: string;
+  brandedName: string;
+  model: string;
+  name: string;
+  identifiers: string[];
 };
 
 type SearchField = {
@@ -170,7 +175,20 @@ const getSearchDocument = (
     fields.add(field.compact);
     for (const word of field.words) words.add(word);
   }
-  const document = { fields: [...fields], words: [...words] };
+  const compact = (value: string) => preparedFields.get(value)?.compact ?? "";
+  const normalized = (value: string) => preparedFields.get(value)?.normalized ?? "";
+  const brand = normalized(profile.manufacturer.fullName);
+  const document = {
+    fields: [...fields],
+    words: [...words],
+    brandedModel: `${brand} ${normalized(profile.modelId)}`,
+    brandedName: `${brand} ${normalized(profile.name)}`,
+    model: compact(profile.modelId),
+    name: compact(profile.name),
+    identifiers: [...profile.aliases, ...(profile.legacyIds ?? []), ...(profile.gtin ?? [])].map(
+      compact,
+    ),
+  };
   searchDocumentCache.set(profile, document);
   return document;
 };
@@ -219,15 +237,16 @@ const isWithinEditDistance = (left: string, right: string, maximum: number): boo
   return previous[right.length] <= maximum;
 };
 
-const createWordMatcher = (word: string) => {
+const createWordRanker = (word: string) => {
   const maximumDistance = fuzzyDistanceFor(word);
   // Manufacturer names and metadata words recur across many profiles. Compare each distinct
   // candidate only once per query, including candidates that do not match.
   const candidates = new Map<string, boolean>();
-  return (document: SearchDocument): boolean => {
-    if (document.fields.some((field) => field.includes(word))) return true;
-    if (maximumDistance === 0) return false;
-    return document.words.some((candidate) => {
+  return (document: SearchDocument): number => {
+    if (document.words.includes(word)) return 3;
+    if (document.fields.some((field) => field.includes(word))) return 2;
+    if (maximumDistance === 0) return 0;
+    const fuzzy = document.words.some((candidate) => {
       let matches = candidates.get(candidate);
       if (matches === undefined) {
         matches =
@@ -236,6 +255,7 @@ const createWordMatcher = (word: string) => {
       }
       return matches;
     });
+    return fuzzy ? 1 : 0;
   };
 };
 
@@ -245,19 +265,34 @@ const createWordMatcher = (word: string) => {
  * each hold one word. Text words tolerate small spelling mistakes; short terms, model identifiers
  * and barcodes remain exact to avoid silently suggesting a different device.
  */
-const createSearchMatcher = (term: string) => {
-  const matchers = normalizeSearchText(term).split(/\s+/).filter(Boolean).map(createWordMatcher);
+const createSearchRanker = (normalized: string) => {
+  const query = normalized.replaceAll(" ", "");
+  const rankers = normalized.split(" ").map(createWordRanker);
   // This cache lives only for the current filter pass, not across an unbounded history of input.
   const preparedFields = new Map<string, SearchField>();
-  return (profile: PowerProfile): boolean => {
-    if (matchers.length === 0) return true;
+  return (profile: PowerProfile): number => {
+    if (!query) return 1;
     const document = getSearchDocument(profile, preparedFields);
-    return matchers.every((matches) => matches(document));
+    // The weakest word determines the rank unless the whole query matches an identity.
+    let score = 3;
+    for (const rankWord of rankers) {
+      score = Math.min(score, rankWord(document));
+      if (!score) return 0;
+    }
+
+    // Prefer the actual manufacturer's product over another device that lists it as an alias.
+    const { brandedModel, brandedName, model, name, identifiers } = document;
+    if (normalized === brandedModel || normalized === brandedName) return 7;
+    if (query === brandedModel.replaceAll(" ", "") || query === brandedName.replaceAll(" ", ""))
+      return 6;
+    if (query === model) return 5;
+    if (identifiers.includes(query) || query === name) return 4;
+    return score;
   };
 };
 
 export const matchesSearch = (profile: PowerProfile, term: string): boolean =>
-  createSearchMatcher(term)(profile);
+  createSearchRanker(normalizeSearchText(term))(profile) > 0;
 
 // Grid and disjunctive facets share the expensive text search. Keep only the latest query per
 // immutable dataset, so typing cannot retain an unbounded cache of old result sets.
@@ -268,7 +303,14 @@ export const searchProfiles = (profiles: PowerProfile[], term: string): PowerPro
   if (!normalized) return profiles;
   const cached = searchResultsCache.get(profiles);
   if (cached?.term === normalized) return cached.rows;
-  const rows = profiles.filter(createSearchMatcher(normalized));
+  const rank = createSearchRanker(normalized);
+  // Compute each score once and preserve catalogue order within a rank. The grid can still
+  // apply an explicit column sort to these results.
+  const rows = profiles
+    .map((profile) => ({ profile, score: rank(profile) }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(({ profile }) => profile);
   searchResultsCache.set(profiles, { term: normalized, rows });
   return rows;
 };

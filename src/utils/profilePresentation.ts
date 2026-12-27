@@ -1,3 +1,23 @@
+import type { PowerProfile } from "../types/PowerProfile";
+
+import { slugifyPathSegment } from "./urlSlugs.mjs";
+
+// Keep Signify for device discovery and URLs, but use the retail name for Hue lights.
+export const profileProductName = ({ manufacturer, name }: PowerProfile) =>
+  manufacturer.dirName === "signify" && /^hue\b/i.test(name) ? `Philips ${name}` : name;
+
+export const profilePageTitle = (profile: PowerProfile) => {
+  const { manufacturer, modelId } = profile;
+  const name = profileProductName(profile);
+  const product =
+    manufacturer.dirName === "signify" && /^philips hue\b/i.test(name)
+      ? name
+      : `${manufacturer.fullName} ${name || modelId}`;
+  const model = slugifyPathSegment(modelId);
+  const hasModel = `-${slugifyPathSegment(product)}-`.includes(`-${model}-`);
+  return `${product}${hasModel ? "" : ` (${modelId})`} power consumption`;
+};
+
 /**
  * Words that have a settled spelling of their own. Without them `lut` becomes "Lut", which sits
  * badly next to the "LUT quality" label right beside it on the profile page.

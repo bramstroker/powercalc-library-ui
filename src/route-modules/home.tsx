@@ -9,13 +9,17 @@ import { SEARCH_PARAM } from "../types/LibraryFilters";
 
 export { libraryDatasetStructuredData };
 
-// The search term goes in the title so several filtered tabs stay tellable apart, but the canonical
-// URL stays `/`: a filtered view is the same page, and every combination must not become its own.
 export const links: LinksFunction = () => libraryPreloadLinks;
 
+const HOME_TITLE = "Powercalc device profiles for Home Assistant";
+
+// Keep the query in the browser tab. Social metadata describes the canonical page and must
+// match its prerendered tags, otherwise React appends a second set on direct search links.
 export const meta: MetaFunction = ({ location }) => {
   const search = new URLSearchParams(location.search).get(SEARCH_PARAM)?.trim();
-  return createPageMeta({ path: "/", title: search || undefined });
+  return search
+    ? createPageMeta({ path: "/", title: search, socialTitle: HOME_TITLE })
+    : createPageMeta({ path: "/", title: HOME_TITLE, titleSuffix: "" });
 };
 
 const HomeRoute = () => (

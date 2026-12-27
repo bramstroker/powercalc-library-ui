@@ -441,6 +441,37 @@ describe("device metadata facets", () => {
 });
 
 describe("search", () => {
+  it("prioritises the manufacturer's exact product over aliases, metadata and typos", () => {
+    const manufacturer = { dirName: "shelly", fullName: "Shelly", aliases: [] };
+    const plug = createProfile({ manufacturer, name: "Plug S", modelId: "SHPLG-S" });
+    const alias = createProfile({ aliases: ["Shelly Plug S"] });
+    const other = createProfile({ manufacturer, name: "Plug M Gen3" });
+    const typo = createProfile({ name: "Shelly Plog S" });
+    const rows = [typo, other, alias, plug];
+    expect(searchProfiles(rows, "shelly plug s")).toEqual([plug, alias, other, typo]);
+    expect(searchProfiles(rows, "Shelly SHPLG-S")[0]).toBe(plug);
+    expect(searchProfiles(rows, "shplgs")[0]).toBe(plug);
+  });
+
+  it("preserves ties and prefers exact spelling before compact spellings", () => {
+    const mini = createProfile({ name: "WiFi Mini" });
+    const hyphenated = createProfile({ name: "Wi-Fi Mini" });
+    const twin = createProfile({ name: "Wi-Fi Mini", modelId: "LCA002" });
+    expect(searchProfiles([mini, hyphenated, twin], "Signify Wi-Fi Mini")).toEqual([
+      hyphenated,
+      twin,
+      mini,
+    ]);
+  });
+
+  it("ranks an exact model or barcode before a partial match", () => {
+    const partial = createProfile({ modelId: "Beam 2", gtin: ["123456789"] });
+    const exact = createProfile({ modelId: "Beam", gtin: ["12345678"] });
+    for (const term of ["beam", "12345678"]) {
+      expect(searchProfiles([partial, exact], term)).toEqual([exact, partial]);
+    }
+  });
+
   it("finds a profile by the barcode on its box", () => {
     const profile = createProfile({ gtin: ["8719514291218"] });
 
