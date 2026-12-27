@@ -7,8 +7,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
+import { comparisons, STUDY_PATH } from "../src/config/comparisons.mjs";
 import { collectLegacyRedirects, renderNginxRedirectMap } from "./generate-sitemap.mjs";
 
+const pages = [
+  "compare",
+  STUDY_PATH.slice(1),
+  ...Object.keys(comparisons).map((group) => "compare/" + group),
+];
 const nginx = process.env.NGINX_BIN ?? "nginx";
 const available = spawnSync(nginx, ["-v"]).status === 0;
 
@@ -29,9 +35,9 @@ test(
       const canonical = "/profiles/shelly/snpl-00112eu";
       await mkdir(join(root, canonical), { recursive: true });
       await writeFile(join(root, canonical, "index.html"), "<h1>Shelly Plus Plug S</h1>");
-      for (const name of ["smart-plugs", "echo-vs-nest"]) {
-        await mkdir(join(root, "compare", name), { recursive: true });
-        await writeFile(join(root, "compare", name, "index.html"), name);
+      for (const name of pages) {
+        await mkdir(join(root, name), { recursive: true });
+        await writeFile(join(root, name, "index.html"), name);
       }
       await writeFile(join(root, "__spa-fallback.html"), "Loading Powercalc library…");
       await writeFile(
@@ -81,8 +87,8 @@ test(
         await new Promise((resolve) => setTimeout(resolve, 20));
       }
       assert.ok(ready, "Nginx did not start");
-      for (const name of ["smart-plugs", "echo-vs-nest"]) {
-        const response = await fetch(`${base}/compare/${name}`, { redirect: "manual" });
+      for (const name of pages) {
+        const response = await fetch(`${base}/${name}`, { redirect: "manual" });
         assert.equal(response.status, 200);
         assert.equal(await response.text(), name);
       }
@@ -110,6 +116,7 @@ test(
         "/profiles/unknown/model",
         "/manufacturers/unknown",
         "/compare/unknown",
+        "/research/unknown",
         "/contributors/unknown",
         "/device-types/unknown",
         "/profiles/unknown/model.data",

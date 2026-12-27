@@ -19,6 +19,7 @@ describe("Footer", () => {
       ["Browse profiles", "/"],
       ["Manufacturers", "/manufacturers"],
       ["Device types", "/device-types"],
+      ["Compare devices", "/compare"],
       ["Contributors", "/contributors"],
       ["Contribute", "/contribute"],
       ["What's new", "/whats-new"],

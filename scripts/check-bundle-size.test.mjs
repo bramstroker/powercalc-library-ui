@@ -100,10 +100,14 @@ test("collection allowances still enforce compressed size and preserve detail bu
     homepage: { javascriptGzipBytes: 1, initialRequests: 1 },
     routes: [{ file: "index.html", routeJavaScriptGzipBytes: 1 }],
     htmlFiles: [
+      { file: "compare/smart-bulbs/index.html", htmlBytes: 280 * 1024, htmlGzipBytes: 30 * 1024 },
       { file: "device-types/light/index.html", htmlBytes: 400 * 1024, htmlGzipBytes: 81 * 1024 },
       { file: "profiles/example/index.html", htmlBytes: 221 * 1024, htmlGzipBytes: 10 * 1024 },
     ],
-    dataFiles: [{ file: "device-types/light.data", bytes: 150 * 1024, gzipBytes: 46 * 1024 }],
+    dataFiles: [
+      { file: "compare/philips-hue.data", bytes: 50 * 1024, gzipBytes: 15 * 1024 },
+      { file: "device-types/light.data", bytes: 150 * 1024, gzipBytes: 46 * 1024 },
+    ],
   };
   const failures = budgetFailures(stats);
   assert.equal(failures.length, 3);

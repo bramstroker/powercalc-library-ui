@@ -1,3 +1,4 @@
+import type { comparisons } from "../config/comparisons.mjs";
 import { DeviceType } from "../types/DeviceType";
 import type { PowerProfile } from "../types/PowerProfile";
 
@@ -21,7 +22,12 @@ export const parseRate = (input: string) => {
   return Number.isFinite(rate) ? rate : null;
 };
 
-export const comparisonGroup = (profile: PowerProfile) => {
+export type ComparisonGroup = keyof typeof comparisons;
+
+const isHue = (profile: PowerProfile) =>
+  profile.manufacturer.dirName === "signify" && /^(?:Philips )?Hue\b/i.test(profile.name);
+
+export const comparisonGroup = (profile: PowerProfile): ComparisonGroup | null => {
   if (profile.standbyPower == null) return null;
   // USB adaptors can also have the plug form factor. Only compare documented mains supplies.
   if (
@@ -31,6 +37,18 @@ export const comparisonGroup = (profile: PowerProfile) => {
     profile.mainsVoltage >= 100
   )
     return "smart-plugs";
+  if (!profile.standbyPowerEstimated && !profile.linkedProfile) {
+    if (
+      profile.deviceType === DeviceType.VACUUM_ROBOT &&
+      Number.isFinite(profile.standbyPower) &&
+      profile.standbyPower > 0
+    )
+      return "robot-vacuums";
+    if (profile.deviceType === DeviceType.LIGHT) {
+      if (isHue(profile)) return "philips-hue";
+      if (profile.deviceSpecs?.formFactor === "bulb") return "smart-bulbs";
+    }
+  }
   if (profile.deviceType !== DeviceType.SMART_SPEAKER) return null;
   const brand = profile.manufacturer.dirName;
   if (
@@ -40,6 +58,35 @@ export const comparisonGroup = (profile: PowerProfile) => {
     return "echo-vs-nest";
   }
   return null;
+};
+
+export const belongsToComparison = (profile: PowerProfile, group: ComparisonGroup) => {
+  const primary = comparisonGroup(profile);
+  if (primary === group) return true;
+  if (group === "zigbee-vs-wifi" && primary === "smart-plugs") {
+    const radios = profile.deviceSpecs?.connectivity ?? [];
+    return (
+      profile.mainsVoltage === 230 &&
+      radios.includes("zigbee") !== radios.includes("wifi") &&
+      !profile.standbyPowerEstimated &&
+      !profile.linkedProfile &&
+      profile.manufacturer.dirName !== "tasmota" &&
+      !/\bcopied from\b/i.test(profile.measureDescription ?? "")
+    );
+  }
+  if (primary !== "smart-bulbs" && primary !== "philips-hue") return false;
+  if (profile.deviceSpecs?.formFactor !== "bulb") return false;
+  return (
+    group === "smart-bulbs" ||
+    (group === "ikea-vs-hue" && (profile.manufacturer.dirName === "ikea" || isHue(profile)))
+  );
+};
+
+export const median = (values: number[]) => {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(values.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 };
 
 export const deviceLink = (profile: PowerProfile) => ({

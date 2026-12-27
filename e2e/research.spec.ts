@@ -1,0 +1,144 @@
+import { expect, test } from "@playwright/test";
+
+import { library, mockApi } from "./fixtures/api";
+
+test.use({ locale: "en-IE" });
+test.beforeEach(async ({ page }) => {
+  await mockApi(page);
+  const bulb = {
+    ...library.manufacturers[0].models[0],
+    linked_profile: undefined,
+    standby_power_estimated: false,
+    mains_voltage: 230,
+    device_specs: { form_factor: "bulb", socket: "E27", connectivity: ["zigbee"] },
+  };
+  const plug = {
+    ...bulb,
+    device_type: "smart_switch",
+    device_specs: { form_factor: "plug", connectivity: ["wifi"] },
+    standby_power: 0.5,
+    standby_power_on: 1,
+  };
+  await page.route("**/library/full", (route) =>
+    route.fulfill({
+      json: {
+        manufacturers: [
+          {
+            dir_name: "signify",
+            full_name: "Signify",
+            models: [
+              bulb,
+              { ...bulb, id: "STRIP", name: "Hue Strip", device_specs: { form_factor: "strip" } },
+            ],
+          },
+          {
+            dir_name: "ikea",
+            full_name: "IKEA",
+            models: [
+              {
+                ...bulb,
+                id: "Bulb",
+                name: "Tradfri",
+                standby_power: 0.2,
+                device_specs: { ...bulb.device_specs, socket: "E14" },
+              },
+              {
+                ...plug,
+                id: "Plug",
+                name: "Socket",
+                device_specs: { form_factor: "plug", connectivity: ["zigbee"] },
+                standby_power: 0.1,
+                standby_power_on: 0.8,
+              },
+            ],
+          },
+          {
+            dir_name: "roborock",
+            full_name: "Roborock",
+            models: [
+              { ...plug, id: "P", name: "Wi-Fi plug" },
+              {
+                ...bulb,
+                id: "NewRobot",
+                name: "Cleaner",
+                device_type: "vacuum_robot",
+                standby_power: 2,
+              },
+              {
+                ...bulb,
+                id: "EmptyDock",
+                name: "Empty dock only",
+                device_type: "vacuum_robot",
+                standby_power: undefined,
+              },
+            ],
+          },
+        ],
+      },
+    }),
+  );
+});
+
+test("opens the study and downloads all 63 profiles on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto("/compare");
+  await page.getByRole("link", { name: /How much electricity/ }).click();
+  await expect(page).toHaveURL(/research\/smart-plug-standby-power$/);
+  const article = page.getByRole("article");
+  await expect(article).toContainText("0.378 W");
+  await expect(article).toContainText("7.97 kWh");
+  await expect(article.getByRole("slider")).toHaveCount(0);
+  await expect(article.getByLabel("Electricity price")).toHaveCount(0);
+  await expect(article.getByRole("figure")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const pending = page.waitForEvent("download");
+  await page.getByRole("link", { name: /Download the data/ }).click();
+  const file = await pending;
+  expect(file.suggestedFilename()).toBe("smart-plugs-2026-12.csv");
+  const rows = await (await file.createReadStream()).toArray();
+  expect(Buffer.concat(rows).toString().trim().split("\n")).toHaveLength(64);
+});
+
+test("updates group medians by schedule and by socket", async ({ page }) => {
+  await page.goto("/compare/zigbee-vs-wifi");
+  await expect(page.getByText("7.01 kWh", { exact: false }).first()).toBeVisible();
+  await page.getByRole("slider").press("Home");
+  await expect(
+    page.locator("main > div").filter({ hasText: "Zigbee · 1 model" }).first(),
+  ).toContainText("0.88 kWh");
+  await page.goto("/compare/ikea-vs-hue");
+  await expect(page.locator("tbody tr")).toHaveCount(2);
+  await page.getByLabel("Socket").selectOption("E14");
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await expect(page.getByText("No matching models")).toBeVisible();
+});
+
+test("keeps peak watts separate from standby costs and filters the light rankings", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto("/compare/philips-hue");
+  await page.getByLabel("Light type").selectOption("strip");
+  const rows = page.locator("tbody tr");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("9 W");
+  await expect(rows).toContainText("3.50 kWh");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByRole("link", { name: /All smart bulbs/ }).click();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.first()).toContainText("Tradfri");
+});
+
+test("compares robot standby and skips profiles without a docked measurement", async ({ page }) => {
+  await page.goto("/compare/robot-vacuums");
+  const rows = page.locator("tbody tr");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("2 W");
+  await expect(rows).toContainText("17.52 kWh");
+  await rows.getByRole("link", { name: /Cleaner/ }).click();
+  const estimate = page.locator('section[aria-labelledby="annual-energy"]');
+  await expect(estimate).toContainText("Standby · 2 W");
+  await expect(estimate).toContainText("fully charged robot");
+  await expect(estimate).toContainText("17.52 kWh");
+  await expect(estimate.getByRole("link")).toHaveAttribute("href", "/compare/robot-vacuums");
+});

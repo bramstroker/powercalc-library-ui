@@ -1,6 +1,7 @@
 import { Box, Link, Stack, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router";
 
+import { comparisons } from "../../config/comparisons.mjs";
 import { useElectricityPrice } from "../../hooks/useElectricityPrice";
 import type { PowerProfile } from "../../types/PowerProfile";
 import { annualKwh, comparisonGroup, hasSwitchStates, isPlug } from "../../utils/energy";
@@ -44,6 +45,8 @@ export const EnergyEstimate = ({ profile }: { profile: PowerProfile }) => {
       {states.length > 0 && (
         <>
           <Typography variant="body2" color="text.secondary">
+            {group === "robot-vacuums" &&
+              "Standby includes the fully charged robot resting on its idle dock. "}
             {states.length > 1
               ? "Compare a full year switched off with a full year switched on."
               : "This estimate assumes 24 hours a day in this state for 365 days."}
@@ -104,7 +107,12 @@ export const EnergyEstimate = ({ profile }: { profile: PowerProfile }) => {
           to={`/compare/${group}`}
           sx={{ display: "inline-block", mt: 1, fontWeight: 600, fontSize: "0.875rem" }}
         >
-          {plug ? "Compare smart plugs" : "Compare Amazon Echo and Google Nest"} →
+          {plug
+            ? "Compare smart plugs"
+            : group === "echo-vs-nest"
+              ? "Compare Amazon Echo and Google Nest"
+              : "Compare " + comparisons[group].label}{" "}
+          →
         </Link>
       )}
     </Box>

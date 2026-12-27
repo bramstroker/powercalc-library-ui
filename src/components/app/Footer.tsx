@@ -8,6 +8,7 @@ const NAVIGATION_LINKS = [
   { label: "Browse profiles", to: "/" },
   { label: "Manufacturers", to: "/manufacturers" },
   { label: "Device types", to: "/device-types" },
+  { label: "Compare devices", to: "/compare" },
   { label: "Contributors", to: "/contributors" },
   { label: "Contribute", to: "/contribute" },
   { label: "What's new", to: "/whats-new" },

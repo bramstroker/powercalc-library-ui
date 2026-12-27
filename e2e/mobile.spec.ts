@@ -211,17 +211,20 @@ test("groups the profile attributes into sections", async ({ page }) => {
 });
 
 test("keeps every profile tab reachable", async ({ page }) => {
+  const baseUrl =
+    "https://raw.githubusercontent.com/bramstroker/homeassistant-powercalc/master/profile_library/signify/LCA001";
   await page.route(`${E2E_API_BASE_URL}/download/**`, (route) =>
     route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      // Plot files are named after the colour mode they chart, as the real download API returns
-      // them ("color_temp.svg", "hs.svg") — the label the page shows is derived from that name.
-      body: JSON.stringify([
-        { url: "https://api.powercalc.nl/x/sub/model.json", path: "brightness/model.json" },
-        { url: "https://api.powercalc.nl/x/plot.png", path: "brightness.png" },
-        { url: "https://api.powercalc.nl/x/plot.svg", path: "brightness.svg" },
-      ]),
+      json: ["brightness/model.json", "brightness.png", "brightness.svg"].map((path) => ({
+        url: `${baseUrl}/${path}`,
+        path,
+      })),
+    }),
+  );
+  await page.route(`${baseUrl}/brightness.svg`, (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"/>',
     }),
   );
 
