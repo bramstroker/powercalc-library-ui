@@ -13,6 +13,12 @@ test("shows the profile details for a deep linked profile", async ({ page }) => 
   await expect(
     page.getByRole("heading", { name: "Hue White and Color Ambiance A60", level: 2 }),
   ).toBeVisible();
+  const install = page.getByRole("link", { name: "Install Powercalc" });
+  await expect(install).toBeVisible();
+  await expect(install).toHaveAttribute(
+    "href",
+    "https://my.home-assistant.io/redirect/marketplace_repository/?owner=bramstroker&repository=homeassistant-powercalc&category=integration",
+  );
   const supportCard = page.getByRole("complementary", { name: "Support Powercalc" });
   await expect(supportCard).toContainText("hosting and measurement hardware");
   await expect(supportCard.getByRole("link", { name: "Support Powercalc" })).toHaveAttribute(
