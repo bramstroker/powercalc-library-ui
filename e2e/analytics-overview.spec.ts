@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { mockApi } from "./fixtures/api";
+import { mockApi, profileStats } from "./fixtures/api";
 
 test.beforeEach(async ({ page }) => {
   await mockApi(page);
@@ -25,4 +25,51 @@ test("exposes every usage dashboard from the analytics overview", async ({ page 
 
   await expect(page).toHaveURL("/analytics/time-series");
   await expect(page.getByRole("heading", { name: "Install Date" })).toBeVisible();
+});
+
+test("shows the sortable profile grid by default on desktop", async ({ page }) => {
+  await page.goto("/analytics/profiles");
+
+  const grid = page.getByRole("grid");
+  const percentage = grid.getByRole("columnheader", { name: /Percentage/ });
+  await expect(percentage).toHaveAttribute("aria-sort", "descending");
+  const model = grid.getByRole("columnheader", { name: /Model/ });
+  await model.click();
+  await expect(model).toHaveAttribute("aria-sort", "ascending");
+  await expect(grid.getByRole("link", { name: "LCA001" })).toHaveAttribute(
+    "href",
+    "/profiles/signify/lca001",
+  );
+});
+
+test("shows compact profile usage on mobile with access to the full grid", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const rows = Array.from({ length: 25 }, (_, index) => ({
+    ...profileStats[0],
+    model: `Model-${index}`,
+    percentage: index / 10,
+  }));
+  await page.route("**/analytics/profiles", (route) =>
+    route.request().resourceType() === "document"
+      ? route.continue()
+      : route.fulfill({ json: [...rows, ...profileStats] }),
+  );
+  await page.goto("/analytics/profiles");
+
+  const list = page.getByRole("list", { name: "Profile usage" });
+  await expect(list.getByRole("link").first()).toHaveText("LCA001");
+  await expect(list.getByRole("link", { name: "LCA001" })).toHaveAttribute(
+    "href",
+    "/profiles/signify/lca001",
+  );
+  await expect(list).toContainText("Signify");
+  await expect(list).toContainText("1,200 sensors · 480 installations");
+  await expect(list).toContainText("12.5 %");
+  await expect(page.getByRole("grid")).toHaveCount(0);
+  await page.getByRole("button", { name: "Go to next page" }).click();
+  await expect(list.getByRole("link")).toHaveText(["Model-0"]);
+  await page.getByRole("button", { name: "Show sortable table" }).click();
+  await expect(page.getByRole("grid")).toBeVisible();
+  await page.getByRole("button", { name: "Show compact list" }).click();
+  await expect(list.getByRole("link")).toHaveText(["Model-0"]);
 });

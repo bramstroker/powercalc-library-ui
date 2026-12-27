@@ -9,15 +9,12 @@ const subscribe = (onChange: () => void) => {
   return () => query.removeEventListener("change", onChange);
 };
 
-/**
- * Prerendering has no viewport, so this reports `false` until hydration — which keeps the first
- * client render matching the server's. The library's CSS-selected loading slots make that static
- * document look correct at either width; this hook then mounts only the expensive result component
- * for the active viewport.
- */
-export const useIsDesktop = () =>
-  useSyncExternalStore(
+/** Wait for hydration before choosing a result layout or fetching its code. */
+export const useViewport = () =>
+  useSyncExternalStore<"desktop" | "mobile" | null>(
     subscribe,
-    () => window.matchMedia(DESKTOP_MEDIA_QUERY).matches,
-    () => false,
+    () => (window.matchMedia(DESKTOP_MEDIA_QUERY).matches ? "desktop" : "mobile"),
+    () => null,
   );
+
+export const useIsDesktop = () => useViewport() === "desktop";
