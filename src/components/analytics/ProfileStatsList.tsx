@@ -30,11 +30,12 @@ export const ProfileStatsList = ({ rows, manufacturers }: Props) => {
                 {row.model}
               </Link>
               <Typography variant="body2" color="text.secondary">
-                {row.count.toLocaleString("en-US")} sensors ·{" "}
-                {row.installation_count.toLocaleString("en-US")} installations
+                {row.count.toLocaleString()} {row.count === 1 ? "sensor" : "sensors"} ·{" "}
+                {row.installation_count.toLocaleString()}{" "}
+                {row.installation_count === 1 ? "installation" : "installations"}
               </Typography>
             </Box>
-            <Typography variant="subtitle2">{row.percentage.toLocaleString("en-US")} %</Typography>
+            <Typography variant="subtitle2">{row.percentage.toLocaleString()} %</Typography>
           </ListItem>
         ))}
       </List>

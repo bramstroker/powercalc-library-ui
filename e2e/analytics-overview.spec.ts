@@ -42,34 +42,37 @@ test("shows the sortable profile grid by default on desktop", async ({ page }) =
   );
 });
 
-test("shows compact profile usage on mobile with access to the full grid", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const rows = Array.from({ length: 25 }, (_, index) => ({
-    ...profileStats[0],
-    model: `Model-${index}`,
-    percentage: index / 10,
-  }));
-  await page.route("**/analytics/profiles", (route) =>
-    route.request().resourceType() === "document"
-      ? route.continue()
-      : route.fulfill({ json: [...rows, ...profileStats] }),
-  );
-  await page.goto("/analytics/profiles");
+test.describe("Mobile profile statistics", () => {
+  test.use({ viewport: { width: 390, height: 844 }, locale: "nl-NL" });
 
-  const list = page.getByRole("list", { name: "Profile usage" });
-  await expect(list.getByRole("link").first()).toHaveText("LCA001");
-  await expect(list.getByRole("link", { name: "LCA001" })).toHaveAttribute(
-    "href",
-    "/profiles/signify/lca001",
-  );
-  await expect(list).toContainText("Signify");
-  await expect(list).toContainText("1,200 sensors · 480 installations");
-  await expect(list).toContainText("12.5 %");
-  await expect(page.getByRole("grid")).toHaveCount(0);
-  await page.getByRole("button", { name: "Go to next page" }).click();
-  await expect(list.getByRole("link")).toHaveText(["Model-0"]);
-  await page.getByRole("button", { name: "Show sortable table" }).click();
-  await expect(page.getByRole("grid")).toBeVisible();
-  await page.getByRole("button", { name: "Show compact list" }).click();
-  await expect(list.getByRole("link")).toHaveText(["Model-0"]);
+  test("shows localised usage in a compact list with access to the full grid", async ({ page }) => {
+    const rows = Array.from({ length: 25 }, (_, index) => ({
+      ...profileStats[0],
+      model: `Model-${index}`,
+      percentage: index / 10,
+    }));
+    await page.route("**/analytics/profiles", (route) =>
+      route.request().resourceType() === "document"
+        ? route.continue()
+        : route.fulfill({ json: [...rows, ...profileStats] }),
+    );
+    await page.goto("/analytics/profiles");
+
+    const list = page.getByRole("list", { name: "Profile usage" });
+    await expect(list.getByRole("link").first()).toHaveText("LCA001");
+    await expect(list.getByRole("link", { name: "LCA001" })).toHaveAttribute(
+      "href",
+      "/profiles/signify/lca001",
+    );
+    await expect(list).toContainText("Signify");
+    await expect(list).toContainText("1.200 sensors · 480 installations");
+    await expect(list).toContainText("12,5 %");
+    await expect(page.getByRole("grid")).toHaveCount(0);
+    await page.getByRole("button", { name: "Go to next page" }).click();
+    await expect(list.getByRole("link")).toHaveText(["Model-0"]);
+    await page.getByRole("button", { name: "Show sortable table" }).click();
+    await expect(page.getByRole("grid")).toBeVisible();
+    await page.getByRole("button", { name: "Show compact list" }).click();
+    await expect(list.getByRole("link")).toHaveText(["Model-0"]);
+  });
 });
