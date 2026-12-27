@@ -25,6 +25,8 @@ export interface LibraryModel {
   max_power?: number;
   standby_power?: number;
   standby_power_on?: number;
+  /** Measured watts for the fully charged robot and idle dock together. */
+  docked_idle_power?: number;
   sub_profile_count: number;
   min_version?: string;
   compatible_integrations?: string[];

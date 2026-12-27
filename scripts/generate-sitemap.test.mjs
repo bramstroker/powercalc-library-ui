@@ -45,6 +45,17 @@ test("collects canonical profile, entity, and category URLs", () => {
   assert.equal(byPath.get("/contributors"), "2026-08-21");
   assert.equal(byPath.get("/compare/smart-plugs"), "2026-08-21");
   assert.equal(byPath.get("/compare/echo-vs-nest"), "2026-08-21");
+  for (const name of [
+    "robot-vacuums",
+    "philips-hue",
+    "smart-bulbs",
+    "ikea-vs-hue",
+    "zigbee-vs-wifi",
+  ]) {
+    assert.equal(byPath.get("/compare/" + name), "2026-08-21");
+  }
+  assert.ok(byPath.has("/compare"));
+  assert.ok(byPath.has("/research/smart-plug-standby-power"));
   assert.equal(byPath.has("/about"), true);
   assert.equal(byPath.has("/contribute"), true);
   assert.equal(byPath.has("/measurement-quality"), true);

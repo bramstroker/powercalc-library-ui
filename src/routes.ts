@@ -4,6 +4,8 @@ export default [
   layout("./route-modules/layouts/library-grid.tsx", [index("./route-modules/home.tsx")]),
   layout("./route-modules/layouts/default.tsx", [
     route("profiles/:manufacturer/:model", "./route-modules/profile.tsx"),
+    route("compare", "./route-modules/comparisons.tsx"),
+    route("research/smart-plug-standby-power", "./route-modules/plug-study.tsx"),
     route("compare/:group", "./route-modules/comparison.tsx"),
     route("statistics", "./route-modules/statistics-overview.tsx"),
     route("statistics/top-measure-devices", "./route-modules/top-measure-devices.tsx"),

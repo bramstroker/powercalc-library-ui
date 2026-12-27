@@ -1,0 +1,107 @@
+.plug-study-page {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+.plug-study {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  margin: 32px 0 56px;
+  overflow-wrap: anywhere;
+  --off: #4355ba;
+  --on: #087564;
+}
+[data-mui-color-scheme="dark"] .plug-study {
+  --off: #9cacff;
+  --on: #4fd4ba;
+}
+.study-kicker {
+  color: var(--on);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-wrap: balance;
+  text-transform: uppercase;
+}
+.plug-study h1 {
+  margin: 14px 0;
+  font-size: clamp(2rem, 4.2vw, 3.55rem);
+  line-height: 1.08;
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+}
+.plug-study header p {
+  font-size: 1.18rem;
+  line-height: 1.6;
+}
+.plug-study a {
+  font-weight: 600;
+  color: var(--off);
+}
+.plug-study h2 {
+  margin: 2.1rem 0 1rem;
+  line-height: 1.2;
+  font-size: 1.65rem;
+  letter-spacing: -0.015em;
+}
+.plug-study figure {
+  padding: clamp(16px, 2vw, 28px);
+  margin: 26px 0;
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: 14px;
+  background: var(--mui-palette-action-hover);
+  font-variant-numeric: tabular-nums;
+}
+.plug-study figcaption {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.study-pair {
+  margin: 16px 0;
+  font-size: 0.95rem;
+}
+.study-bar {
+  display: grid;
+  grid-template-columns: 30px 1fr 62px;
+  gap: 12px;
+  align-items: center;
+  font-size: 0.875rem;
+}
+.study-bar strong {
+  text-align: right;
+}
+.study-bar > div {
+  background: var(--mui-palette-action-hover);
+  border-radius: 8px;
+}
+.study-bar > div > div {
+  height: 10px;
+  background: var(--off);
+  border-radius: 8px;
+}
+.study-bar:last-child > div > div {
+  background: var(--on);
+}
+.plug-study small {
+  display: block;
+  line-height: 1.5;
+  color: var(--mui-palette-text-secondary);
+}
+.plug-study table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(0.8rem, 2vw, 1rem);
+}
+.plug-study :is(th, td) {
+  text-align: right;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--mui-palette-divider);
+}
+.plug-study th:first-child {
+  text-align: left;
+}
+@media (max-width: 850px) {
+  .plug-study {
+    margin-top: 18px;
+  }
+}

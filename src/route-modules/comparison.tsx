@@ -2,40 +2,48 @@ import type { LoaderFunctionArgs, MetaFunction } from "react-router";
 import { useLoaderData } from "react-router";
 
 import { DeviceComparison } from "../components/profile/DeviceComparison";
+import { comparisons } from "../config/comparisons.mjs";
 import { prerenderedOrLiveClientLoader } from "../loaders/clientLoader";
 import { libraryQuery } from "../queries/library.query";
 import { queryClient } from "../queryClient";
 import { createPageMeta } from "../seo/meta";
-import { comparisonGroup, deviceLink } from "../utils/energy";
+import type { PowerProfile } from "../types/PowerProfile";
+import { belongsToComparison, deviceLink, type ComparisonGroup } from "../utils/energy";
 
-const comparisons = {
-  "smart-plugs": {
-    title: "Smart plug power consumption",
-    description:
-      "Compare how much power smart plugs use with the switch on and off. Estimate the annual cost of the plug itself, excluding connected appliances.",
-  },
-  "echo-vs-nest": {
-    title: "Amazon Echo vs Google Nest standby power",
-    description:
-      "Compare standby power and annual electricity costs for Amazon Echo and Google Nest speakers and displays. Playback and other active use are excluded.",
-  },
+const isGroup = (group?: string): group is ComparisonGroup =>
+  !!group && Object.hasOwn(comparisons, group);
+
+const cohortFor = (group: ComparisonGroup, profile: PowerProfile) => {
+  if (group === "ikea-vs-hue")
+    return profile.manufacturer.dirName === "ikea" ? "IKEA" : "Philips Hue";
+  if (group === "zigbee-vs-wifi")
+    return profile.deviceSpecs?.connectivity?.includes("zigbee") ? "Zigbee" : "Wi-Fi";
+  return undefined;
 };
 
 const loadComparison = async ({ params }: LoaderFunctionArgs) => {
   const group = params.group;
-  if (group !== "smart-plugs" && group !== "echo-vs-nest") {
+  if (!isGroup(group)) {
     throw new Response("Unknown comparison", { status: 404 });
   }
 
   const { powerProfiles } = await queryClient.ensureQueryData(libraryQuery());
+  const lights = ["philips-hue", "smart-bulbs", "ikea-vs-hue"].includes(group);
   const devices = powerProfiles.flatMap((profile) => {
-    if (comparisonGroup(profile) !== group || profile.standbyPower == null) return [];
+    if (!belongsToComparison(profile, group)) return [];
+    const standby = group === "robot-vacuums" ? profile.dockedIdlePower : profile.standbyPower;
+    if (standby == null) return [];
     return [
       {
         ...deviceLink(profile),
-        standby: profile.standbyPower,
+        standby,
+        estimated: group !== "robot-vacuums" && Boolean(profile.standbyPowerEstimated),
         on: profile.standbyPowerOn,
         voltage: profile.mainsVoltage,
+        sockets: lights ? profile.deviceSpecs?.socket : undefined,
+        form: group === "philips-hue" ? profile.deviceSpecs?.formFactor : undefined,
+        peak: group === "philips-hue" ? profile.maxPower : undefined,
+        cohort: cohortFor(group, profile),
         connectivity: profile.deviceSpecs?.connectivity ?? [],
       },
     ];

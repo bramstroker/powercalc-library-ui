@@ -1,6 +1,7 @@
 import { Box, Link, Stack, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router";
 
+import { comparisons } from "../../config/comparisons.mjs";
 import { useElectricityPrice } from "../../hooks/useElectricityPrice";
 import type { PowerProfile } from "../../types/PowerProfile";
 import { annualKwh, comparisonGroup, hasSwitchStates, isPlug } from "../../utils/energy";
@@ -9,7 +10,8 @@ import { PriceField } from "../shared/PriceField";
 export const EnergyEstimate = ({ profile }: { profile: PowerProfile }) => {
   const { price, annualCost, updatePrice } = useElectricityPrice();
   const group = comparisonGroup(profile);
-  const standby = profile.standbyPower;
+  const docked = group === "robot-vacuums" ? profile.dockedIdlePower : undefined;
+  const standby = docked ?? profile.standbyPower;
   const on = hasSwitchStates(profile) ? profile.standbyPowerOn : undefined;
   const plug = isPlug(profile);
   const self = plug || profile.onlySelfUsage || on != null;
@@ -18,9 +20,9 @@ export const EnergyEstimate = ({ profile }: { profile: PowerProfile }) => {
   const states = [];
   if (standby != null)
     states.push({
-      label: on != null || plug ? "Switched off" : "Standby",
+      label: docked != null ? "Docked idle" : on != null || plug ? "Switched off" : "Standby",
       watts: standby,
-      estimated: profile.standbyPowerEstimated,
+      estimated: docked == null && profile.standbyPowerEstimated,
     });
   if (on != null) states.push({ label: "Switched on", watts: on, estimated: false });
 
@@ -44,6 +46,8 @@ export const EnergyEstimate = ({ profile }: { profile: PowerProfile }) => {
       {states.length > 0 && (
         <>
           <Typography variant="body2" color="text.secondary">
+            {docked != null &&
+              "This includes the fully charged robot and station. The profile’s standby field can refer to the empty dock. "}
             {states.length > 1
               ? "Compare a full year switched off with a full year switched on."
               : "This estimate assumes 24 hours a day in this state for 365 days."}
@@ -104,7 +108,12 @@ export const EnergyEstimate = ({ profile }: { profile: PowerProfile }) => {
           to={`/compare/${group}`}
           sx={{ display: "inline-block", mt: 1, fontWeight: 600, fontSize: "0.875rem" }}
         >
-          {plug ? "Compare smart plugs" : "Compare Amazon Echo and Google Nest"} →
+          {plug
+            ? "Compare smart plugs"
+            : group === "echo-vs-nest"
+              ? "Compare Amazon Echo and Google Nest"
+              : "Compare " + comparisons[group].label}{" "}
+          →
         </Link>
       )}
     </Box>
