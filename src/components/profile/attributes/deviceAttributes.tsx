@@ -17,7 +17,6 @@ import {
   colorModeLabel,
   connectivityLabel,
   humanizeIdentifier,
-  productUrlLabel,
 } from "../../../utils/profilePresentation";
 import { manufacturerPath, profilePath } from "../../../utils/urlSlugs.mjs";
 import { ValueChips } from "../AliasChips";
@@ -101,17 +100,6 @@ export const createDeviceAttributes = (profile: PowerProfile): ProfileAttribute[
         pluralLabel="barcodes"
         description="Product barcodes found on this device's packaging."
       />
-    ),
-  },
-  {
-    label: "Product page",
-    value: profile.productUrl,
-    icon: MoreIcon,
-    group: "device",
-    render: (value) => (
-      <Link href={String(value)} target="_blank" rel="noreferrer noopener">
-        {productUrlLabel(String(value))}
-      </Link>
     ),
   },
   {

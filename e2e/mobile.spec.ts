@@ -211,25 +211,27 @@ test("groups the profile attributes into sections", async ({ page }) => {
 });
 
 test("keeps every profile tab reachable", async ({ page }) => {
+  const url =
+    "https://raw.githubusercontent.com/bramstroker/homeassistant-powercalc/master/profile_library/signify/LCA001/brightness.svg";
   await page.route(`${E2E_API_BASE_URL}/download/**`, (route) =>
+    route.fulfill({ json: [{ url, path: "brightness.svg" }] }),
+  );
+  await page.route(url, (route) =>
     route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      // Plot files are named after the colour mode they chart, as the real download API returns
-      // them ("color_temp.svg", "hs.svg") — the label the page shows is derived from that name.
-      body: JSON.stringify([
-        { url: "https://api.powercalc.nl/x/sub/model.json", path: "brightness/model.json" },
-        { url: "https://api.powercalc.nl/x/plot.png", path: "brightness.png" },
-        { url: "https://api.powercalc.nl/x/plot.svg", path: "brightness.svg" },
-      ]),
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg"/>',
     }),
   );
-
   await page.goto("/profiles/signify/LCA001");
 
+  const resources = page.getByRole("region", { name: "External resources" });
+  await expect(resources.getByRole("link", { name: /Blakadder/ })).toBeVisible();
+  expect(await resources.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.getByRole("tab", { name: "Graphs" }).click();
-
-  await expect(page.getByText("Brightness", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("tabpanel", { name: "Graphs" }).getByText("Brightness", { exact: true }),
+  ).toBeVisible();
+  await expect(resources).toBeVisible();
 });
 
 test("shows readable sensor categories and counts below the chart", async ({ page }) => {
