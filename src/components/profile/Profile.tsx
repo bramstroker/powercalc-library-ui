@@ -25,6 +25,7 @@ import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
 
 import { getDeviceTypeIcon } from "./DeviceTypeIcon";
 import { EnergyEstimate } from "./EnergyEstimate";
+import { ExternalResources } from "./ExternalResources";
 import profileStyles from "./Profile.css?inline";
 import { ProfileAttributesTab } from "./ProfileAttributesTab";
 const ProfileJsonTab = lazy(() =>
@@ -263,6 +264,7 @@ export const Profile = ({
         </Grid>
         <Grid size={{ xs: 12, md: 4, lg: 3 }}>
           <ProfileMetrics profile={profile} summary={summary} />
+          <ExternalResources profile={profile} />
         </Grid>
       </Grid>
 

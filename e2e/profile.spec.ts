@@ -420,7 +420,12 @@ test("shows the device metadata a contributor filled in", async ({ page }) => {
   await expect(attributes.filter({ hasText: "Barcode" })).toContainText("8719514291218");
   await expect(attributes.filter({ hasText: "Mains voltage" })).toContainText("230 V");
 
-  await expect(page.getByRole("link", { name: "philips-hue.com" })).toHaveAttribute(
+  const resources = page.getByRole("region", { name: "External resources" });
+  await expect(resources.getByRole("link", { name: /Blakadder/ })).toHaveAttribute(
+    "href",
+    "https://zigbee.blakadder.com/Philips_LCA001.html",
+  );
+  await expect(resources.getByRole("link", { name: /philips-hue.com/ })).toHaveAttribute(
     "href",
     "https://www.philips-hue.com/en-us/p/hue-white-and-color-ambiance-a60",
   );

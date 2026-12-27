@@ -230,9 +230,14 @@ test("keeps every profile tab reachable", async ({ page }) => {
 
   await page.goto("/profiles/signify/LCA001");
 
+  const resources = page.getByRole("region", { name: "External resources" });
+  await expect(resources.getByRole("link", { name: /Blakadder/ })).toBeVisible();
+  expect(await resources.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.getByRole("tab", { name: "Graphs" }).click();
-
-  await expect(page.getByText("Brightness", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("tabpanel", { name: "Graphs" }).getByText("Brightness", { exact: true }),
+  ).toBeVisible();
+  await expect(resources).toBeVisible();
 });
 
 test("shows readable sensor categories and counts below the chart", async ({ page }) => {
