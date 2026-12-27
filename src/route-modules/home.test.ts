@@ -17,11 +17,14 @@ const metadataFor = (search: string) =>
   meta({ location: { search } } as Parameters<typeof meta>[0]);
 
 describe("home metadata", () => {
-  it("uses the q search parameter in the page title", () => {
+  it("uses the query in the tab title and the canonical title for sharing", () => {
     const metadata = metadataFor("?q=Hue%20bulb");
 
     expect(metadata).toContainEqual({ title: `Hue bulb · ${SITE_NAME}` });
-    expect(metadata).toContainEqual({ property: "og:title", content: `Hue bulb · ${SITE_NAME}` });
+    const content = "Powercalc device profiles for Home Assistant";
+    expect(metadataFor("")).toContainEqual({ title: content });
+    expect(metadata).toContainEqual({ property: "og:title", content });
+    expect(metadata).toContainEqual({ name: "twitter:title", content });
   });
 
   it("keeps filtered searches canonical to the library root", () => {

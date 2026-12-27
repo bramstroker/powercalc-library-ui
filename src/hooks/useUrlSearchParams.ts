@@ -1,5 +1,7 @@
 import { useCallback, useRef } from "react";
-import { useLocation, useSearchParams } from "react-router";
+import { useLocation } from "react-router";
+
+import { useHydratedSearchParams } from "./useHydratedSearchParams";
 
 export type SearchParamChanges = Readonly<Record<string, string | null>>;
 
@@ -9,7 +11,7 @@ export type SearchParamChanges = Readonly<Record<string, string | null>>;
  */
 export const useUrlSearchParams = () => {
   const { state } = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useHydratedSearchParams();
   const currentQuery = searchParams.toString();
   const draftRef = useRef(new URLSearchParams(searchParams));
   const writtenQueryRef = useRef(currentQuery);

@@ -18,6 +18,49 @@ test("renders the results as cards instead of a table", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "LCA001", level: 2 })).toBeVisible();
   await expect(page.getByText("Hue White and Color Ambiance A60")).toBeVisible();
+  await expect(page.getByTestId("library-card-list").locator("ul > :not(li)")).toHaveCount(0);
+});
+
+test("keeps the result count visible alongside a long search and two filters", async ({ page }) => {
+  const query = "Philips Hue White and Color Ambiance";
+  await page.goto(`/?q=${encodeURIComponent(query)}&manufacturer=Signify&deviceType=light`);
+  const count = page.getByText("1 of 4 results", { exact: true });
+  await expect(page.getByRole("textbox", { name: "Search all profiles" })).toHaveValue(query);
+  await expect(page.getByText(`Search: ${query}`)).toHaveCount(0);
+  await expect(page.getByTestId("active-filter-chips")).toContainText("Manufacturer: Signify");
+  for (const width of [320, 360, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(count).toBeInViewport();
+    expect(await count.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test("shows all aliases without following the card link", async ({ page }) => {
+  await page.route("**/library/full", (route) =>
+    route.fulfill({
+      json: {
+        manufacturers: [
+          {
+            ...library.manufacturers[0],
+            models: [
+              { ...library.manufacturers[0].models[0], aliases: ["LWB010", "LWB014", "LWB016"] },
+            ],
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto("/about");
+  await page.getByRole("link", { name: "Profile Library" }).click();
+  const button = page.getByRole("button", { name: "+1 more" });
+  await button.click();
+  await expect(page.getByRole("dialog", { name: "aliases" })).toContainText("LWB016");
+  await expect(page).toHaveURL("/");
+  await page.keyboard.press("Escape");
+  await expect(button).toBeFocused();
+  await page.getByRole("link", { name: /LCA001/ }).click();
+  await expect(page).toHaveURL("/profiles/signify/lca001");
 });
 
 test("keeps zero-result recovery actions usable", async ({ page }) => {

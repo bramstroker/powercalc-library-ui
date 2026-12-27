@@ -1,5 +1,4 @@
 import { useCallback, useMemo, useRef } from "react";
-import { useSearchParams } from "react-router";
 
 import type { FacetKey, LibraryFilters, Range, RangeKey } from "../types/LibraryFilters";
 import {
@@ -9,6 +8,8 @@ import {
   SEARCH_PARAM,
   createEmptyFilters,
 } from "../types/LibraryFilters";
+
+import { useHydratedSearchParams } from "./useHydratedSearchParams";
 
 const splitValues = (raw: string | null): string[] =>
   raw
@@ -102,7 +103,7 @@ const cloneFilters = (filters: LibraryFilters): LibraryFilters => ({
  * state to keep in sync, so deep links, the back button and the UI can never disagree.
  */
 export const useLibraryFilters = (): UseLibraryFilters => {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useHydratedSearchParams();
 
   const filterQuery = serializeFilters(parseFilters(searchParams)).toString();
   const filters = useMemo(() => parseFilters(new URLSearchParams(filterQuery)), [filterQuery]);

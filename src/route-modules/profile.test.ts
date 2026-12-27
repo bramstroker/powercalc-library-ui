@@ -10,7 +10,7 @@ import {
 } from "../seo/dataset";
 import type { PowerProfile } from "../types/PowerProfile";
 
-import { profileStructuredData } from "./profile";
+import { meta, profileStructuredData } from "./profile";
 
 const profile = {
   manufacturer: { dirName: "signify", fullName: "Signify", aliases: [] },
@@ -26,6 +26,24 @@ const profile = {
   standbyPower: 0.4,
   maxPower: 9,
 } as unknown as PowerProfile;
+
+describe("profile titles", () => {
+  it.each([
+    ["Sonos", "One", "one", "Sonos One"],
+    ["AVM", "FRITZ!Box 5690 Pro", "FRITZ!Box 5690 Pro", "AVM FRITZ!Box 5690 Pro"],
+    ["Signify", "Hue Lucca", "915005561201", "Philips Hue Lucca (915005561201)"],
+    ["Signify", "Philips Hue Light", "123", "Philips Hue Light (123)"],
+    ["Signify", "LivingColors Iris", "456", "Signify LivingColors Iris (456)"],
+  ])("labels %s %s without repeating the model", (brand, name, modelId, label) => {
+    const manufacturer = { fullName: brand, dirName: brand.toLowerCase(), aliases: [] };
+    const metadata = meta({
+      loaderData: { profile: { ...profile, manufacturer, modelId, name } },
+    } as never);
+    const title = `${label} power consumption · Powercalc`;
+    expect(metadata).toContainEqual({ title });
+    expect(metadata).toContainEqual({ property: "og:title", content: title });
+  });
+});
 
 describe("profileStructuredData", () => {
   it("emits one complete downloadable Dataset and references its parent by URL", () => {

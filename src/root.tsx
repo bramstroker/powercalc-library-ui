@@ -10,13 +10,13 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
-  useLocation,
   type LinksFunction,
   type MetaFunction,
 } from "react-router";
 
 import { SkipLink } from "./components/app/SkipLink";
 import { SITE_NAME } from "./config/site";
+import { useHydratedSearchParams } from "./hooks/useHydratedSearchParams";
 import { queryClient } from "./queryClient";
 import { DEFAULT_DESCRIPTION } from "./seo/meta";
 import { theme } from "./theme";
@@ -42,8 +42,8 @@ export const meta: MetaFunction = () => [
  * results.
  */
 export const QueryRobotsMeta = () => {
-  const { search } = useLocation();
-  return search ? <meta name="robots" content="noindex, follow" /> : null;
+  const [params] = useHydratedSearchParams();
+  return params.size ? <meta name="robots" content="noindex, follow" /> : null;
 };
 
 // The SPA fallback must stay independent of build-time API data. It is replaced as soon as the

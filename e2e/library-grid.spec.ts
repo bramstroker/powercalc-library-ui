@@ -17,6 +17,21 @@ test("renders the library grid with all profiles", async ({ page }) => {
   await expect(page.getByRole("gridcell", { name: "S31" })).toBeVisible();
 });
 
+test("opens aliases by mouse and keyboard without navigating the grid row", async ({ page }) => {
+  await page.goto("/");
+  const button = page.getByRole("grid").getByRole("button", { name: "+1 more" });
+  for (const key of ["click", "Enter", "Space"]) {
+    if (key === "click") await button.click();
+    else await button.press(key);
+    const dialog = page.getByRole("dialog", { name: "aliases" });
+    await expect(dialog).toContainText("LWB014");
+    await expect(page).toHaveURL("/");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(button).toBeFocused();
+  }
+});
+
 test("keeps the desktop footer at the viewport boundary", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("gridcell", { name: "LCA001" })).toBeVisible();

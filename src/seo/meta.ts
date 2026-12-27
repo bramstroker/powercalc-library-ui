@@ -16,6 +16,8 @@ export const MAX_ITEM_LIST_ENTRIES = 100;
 
 type PageMetaOptions = {
   title?: string;
+  titleSuffix?: string;
+  socialTitle?: string;
   description?: string;
   path: string;
   noIndex?: boolean;
@@ -27,6 +29,8 @@ type PageMetaOptions = {
 
 export const createPageMeta = ({
   title,
+  titleSuffix = SITE_NAME,
+  socialTitle,
   description = DEFAULT_DESCRIPTION,
   path,
   noIndex = false,
@@ -35,14 +39,14 @@ export const createPageMeta = ({
     alt: "Powercalc profile library",
   },
 }: PageMetaOptions): MetaDescriptor[] => {
-  const fullTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
+  const fullTitle = [title, titleSuffix].filter(Boolean).join(" · ");
   const canonicalPath = path.replace(/\/+$/, "") || "/";
   const canonicalUrl = `${SITE_URL}${canonicalPath}`;
 
   return [
     { title: fullTitle },
     { name: "description", content: description },
-    { property: "og:title", content: fullTitle },
+    { property: "og:title", content: socialTitle ?? fullTitle },
     { property: "og:description", content: description },
     { property: "og:type", content: "website" },
     { property: "og:url", content: canonicalUrl },
@@ -53,7 +57,7 @@ export const createPageMeta = ({
     { property: "og:image:height", content: "630" },
     { property: "og:image:alt", content: socialImage.alt },
     { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: fullTitle },
+    { name: "twitter:title", content: socialTitle ?? fullTitle },
     { name: "twitter:description", content: description },
     { name: "twitter:image", content: socialImage.url },
     { name: "twitter:image:alt", content: socialImage.alt },

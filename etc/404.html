@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <title>Page not found · Powercalc profile library</title>
+    <link rel="icon" href="/favicon.svg" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        background: light-dark(#fff, #121212);
+        color: light-dark(#212121, #fff);
+      }
+      main {
+        max-width: 34rem;
+        margin: 12vh auto;
+        padding: 0 1.25rem;
+      }
+      a {
+        color: light-dark(#303f9f, #aab9ff);
+      }
+      header {
+        background: #3949ab;
+        padding: 1rem 1.5rem;
+      }
+      header a {
+        display: inline-flex;
+        gap: 0.75rem;
+        align-items: center;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      header img {
+        filter: brightness(0) invert(1);
+      }
+      h1 {
+        line-height: 1.2;
+        margin: 0.5rem 0;
+      }
+      form,
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+      }
+      input,
+      button {
+        padding: 0.65rem 0.9rem;
+        font: inherit;
+        border-radius: 0.3rem;
+      }
+      input {
+        flex: 1;
+        min-width: 8rem;
+        border: 1px solid #888;
+      }
+      button {
+        background: #3949ab;
+        color: white;
+        border: 0;
+        cursor: pointer;
+      }
+      nav {
+        gap: 0.75rem 1.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/"
+        ><img src="/favicon.svg" alt="" width="34" height="34" />Powercalc Profile Library</a
+      >
+    </header>
+    <main>
+      <strong>404</strong>
+      <h1>Page not found</h1>
+      <p>
+        This link may be outdated. Search by brand, model number or barcode to find your device.
+      </p>
+      <form role="search" action="/" method="get">
+        <input
+          type="search"
+          name="q"
+          placeholder="Brand or model"
+          aria-label="Search all profiles"
+        />
+        <button>Search</button>
+      </form>
+      <nav>
+        <a href="/">Browse profiles</a>
+        <a href="/manufacturers">Manufacturers</a>
+        <a href="/contribute">Request a device</a>
+      </nav>
+    </main>
+  </body>
+</html>

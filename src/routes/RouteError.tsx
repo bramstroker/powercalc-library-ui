@@ -6,6 +6,8 @@ import { Footer } from "../components/app/Footer";
 import { Header } from "../components/header/Header";
 import { usePageMeta } from "../hooks/usePageMeta";
 
+import { NotFound } from "./NotFound";
+
 const getErrorMessage = (err: unknown): string => {
   if (err instanceof Error) return err.message;
   if (typeof err === "string") return err;
@@ -33,18 +35,22 @@ export const RouteError = () => {
       <Header />
 
       <Container id="main-content" component="main" maxWidth="lg" sx={{ mt: 4, mb: 8, flex: 1 }}>
-        <Typography variant="h5" component="h1" color="error" gutterBottom>
-          {isNotFound ? "Page not found" : "Something went wrong"}
-        </Typography>
-        <Typography color="text.secondary">{message}</Typography>
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ mt: 2 }}>
-          {!isNotFound && (
-            <Button variant="contained" onClick={() => window.location.reload()}>
-              Try again
-            </Button>
-          )}
-          <Button href="/">Back to the profile library</Button>
-        </Stack>
+        {isNotFound ? (
+          <NotFound />
+        ) : (
+          <>
+            <Typography variant="h5" component="h1" color="error" gutterBottom>
+              Something went wrong
+            </Typography>
+            <Typography color="text.secondary">{message}</Typography>
+            <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ mt: 2 }}>
+              <Button variant="contained" onClick={() => window.location.reload()}>
+                Try again
+              </Button>
+              <Button href="/">Back to the profile library</Button>
+            </Stack>
+          </>
+        )}
       </Container>
       <Footer />
     </Box>

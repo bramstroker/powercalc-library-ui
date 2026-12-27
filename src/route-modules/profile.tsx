@@ -19,7 +19,7 @@ import { createPageMeta, type StructuredData } from "../seo/meta";
 import { StructuredData as StructuredDataScript } from "../seo/StructuredData";
 import type { PowerProfile } from "../types/PowerProfile";
 import { profilePowerSummary } from "../utils/profilePowerSummary";
-import { humanizeIdentifier } from "../utils/profilePresentation";
+import { humanizeIdentifier, profilePageTitle } from "../utils/profilePresentation";
 import {
   authorPath,
   manufacturerPath,
@@ -53,9 +53,6 @@ const isoDate = (value: unknown) => {
 };
 
 const pageDescription = profilePowerSummary;
-
-const pageTitle = (profile: PowerProfile) =>
-  `${profile.manufacturer.fullName} ${profile.name} (${profile.modelId})`;
 
 const socialImageAlt = (profile: PowerProfile) => {
   const figures = [
@@ -158,7 +155,8 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData, location, error 
 
   return createPageMeta({
     path: profilePath(loaderData.profile.manufacturer.dirName, loaderData.profile.modelId),
-    title: pageTitle(loaderData.profile),
+    title: profilePageTitle(loaderData.profile),
+    titleSuffix: "Powercalc",
     description: pageDescription(loaderData.profile),
     socialImage: {
       url: `${SITE_URL}${profileSocialImagePath(

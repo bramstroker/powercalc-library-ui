@@ -58,7 +58,9 @@ export const LibraryGrid = () => {
   }, []);
 
   const rows = useMemo(() => applyFilters(powerProfiles, filters), [powerProfiles, filters]);
-  const activeCount = countActiveFilters(filters);
+  // The phone header already contains the query and its clear button.
+  const toolbarFilters = isDesktop ? filters : { ...filters, search: "" };
+  const activeCount = countActiveFilters(toolbarFilters);
 
   const filterPanel = (
     <Suspense
@@ -161,6 +163,7 @@ export const LibraryGrid = () => {
                 px: 2,
                 py: 1,
                 minHeight: 52,
+                flexWrap: { xs: "wrap", md: "nowrap" },
                 borderBottom: 1,
                 borderColor: "divider",
               }}
@@ -185,7 +188,17 @@ export const LibraryGrid = () => {
                 </Button>
               </Badge>
 
-              {rows.length > 0 && <ActiveFilterChips filters={filters} {...actions} />}
+              {rows.length > 0 && activeCount > 0 && (
+                <Box
+                  sx={{
+                    minWidth: 0,
+                    order: { xs: 1, md: 0 },
+                    flexBasis: { xs: "100%", md: "auto" },
+                  }}
+                >
+                  <ActiveFilterChips filters={toolbarFilters} {...actions} />
+                </Box>
+              )}
 
               <Box sx={{ flexGrow: 1 }} />
 
