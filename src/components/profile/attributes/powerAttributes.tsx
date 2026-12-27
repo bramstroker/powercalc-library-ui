@@ -4,6 +4,7 @@ import LightModeIcon from "@mui/icons-material/LightMode";
 import Typography from "@mui/material/Typography";
 
 import type { PowerProfile } from "../../../types/PowerProfile";
+import { hasSwitchStates, isPlug } from "../../../utils/energy";
 
 import { watts } from "./AttributeRenderers";
 import type { ProfileAttribute } from "./types";
@@ -40,7 +41,7 @@ export const createPowerAttributes = (profile: PowerProfile): ProfileAttribute[]
   },
   {
     label: "Maximum load",
-    value: profile.deviceSpecs?.maxLoadWatts,
+    value: isPlug(profile) ? null : profile.deviceSpecs?.maxLoadWatts,
     icon: ElectricalServicesIcon,
     group: "power",
     render: watts,
@@ -71,7 +72,7 @@ export const createPowerAttributes = (profile: PowerProfile): ProfileAttribute[]
   },
   {
     label: "Standby power on",
-    value: profile.standbyPowerOn,
+    value: hasSwitchStates(profile) ? null : profile.standbyPowerOn,
     icon: BoltIcon,
     group: "power",
     render: watts,

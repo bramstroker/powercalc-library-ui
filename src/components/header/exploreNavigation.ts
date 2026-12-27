@@ -29,6 +29,8 @@ export const EXPLORE_NAVIGATION: ExploreNavigationSection[] = [
       { label: "Browse profiles", path: "/", icon: LibraryBooksOutlinedIcon },
       { label: "Manufacturers", path: "/manufacturers", icon: FactoryOutlinedIcon },
       { label: "Device types", path: "/device-types", icon: CategoryOutlinedIcon },
+      { label: "Compare smart plugs", path: "/compare/smart-plugs", icon: BarChartIcon },
+      { label: "Echo vs Nest", path: "/compare/echo-vs-nest", icon: BarChartIcon },
     ],
   },
   {

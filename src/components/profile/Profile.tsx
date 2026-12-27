@@ -17,12 +17,14 @@ import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
 import type { BreadcrumbItem } from "../../seo/breadcrumbs";
 import { CalculationStrategy } from "../../types/CalculationStrategy";
 import type { PowerProfile } from "../../types/PowerProfile";
+import { hasSwitchStates, isPlug, type DeviceLink } from "../../utils/energy";
 import { humanizeIdentifier, profileProductName } from "../../utils/profilePresentation";
 import { manufacturerPath } from "../../utils/urlSlugs.mjs";
 import { ManufacturerLogo } from "../manufacturer/logo/ManufacturerLogo";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
 
 import { getDeviceTypeIcon } from "./DeviceTypeIcon";
+import { EnergyEstimate } from "./EnergyEstimate";
 import profileStyles from "./Profile.css?inline";
 import { ProfileAttributesTab } from "./ProfileAttributesTab";
 const ProfileJsonTab = lazy(() =>
@@ -117,7 +119,15 @@ const HeadlineFact = ({
   </div>
 );
 
-export const Profile = ({ profile, summary }: { profile: PowerProfile; summary: Summary }) => {
+export const Profile = ({
+  profile,
+  summary,
+  related,
+}: {
+  profile: PowerProfile;
+  summary: Summary;
+  related: DeviceLink[];
+}) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { searchParams, updateSearchParams } = useUrlSearchParams();
@@ -206,12 +216,23 @@ export const Profile = ({ profile, summary }: { profile: PowerProfile; summary: 
               value={humanizeIdentifier(profile.deviceType)}
               icon={getDeviceTypeIcon(profile.deviceType) ?? TypeSpecimenIcon}
             />
-            {profile.maxPower != null && (
-              <HeadlineFact label="Max power" value={`${profile.maxPower} W`} icon={BoltIcon} />
+            {hasSwitchStates(profile) ? (
+              <HeadlineFact
+                label="Own power · on"
+                value={`${profile.standbyPowerOn} W`}
+                icon={BoltIcon}
+              />
+            ) : (
+              profile.maxPower != null &&
+              !isPlug(profile) && (
+                <HeadlineFact label="Max power" value={`${profile.maxPower} W`} icon={BoltIcon} />
+              )
             )}
             {profile.standbyPower != null && (
               <HeadlineFact
-                label="Standby power"
+                label={
+                  hasSwitchStates(profile) || isPlug(profile) ? "Own power · off" : "Standby power"
+                }
                 value={`${profile.standbyPower} W`}
                 icon={BedtimeIcon}
                 note={profile.standbyPowerEstimated ? "estimated, not measured" : undefined}
@@ -226,11 +247,15 @@ export const Profile = ({ profile, summary }: { profile: PowerProfile; summary: 
             )}
           </Stack>
 
-          {profile.onlySelfUsage && (
-            <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
-              Device's own consumption only; excludes connected appliances.
-            </Typography>
-          )}
+          {profile.onlySelfUsage &&
+            profile.standbyPower == null &&
+            !hasSwitchStates(profile) &&
+            !isPlug(profile) && (
+              <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>
+                Power figures exclude connected appliances.
+              </Typography>
+            )}
+          <EnergyEstimate profile={profile} />
 
           <Box sx={{ mt: 3 }}>
             <ProfileSetup profile={profile} />
@@ -269,6 +294,42 @@ export const Profile = ({ profile, summary }: { profile: PowerProfile; summary: 
           )}
         </ProfileTabPanel>
       ))}
+      {related.length > 0 && (
+        <Box component="section" sx={{ mt: 2 }}>
+          <Typography variant="h6" component="h2" gutterBottom>
+            Related devices
+          </Typography>
+          <Grid container spacing={1.5}>
+            {related.map((device) => (
+              <Grid key={device.path} size={{ xs: 12, sm: 4 }}>
+                <Link
+                  component={RouterLink}
+                  to={device.path}
+                  underline="hover"
+                  sx={{
+                    display: "block",
+                    height: "100%",
+                    p: 2,
+                    border: 1,
+                    borderColor: "divider",
+                    borderRadius: 2,
+                    overflowWrap: "anywhere",
+                    "&:hover": { borderColor: "primary.main" },
+                  }}
+                >
+                  <Typography variant="caption" color="text.secondary">
+                    {device.brand} · {device.model}
+                  </Typography>
+                  <Typography sx={{ fontWeight: 600 }}>{device.name}</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {device.standby} W standby{device.estimated && " (estimated)"}
+                  </Typography>
+                </Link>
+              </Grid>
+            ))}
+          </Grid>
+        </Box>
+      )}
     </>
   );
 };

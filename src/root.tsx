@@ -16,6 +16,7 @@ import {
 
 import { SkipLink } from "./components/app/SkipLink";
 import { SITE_NAME } from "./config/site";
+import { CurrencyProvider } from "./context/CurrencyContext";
 import { useHydratedSearchParams } from "./hooks/useHydratedSearchParams";
 import { queryClient } from "./queryClient";
 import { DEFAULT_DESCRIPTION } from "./seo/meta";
@@ -94,7 +95,9 @@ const Root = () => {
     <ThemeProvider theme={theme} defaultMode="dark" disableStyleSheetGeneration>
       <CssBaseline enableColorScheme />
       <QueryClientProvider client={queryClient}>
-        <Outlet />
+        <CurrencyProvider>
+          <Outlet />
+        </CurrencyProvider>
       </QueryClientProvider>
     </ThemeProvider>
   );

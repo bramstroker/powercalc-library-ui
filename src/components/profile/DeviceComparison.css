@@ -1,0 +1,125 @@
+.comparison-control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--mui-palette-text-secondary);
+  font-size: 0.75rem;
+  max-width: 100%;
+}
+.comparison-control select {
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--mui-palette-text-primary);
+  background: var(--mui-palette-background-paper);
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: 6px;
+  padding: 0 10px;
+  height: 38px;
+  max-width: 100%;
+}
+.comparison-hours {
+  flex: 1 1 200px;
+}
+.comparison-hours input {
+  height: 38px;
+  accent-color: var(--mui-palette-primary-main);
+  margin: 0;
+}
+.comparison-sort {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.comparison-table :is(th, td) {
+  text-align: right;
+  padding: 12px;
+  border-bottom: 1px solid var(--mui-palette-divider);
+  white-space: nowrap;
+}
+.comparison-table th:first-child {
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  width: 36%;
+}
+.comparison-table thead th {
+  color: var(--mui-palette-text-secondary);
+  background: var(--mui-palette-action-hover);
+}
+.comparison-table th span {
+  display: block;
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--mui-palette-text-secondary);
+}
+.comparison-table tbody tr:hover {
+  background: var(--mui-palette-action-hover);
+}
+.comparison-energy {
+  display: grid;
+  grid-template-columns: 1fr 6rem;
+  align-items: center;
+}
+.comparison-track {
+  background: var(--mui-palette-action-hover);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.comparison-track div {
+  height: 8px;
+  background: var(--mui-palette-primary-main);
+  border-radius: 8px;
+}
+@media (max-width: 760px) {
+  .comparison-table,
+  .comparison-table tbody {
+    display: block;
+  }
+  .comparison-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .comparison-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 14px 0;
+    border-top: 1px solid var(--mui-palette-divider);
+  }
+  .comparison-table :is(td, th:first-child) {
+    width: auto;
+    text-align: left;
+    padding: 0;
+    border: none;
+  }
+  .comparison-table th:first-child {
+    grid-column: 1/-1;
+  }
+  .comparison-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    color: var(--mui-palette-text-secondary);
+  }
+  .comparison-table td:nth-last-child(2) {
+    grid-column: 1;
+  }
+  .comparison-energy {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: start;
+    gap: 4px;
+  }
+  .comparison-track {
+    width: 90%;
+  }
+}

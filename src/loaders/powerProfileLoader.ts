@@ -2,7 +2,7 @@ import { redirect, type LoaderFunctionArgs } from "react-router";
 
 import { libraryQuery } from "../queries/library.query";
 import { queryClient } from "../queryClient";
-import type { PowerProfile } from "../types/PowerProfile";
+import { relatedDevices } from "../utils/energy";
 import { profilePath, slugifyPathSegment } from "../utils/urlSlugs.mjs";
 
 const requireParams = (params: LoaderFunctionArgs["params"]) => {
@@ -14,10 +14,7 @@ const requireParams = (params: LoaderFunctionArgs["params"]) => {
   return { manufacturer, model };
 };
 
-export const powerProfileLoader = async ({
-  params,
-  request,
-}: LoaderFunctionArgs): Promise<PowerProfile> => {
+export const powerProfileLoader = async ({ params, request }: LoaderFunctionArgs) => {
   const { manufacturer, model } = requireParams(params);
 
   const derived = await queryClient.ensureQueryData(libraryQuery());
@@ -38,5 +35,5 @@ export const powerProfileLoader = async ({
     throw redirect(`${canonicalPath}${new URL(request.url).search}`, 301);
   }
 
-  return powerProfile;
+  return { profile: powerProfile, related: relatedDevices(powerProfile, derived.powerProfiles) };
 };

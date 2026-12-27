@@ -7,6 +7,7 @@ import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 
 import { ColorModeToggle } from "./ColorModeToggle";
+import { CurrencySelector } from "./CurrencySelector";
 import { ExploreMenu } from "./ExploreMenu";
 import { GlobalProfileSearch } from "./GlobalProfileSearch";
 import { HeaderBrand } from "./HeaderBrand";
@@ -38,7 +39,7 @@ export const Header = ({ searchSlot, resultCount, totalCount }: HeaderProps) => 
           flexDirection: "row",
           justifyContent: "flex-start",
           alignItems: "center",
-          gap: 1,
+          gap: { xs: 0.25, sm: 1 },
         }}
       >
         <HeaderBrand compactOnMobile />
@@ -74,6 +75,7 @@ export const Header = ({ searchSlot, resultCount, totalCount }: HeaderProps) => 
 
         <ExploreMenu />
         <ColorModeToggle />
+        <CurrencySelector />
       </Toolbar>
     </Container>
   </AppBar>

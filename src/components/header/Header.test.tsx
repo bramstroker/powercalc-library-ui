@@ -2,6 +2,8 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { CurrencyProvider } from "../../context/CurrencyContext";
+
 import { Header } from "./Header";
 
 describe("Header", () => {
@@ -10,7 +12,9 @@ describe("Header", () => {
   it("renders the Explore navigation and marks the current route", async () => {
     render(
       <MemoryRouter initialEntries={["/manufacturers"]}>
-        <Header />
+        <CurrencyProvider>
+          <Header />
+        </CurrencyProvider>
       </MemoryRouter>,
     );
 
@@ -22,6 +26,8 @@ describe("Header", () => {
       "Browse profiles",
       "Manufacturers",
       "Device types",
+      "Compare smart plugs",
+      "Echo vs Nest",
       "Contributors",
       "Contribute",
       "What's new",
@@ -45,7 +51,9 @@ describe("Header", () => {
   ])("shows $label in its live result status", ({ resultCount, totalCount, label }) => {
     render(
       <MemoryRouter>
-        <Header resultCount={resultCount} totalCount={totalCount} />
+        <CurrencyProvider>
+          <Header resultCount={resultCount} totalCount={totalCount} />
+        </CurrencyProvider>
       </MemoryRouter>,
     );
 
