@@ -1,32 +1,19 @@
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
-import ExpandLessIcon from "@mui/icons-material/ExpandLess";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import {
-  Alert,
-  CircularProgress,
-  Collapse,
-  IconButton,
-  List,
-  ListItemButton,
-  Paper,
-  Stack,
-  Tooltip,
-} from "@mui/material";
+import { Alert, CircularProgress, IconButton, Paper, Stack, Tooltip } from "@mui/material";
 import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
-import ListItemText from "@mui/material/ListItemText";
 import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
-import React, { useState } from "react";
+import { useState } from "react";
 
-import {
-  profileJsonQuery,
-  profilePlotsQuery,
-  subProfilesQuery,
-} from "../../queries/profileDetails.query";
+import { plotsFromDownloadLinks } from "../../api/profileDetails.api";
+import { profileJsonQuery, graphFilesQuery } from "../../queries/profileDetails.query";
+import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
 
 import { Plot } from "./Plot";
+import { PowerChart, LightChart } from "./PowerChart";
+import type { Sample } from "./powerStates";
 
 const LoadingDetails = () => (
   <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", py: 2 }}>
@@ -39,13 +26,35 @@ const DetailsError = () => (
   <Alert severity="error">The profile details could not be loaded. Please try again.</Alert>
 );
 
-export const ProfileJsonTab = ({ profile }: { profile: PowerProfile }) => {
-  const [copySuccess, setCopySuccess] = useState(false);
+export const ProfileJsonTab = ({
+  profile,
+  variant,
+  name,
+}: {
+  profile: PowerProfile;
+  variant?: Record<string, unknown>;
+  name?: string;
+}) => {
   const { data: rawJson, isPending, isError } = useQuery(profileJsonQuery(profile));
 
   if (isPending) return <LoadingDetails />;
   if (isError) return <DetailsError />;
 
+  return (
+    <Stack spacing={2}>
+      {variant && (
+        <>
+          <h2>{name}</h2>
+          <JsonBlock key={name} rawJson={variant} />
+          <h2>Base profile</h2>
+        </>
+      )}
+      <JsonBlock rawJson={rawJson} />
+    </Stack>
+  );
+};
+const JsonBlock = ({ rawJson }: { rawJson: Record<string, unknown> }) => {
+  const [copySuccess, setCopySuccess] = useState(false);
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(JSON.stringify(rawJson, null, 2));
@@ -76,94 +85,65 @@ export const ProfileJsonTab = ({ profile }: { profile: PowerProfile }) => {
   );
 };
 
-export const ProfileSubProfilesTab = ({ profile }: { profile: PowerProfile }) => {
-  const [copySuccessMap, setCopySuccessMap] = useState<Record<string, boolean>>({});
-  const [expandedSubProfiles, setExpandedSubProfiles] = useState<Record<string, boolean>>({});
-  const { data: subProfiles, isPending, isError } = useQuery(subProfilesQuery(profile));
-
-  if (isPending) return <LoadingDetails />;
-  if (isError) return <DetailsError />;
-
-  const handleCopy = async (name: string, json: Record<string, unknown>) => {
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(json, null, 2));
-      setCopySuccessMap((previous) => ({ ...previous, [name]: true }));
-      setTimeout(() => {
-        setCopySuccessMap((previous) => ({ ...previous, [name]: false }));
-      }, 2000);
-    } catch (error) {
-      console.error("Failed to copy text: ", error);
-    }
-  };
-
-  return (
-    <List component="nav" aria-label="sub profiles">
-      {subProfiles.map((subProfile) => {
-        const expanded = Boolean(expandedSubProfiles[subProfile.name]);
-        return (
-          <React.Fragment key={subProfile.name}>
-            <ListItemButton
-              onClick={() =>
-                setExpandedSubProfiles((previous) => ({
-                  ...previous,
-                  [subProfile.name]: !previous[subProfile.name],
-                }))
-              }
-              aria-expanded={expanded}
-              aria-controls={`sub-profile-${subProfile.name}`}
-            >
-              <ListItemText primary={subProfile.name} />
-              {expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-            </ListItemButton>
-            <Collapse
-              in={expanded}
-              id={`sub-profile-${subProfile.name}`}
-              timeout="auto"
-              unmountOnExit
-            >
-              <Paper sx={{ p: 2, m: 2, position: "relative" }}>
-                <Box sx={{ position: "absolute", top: 8, right: 8, zIndex: 1 }}>
-                  <Tooltip
-                    title={copySuccessMap[subProfile.name] ? "Copied!" : "Copy to clipboard"}
-                    arrow
-                  >
-                    <IconButton
-                      onClick={() => void handleCopy(subProfile.name, subProfile.rawJson)}
-                      size="small"
-                      color={copySuccessMap[subProfile.name] ? "success" : "default"}
-                    >
-                      <ContentCopyIcon />
-                    </IconButton>
-                  </Tooltip>
-                </Box>
-                <Box component="pre" sx={{ m: 0, overflow: "auto" }}>
-                  {JSON.stringify(subProfile.rawJson, null, 2)}
-                </Box>
-              </Paper>
-            </Collapse>
-          </React.Fragment>
-        );
-      })}
-    </List>
-  );
-};
-
-export const ProfilePlotsTab = ({ profile }: { profile: PowerProfile }) => {
-  const { data: plots, isPending, isError } = useQuery(profilePlotsQuery(profile));
-
-  if (isPending) return <LoadingDetails />;
-  if (isError) return <DetailsError />;
-  if (plots.length === 0) {
-    return (
-      <Typography color="text.secondary">No graphs are available for this profile.</Typography>
-    );
-  }
-
-  return (
+export const ProfilePlotsTab = ({
+  profile,
+  subProfile,
+  points,
+}: {
+  profile: PowerProfile;
+  subProfile?: string;
+  points: Sample[];
+}) => {
+  const { data = [], isPending, isError } = useQuery(graphFilesQuery(profile));
+  const [expanded, setExpanded] = useState(false);
+  const prefix = subProfile ? subProfile + "/" : "";
+  const files = data
+    .filter((f) => f.path.startsWith(prefix))
+    .map((f) => ({ ...f, path: f.path.slice(prefix.length) }));
+  const plots = plotsFromDownloadLinks(files);
+  const type = profile.deviceType;
+  const axis =
+    type === DeviceType.FAN
+      ? "Fan speed"
+      : type === DeviceType.SMART_SPEAKER || type === DeviceType.TELEVISION
+        ? "Volume"
+        : type === DeviceType.VACUUM_ROBOT || type === DeviceType.LAWN_MOWER_ROBOT
+          ? "Battery level"
+          : null;
+  const linear = axis && points.length >= 2;
+  const lut = files.some((f) => /^(hs|brightness|color_temp|effect)\.csv(\.gz)?$/u.test(f.path));
+  const originals = (
     <Grid container spacing={1} sx={{ width: "100%" }}>
       {plots.map((plot) => (
-        <Plot key={plot.url} link={plot} />
+        <Grid key={plot.url} size={{ xs: 12, md: plots.length > 1 ? 6 : 12 }}>
+          <Plot link={plot} />
+        </Grid>
       ))}
     </Grid>
+  );
+  return (
+    <>
+      {linear && <PowerChart curves={[{ name: axis, samples: points }]} axis={axis} />}
+      {lut && <LightChart files={files} />}
+      {isPending ? (
+        <LoadingDetails />
+      ) : isError ? (
+        <DetailsError />
+      ) : plots.length ? (
+        linear || lut ? (
+          <details className="pc-originals" onToggle={(e) => setExpanded(e.currentTarget.open)}>
+            <summary>Original graphs ({plots.length})</summary>
+            {expanded && originals}
+          </details>
+        ) : (
+          originals
+        )
+      ) : (
+        !linear &&
+        !lut && (
+          <Typography color="text.secondary">No graphs are available for this profile.</Typography>
+        )
+      )}
+    </>
   );
 };

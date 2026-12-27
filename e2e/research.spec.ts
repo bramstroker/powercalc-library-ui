@@ -136,9 +136,13 @@ test("compares robot standby and skips profiles without a docked measurement", a
   await expect(rows).toContainText("2 W");
   await expect(rows).toContainText("17.52 kWh");
   await rows.getByRole("link", { name: /Cleaner/ }).click();
-  const estimate = page.locator('section[aria-labelledby="annual-energy"]');
-  await expect(estimate).toContainText("Standby · 2 W");
-  await expect(estimate).toContainText("fully charged robot");
+  const estimate = page.getByRole("region", { name: "Energy use" });
+  await expect(estimate).toContainText("Docked standby");
+  await expect(estimate).toContainText("2 W");
+  await expect(page.getByText(/fully charged robot/)).toBeVisible();
   await expect(estimate).toContainText("17.52 kWh");
-  await expect(estimate.getByRole("link")).toHaveAttribute("href", "/compare/robot-vacuums");
+  await expect(page.getByRole("link", { name: /Compare Robot vacuums/i })).toHaveAttribute(
+    "href",
+    "/compare/robot-vacuums",
+  );
 });

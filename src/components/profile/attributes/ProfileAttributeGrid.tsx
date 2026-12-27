@@ -1,3 +1,6 @@
+import BoltIcon from "@mui/icons-material/Bolt";
+import ElectricMeterIcon from "@mui/icons-material/ElectricMeter";
+import LibraryBooksIcon from "@mui/icons-material/LibraryBooksOutlined";
 import { Tooltip } from "@mui/material";
 import Link from "@mui/material/Link";
 import { Fragment, type ReactNode } from "react";
@@ -5,7 +8,6 @@ import { Link as RouterLink } from "react-router";
 
 import { AliasChips } from "../AliasChips";
 
-import attributeStyles from "./ProfileAttributeGrid.css?inline";
 import { PROFILE_ATTRIBUTE_GROUPS, type ProfileAttribute } from "./types";
 
 export const FilterLink = ({
@@ -106,37 +108,64 @@ const ProfileAttributeValue = ({ attribute }: { attribute: ProfileAttribute }) =
   return display(String(attribute.value));
 };
 
-export const ProfileAttributeGrid = ({ attributes }: { attributes: ProfileAttribute[] }) => (
+const sectionIcons = {
+  device: null,
+  power: BoltIcon,
+  measurement: ElectricMeterIcon,
+  library: LibraryBooksIcon,
+};
+
+type GridProps = {
+  attributes: ProfileAttribute[];
+  measurementSettings?: Record<string, unknown> | null;
+};
+
+export const ProfileAttributeGrid = ({ attributes, measurementSettings }: GridProps) => (
   <div className="profile-attributes-groups">
-    <style>{attributeStyles}</style>
     {PROFILE_ATTRIBUTE_GROUPS.map(({ key, label }) => {
       const items = attributes.filter((attribute) => attribute.group === key);
-      if (items.length === 0) return null;
+      const settings =
+        key === "measurement" && measurementSettings ? Object.entries(measurementSettings) : [];
+      if (!items.length && !settings.length) return null;
+      const Icon = sectionIcons[key];
 
       const headingId = `attribute-group-${key}`;
       return (
         <section key={key} data-testid="attribute-group" aria-labelledby={headingId}>
           <h2 id={headingId} className="profile-attributes-heading">
-            {label}
+            {Icon && <Icon fontSize="small" />} {label}
           </h2>
-          <hr className="profile-attributes-divider" />
-          <dl className="profile-attributes-grid">
-            {items.map((attribute) => (
-              <div
-                className="profile-attributes-attribute"
-                key={`${attribute.label}-${attribute.filterKey ?? ""}`}
-                data-testid="profile-attribute"
-              >
-                <dt className="profile-attributes-label">
-                  <attribute.icon aria-hidden="true" fontSize="small" />
-                  <span>{attribute.label}</span>
-                </dt>
-                <dd className="profile-attributes-value">
-                  <ProfileAttributeValue attribute={attribute} />
-                </dd>
-              </div>
-            ))}
-          </dl>
+
+          {items.length > 0 && (
+            <dl className="profile-attributes-grid">
+              {items.map((attribute) => (
+                <div
+                  className={attribute.wide ? "pc-wide" : undefined}
+                  key={`${attribute.label}-${attribute.filterKey ?? ""}`}
+                  data-testid="profile-attribute"
+                >
+                  <dt className="profile-attributes-label">
+                    <span>{attribute.label}</span>
+                  </dt>
+                  <dd className="profile-attributes-value">
+                    <ProfileAttributeValue attribute={attribute} />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {settings.length > 0 && (
+            <details className="pc-measure-settings">
+              <summary>Measurement settings ({settings.length})</summary>
+              <dl>
+                {settings.map(([name, value]) => (
+                  <div key={name} data-testid="measure-setting">
+                    <dt>{name}:</dt> <dd>{String(value)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+          )}
         </section>
       );
     })}

@@ -11,6 +11,10 @@ import type {
 
 import { safeHttpsUrl } from "./externalUrls";
 
+// Older catalogues omit the UTC suffix. Keep timestamps in markup and JSON-LD independent of the build machine.
+const catalogueDate = (value: string) =>
+  new Date(/T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/u.test(value) ? value + "Z" : value);
+
 const mapLutQuality = (quality: LibraryModel["lut_quality"]): LutQuality | null =>
   quality
     ? { score: quality.score, brightness: quality.brightness, colorTemp: quality.color_temp }
@@ -67,8 +71,8 @@ export const mapToBasePowerProfile = (
     legacyIds: model.legacy_ids ?? [],
     deviceType: model.device_type as DeviceType,
     colorModes: (model.color_modes || []) as ColorMode[],
-    updatedAt: new Date(model.updated_at),
-    createdAt: new Date(model.created_at),
+    updatedAt: catalogueDate(model.updated_at),
+    createdAt: catalogueDate(model.created_at),
     description: model.description,
     measureDevice: model.measure_device,
     measureMethod: model.measure_method,
@@ -95,7 +99,7 @@ export const mapToBasePowerProfile = (
     mainsVoltage: mapMainsVoltage(model),
     powerRange: model.power_range ?? null,
     measurementUpdatedAt: model.measurement_updated_at
-      ? new Date(model.measurement_updated_at)
+      ? catalogueDate(model.measurement_updated_at)
       : null,
     standbyPowerEstimated: model.standby_power_estimated ?? false,
     deviceSpecs: mapDeviceSpecs(model.device_specs),

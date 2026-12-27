@@ -21,6 +21,7 @@ export const MeasureDescription = ({ description }: { description: string }) => 
       <Typography
         component="div"
         variant="body2"
+        className="pc-measure-notes"
         sx={
           canCollapse && !expanded
             ? {
@@ -39,7 +40,7 @@ export const MeasureDescription = ({ description }: { description: string }) => 
           size="small"
           onClick={() => setExpanded((isExpanded) => !isExpanded)}
           aria-expanded={expanded}
-          sx={{ mt: 0.5, px: 0, minWidth: 0 }}
+          sx={{ mt: 0.5, px: 0, minWidth: 0, textTransform: "none" }}
         >
           {expanded ? "Show less" : "Show more"}
         </Button>

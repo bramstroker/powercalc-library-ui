@@ -267,7 +267,9 @@ test("opens a profile when its row is clicked", async ({ page }) => {
   await page.getByRole("gridcell", { name: "LCA001" }).click();
 
   await expect(page).toHaveURL("/profiles/signify/lca001");
-  await expect(page.getByRole("heading", { name: "Signify LCA001" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Philips Hue White and Color Ambiance A60" }),
+  ).toBeVisible();
 });
 
 test("filters on any socket a light takes", async ({ page }) => {
@@ -376,7 +378,7 @@ test("restores the result size and sorting after a profile visit", async ({ page
   );
   await expect(page.getByRole("combobox", { name: "Rows per page:" })).toHaveText("50");
   await page.getByRole("link", { name: "LCA001", exact: true }).click();
-  await page.getByRole("button", { name: "Back to results" }).click();
+  await page.getByRole("link", { name: "Back to results" }).click();
   await expect(page).toHaveURL("/?pageSize=50&sort=modelId&direction=desc");
   await expect(page.getByRole("columnheader", { name: /Model/ })).toHaveAttribute(
     "aria-sort",

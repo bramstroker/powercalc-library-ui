@@ -1,10 +1,4 @@
-import AutoGraphIcon from "@mui/icons-material/AutoGraph";
-import CalculateIcon from "@mui/icons-material/Calculate";
-import ElectricalServicesIcon from "@mui/icons-material/ElectricalServices";
-import ElectricMeterIcon from "@mui/icons-material/ElectricMeter";
-import HistoryIcon from "@mui/icons-material/History";
 import { Stack } from "@mui/material";
-import Box from "@mui/material/Box";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
 import { Link as RouterLink } from "react-router";
@@ -21,39 +15,70 @@ import type { ProfileAttribute } from "./types";
 
 export const createMeasurementAttributes = (profile: PowerProfile): ProfileAttribute[] => [
   {
-    label: "Calculation strategy",
-    value: profile.calculationStrategy,
-    icon: CalculateIcon,
-    group: "measurement",
-    filterKey: "calculationStrategy",
-    display: humanizeIdentifier,
-  },
-  {
-    label: "Measure device",
+    label: "Power meter",
     value: profile.measureDevice,
-    icon: ElectricMeterIcon,
     group: "measurement",
     filterKey: "measureDevice",
   },
   {
-    label: "Measure method",
+    label: "Method",
     value: profile.measureMethod,
-    icon: ElectricMeterIcon,
     group: "measurement",
     filterKey: "measureMethod",
     display: humanizeIdentifier,
   },
+
   {
-    label: "Measure description",
+    label: "Voltage range",
+    value: profile.voltageRange?.min,
+    group: "measurement",
+    render: () =>
+      profile.voltageRange
+        ? volts(
+            profile.voltageRange.min === profile.voltageRange.max
+              ? String(profile.voltageRange.min)
+              : `${profile.voltageRange.min} – ${profile.voltageRange.max}`,
+          )
+        : null,
+  },
+  {
+    label: "Mains voltage",
+    value: profile.mainsVoltage,
+    group: "measurement",
+    render: () =>
+      profile.mainsVoltage ? (
+        <FilterLink
+          filterKey="mainsVoltage"
+          value={mainsVoltageBand(profile.mainsVoltage)}
+          label="Mains voltage"
+        >
+          {volts(profile.mainsVoltage)}
+        </FilterLink>
+      ) : null,
+  },
+  {
+    label: "Measurements updated",
+    value: profile.measurementUpdatedAt && formatTimestampUtc(profile.measurementUpdatedAt),
+    group: "measurement",
+    render: () =>
+      profile.measurementUpdatedAt ? <Timestamp date={profile.measurementUpdatedAt} /> : null,
+  },
+  {
+    label: "Meter firmware",
+    value: profile.measureDeviceFirmware,
+    group: "measurement",
+  },
+  {
+    label: "Measurement notes",
+    wide: true,
     value: profile.measureDescription,
-    icon: ElectricMeterIcon,
     group: "measurement",
     render: (value) => <MeasureDescription description={String(value)} />,
   },
   {
     label: "LUT curve quality",
+    wide: true,
     value: profile.lutQuality?.score,
-    icon: AutoGraphIcon,
     group: "measurement",
     render: (value) => (
       <Stack spacing={1} sx={{ alignItems: "flex-start" }}>
@@ -75,68 +100,6 @@ export const createMeasurementAttributes = (profile: PowerProfile): ProfileAttri
         >
           How this score works
         </Link>
-      </Stack>
-    ),
-  },
-  {
-    label: "Voltage range",
-    value: profile.voltageRange?.min,
-    icon: ElectricalServicesIcon,
-    group: "measurement",
-    render: () =>
-      profile.voltageRange
-        ? volts(
-            profile.voltageRange.min === profile.voltageRange.max
-              ? String(profile.voltageRange.min)
-              : `${profile.voltageRange.min} – ${profile.voltageRange.max}`,
-          )
-        : null,
-  },
-  {
-    label: "Mains voltage",
-    value: profile.mainsVoltage,
-    icon: ElectricalServicesIcon,
-    group: "measurement",
-    render: () =>
-      profile.mainsVoltage ? (
-        <FilterLink
-          filterKey="mainsVoltage"
-          value={mainsVoltageBand(profile.mainsVoltage)}
-          label="Mains voltage"
-        >
-          {volts(profile.mainsVoltage)}
-        </FilterLink>
-      ) : null,
-  },
-  {
-    label: "Measurements updated",
-    value: profile.measurementUpdatedAt && formatTimestampUtc(profile.measurementUpdatedAt),
-    icon: HistoryIcon,
-    group: "measurement",
-    render: () =>
-      profile.measurementUpdatedAt ? <Timestamp date={profile.measurementUpdatedAt} /> : null,
-  },
-  {
-    label: "Measure device firmware",
-    value: profile.measureDeviceFirmware,
-    icon: ElectricMeterIcon,
-    group: "measurement",
-  },
-  {
-    label: "Measure settings",
-    value: profile.measureSettings,
-    icon: ElectricMeterIcon,
-    group: "measurement",
-    render: (value) => (
-      <Stack component="span" spacing={0.25} sx={{ alignItems: "flex-start" }}>
-        {Object.entries(value as Record<string, unknown>).map(([key, entry]) => (
-          <Typography key={key} variant="body2" component="span" data-testid="measure-setting">
-            <Box component="span" sx={{ fontWeight: 600 }}>
-              {key}:
-            </Box>{" "}
-            {String(entry)}
-          </Typography>
-        ))}
       </Stack>
     ),
   },

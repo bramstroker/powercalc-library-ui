@@ -28,11 +28,13 @@ import { buildSensorYaml, getExampleEntityId, MY_HA_CONFIG_FLOW_URL } from "./pr
 export const ProfileSetupDetails = ({
   profile,
   expanded,
+  selected,
 }: {
   profile: PowerProfile;
   expanded: boolean;
+  selected?: string;
 }) => {
-  const [subProfile, setSubProfile] = useState("");
+  const [subProfile, setSubProfile] = useState(selected ?? "");
   const [copied, setCopied] = useState(false);
   const [manualSetupExpanded, setManualSetupExpanded] = useState(false);
   const discoveryBy = profile.discoveryBy ?? "entity";
@@ -121,7 +123,7 @@ export const ProfileSetupDetails = ({
                 select
                 size="small"
                 label="Sub profile"
-                value={subProfile}
+                value={subProfilesPending ? "" : subProfile}
                 disabled={subProfilesPending || subProfilesError}
                 helperText={
                   subProfilesPending

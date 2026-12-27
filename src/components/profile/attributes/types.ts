@@ -1,4 +1,4 @@
-import type { ElementType, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 export type ProfileAttributeValue =
   string | number | boolean | undefined | null | string[] | Record<string, unknown>;
@@ -8,7 +8,7 @@ export type ProfileAttributeGroup = "device" | "power" | "measurement" | "librar
 export type ProfileAttribute = {
   label: string;
   value: ProfileAttributeValue;
-  icon: ElementType;
+  wide?: boolean;
   group: ProfileAttributeGroup;
   filterKey?: string;
   stackValues?: boolean;
@@ -28,13 +28,7 @@ export const PROFILE_ATTRIBUTE_GROUPS: {
 ];
 
 /** Already visible in the profile heading or headline facts. */
-const SUMMARY_ATTRIBUTE_LABELS = new Set([
-  "Model ID",
-  "Device type",
-  "Name",
-  "Max power",
-  "Standby power",
-]);
+const SUMMARY_ATTRIBUTE_LABELS = new Set(["Device type", "Name", "Max power", "Standby power"]);
 
 export const isVisibleProfileAttribute = (attribute: ProfileAttribute) =>
   attribute.value != null &&

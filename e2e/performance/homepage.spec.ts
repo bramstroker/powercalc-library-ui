@@ -22,7 +22,7 @@ declare global {
 for (const route of [
   { path: "/", heading: "Find a power profile", name: "homepage" },
   { path: "/manufacturers/tuya", heading: "Tuya", name: "manufacturer" },
-  { path: "/profiles/aeotec/zw117", heading: "Aeotec ZW117", name: "profile" },
+  { path: "/profiles/aeotec/zw117", heading: "Aeotec Range Extender 6", name: "profile" },
 ]) {
   test(`keeps the ${route.name} within its runtime performance budgets`, async ({
     page,

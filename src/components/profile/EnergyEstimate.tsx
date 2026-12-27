@@ -1,120 +1,204 @@
-import { Box, Link, Stack, Typography } from "@mui/material";
-import { Link as RouterLink } from "react-router";
+import { useState } from "react";
 
-import { comparisons } from "../../config/comparisons.mjs";
-import { useElectricityPrice } from "../../hooks/useElectricityPrice";
+import type { useElectricityPrice } from "../../hooks/useElectricityPrice";
+import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
-import { annualKwh, comparisonGroup, hasSwitchStates, isPlug } from "../../utils/energy";
+import { annualKwh, hasSwitchStates, isPlug } from "../../utils/energy";
 import { PriceField } from "../shared/PriceField";
 
-export const EnergyEstimate = ({ profile }: { profile: PowerProfile }) => {
-  const { price, annualCost, updatePrice } = useElectricityPrice();
-  const group = comparisonGroup(profile);
-  const standby = profile.standbyPower;
-  const on = hasSwitchStates(profile) ? profile.standbyPowerOn : undefined;
-  const plug = isPlug(profile);
-  const self = plug || profile.onlySelfUsage || on != null;
-  if (standby == null && on == null && !plug) return null;
+import type { Reading, Sample } from "./powerStates";
 
-  const states = [];
+type Tariff = ReturnType<typeof useElectricityPrice>;
+const watts = (w: number) => w + " W";
+
+export const EnergyEstimate = ({
+  profile,
+  tariff,
+  states,
+  points,
+}: {
+  profile: PowerProfile;
+  tariff: Tariff;
+  states: Reading[];
+  points: Sample[];
+}) => {
+  const { standbyPower: standby, deviceSpecs: specs, deviceType: type } = profile;
+  const vacuum = type === DeviceType.VACUUM_ROBOT;
+  const plug = hasSwitchStates(profile) || isPlug(profile);
+  const facts: { label: string; value: string; note?: string }[] = [];
+  const constant = states.length === 1 && states[0].label === "On" ? states[0].watts : undefined;
+  const idle =
+    type === DeviceType.PRINTER ? states.find((s) => s.label === "Idle")?.watts : undefined;
+  const baseline = standby ?? constant ?? idle;
   if (standby != null)
-    states.push({
-      label: on != null || plug ? "Switched off" : "Standby",
-      watts: standby,
-      estimated: profile.standbyPowerEstimated,
+    facts.push({
+      label: vacuum ? "Docked standby" : plug ? "Switch off" : "Standby",
+      value: watts(standby),
+      note: profile.standbyPowerEstimated ? "estimated, not measured" : undefined,
     });
-  if (on != null) states.push({ label: "Switched on", watts: on, estimated: false });
-
+  else if (constant != null) facts.push({ label: "Average power", value: watts(constant) });
+  else if (idle != null) facts.push({ label: "Idle", value: watts(idle) });
+  if (hasSwitchStates(profile))
+    facts.push({ label: "Switch on", value: watts(profile.standbyPowerOn!) });
+  const away = states.find((row) => row.label === "Robot away");
+  if (away) facts.push({ label: "Empty dock", value: watts(away.watts) });
+  const peak = points.length ? Math.max(...points.map((p) => p.watts)) : profile.maxPower;
+  if (peak != null && !plug && peak !== baseline && (!vacuum || points.length))
+    facts.push({ label: vacuum ? "Charging peak" : "Max power", value: watts(peak) });
+  if (specs?.lumens) facts.push({ label: "Light output", value: specs.lumens + " lm" });
+  else if (specs?.maxLoadWatts != null)
+    facts.push({ label: "Maximum load", value: watts(specs.maxLoadWatts) });
+  else if (plug && specs?.powerMonitoring != null)
+    facts.push({ label: "Power monitoring", value: specs.powerMonitoring ? "Yes" : "No" });
+  else if (states.length > 1 && !plug)
+    facts.push({ label: "States", value: String(states.length) });
+  else if (constant != null)
+    facts.push(
+      { label: "Per day", value: (constant * 24).toFixed(2) + " Wh" },
+      { label: "Per month", value: (constant * 0.73).toFixed(2) + " kWh" },
+    );
+  else if (points.length > 1)
+    facts.push({ label: "Measured settings", value: String(points.length) });
+  else if (profile.subProfileCount)
+    facts.push({ label: "Subprofiles", value: String(profile.subProfileCount) });
+  if (!facts.length && !states.length) return null;
+  const annual = baseline != null ? annualKwh(baseline) : null;
   return (
-    <Box
-      component="section"
-      aria-labelledby="annual-energy"
-      sx={{
-        my: 2.5,
-        px: 2,
-        py: 1.75,
-        border: 1,
-        borderColor: "divider",
-        borderRadius: 2,
-        backgroundColor: "action.hover",
-      }}
-    >
-      <Typography variant="subtitle1" component="h2" id="annual-energy" sx={{ fontWeight: 700 }}>
-        {self ? "Annual energy use of the device itself" : "Annual standby consumption"}
-      </Typography>
-      {states.length > 0 && (
-        <>
-          <Typography variant="body2" color="text.secondary">
-            {group === "robot-vacuums" &&
-              "Standby includes the fully charged robot resting on its idle dock. "}
-            {states.length > 1
-              ? "Compare a full year switched off with a full year switched on."
-              : "This estimate assumes 24 hours a day in this state for 365 days."}
-            {self ? " Connected appliances are excluded." : " Active use is excluded."}
-          </Typography>
-          <Stack
-            direction="row"
-            sx={{
-              flexWrap: "wrap",
-              alignItems: "center",
-              columnGap: 4,
-              rowGap: 1.5,
-              justifyContent: "space-between",
-              my: 1.5,
-            }}
-          >
-            {states.map(({ label, watts, estimated }) => {
-              const energy = annualKwh(watts);
+    <section className="pc-facts" aria-label="Energy use">
+      {facts.slice(0, 3).map(({ label, value, note }) => (
+        <div key={label}>
+          <small>{label}</small>
+          <strong>{value}</strong>
+          {note && <small>{note}</small>}
+        </div>
+      ))}
+      {annual != null && (
+        <div className="pc-year">
+          <small>
+            {plug
+              ? "Year switched off"
+              : standby == null
+                ? "Year at this draw"
+                : vacuum
+                  ? "Year on idle dock"
+                  : "Year in standby"}
+          </small>
+          <strong>
+            {annual.toFixed(2)} kWh <span>{tariff.annualCost(annual)}</span>
+          </strong>
+        </div>
+      )}
+      {(annual != null || states.length > 0) && (
+        <PriceField value={tariff.price} onChange={tariff.updatePrice} />
+      )}
+    </section>
+  );
+};
+
+export const OperatingCosts = ({
+  profile,
+  states,
+  tariff,
+}: {
+  profile: PowerProfile;
+  states: Reading[];
+  tariff: Tariff;
+}) => {
+  const [hours, setHours] = useState(8);
+  const plug = hasSwitchStates(profile) || isPlug(profile);
+  const vacuum = profile.deviceType === DeviceType.VACUUM_ROBOT;
+  const constant = states.length === 1 && states[0].label === "On";
+  const yearly =
+    plug ||
+    profile.deviceType === DeviceType.SET_TOP_BOX ||
+    profile.deviceType === DeviceType.PRINTER;
+  const daily = !yearly && !constant;
+
+  const rows = constant
+    ? [
+        { label: "Day", hours: 24 },
+        { label: "Month", hours: 730 },
+        { label: "Year", hours: 8760 },
+      ].map((r) => ({ ...r, watts: states[0].watts }))
+    : states.map((r) => ({ ...r, hours: yearly ? 8760 : 24 }));
+  const schedule =
+    yearly && states.length === 2 && states[1].label === "On"
+      ? annualKwh(states[1].watts, hours) + annualKwh(states[0].watts, 24 - hours)
+      : null;
+  return (
+    <section className="pc-costs">
+      <h2>
+        {plug
+          ? "Device consumption"
+          : vacuum
+            ? "Power at the dock"
+            : constant
+              ? "Continuous energy use"
+              : "Operating modes"}
+      </h2>
+      {plug && (
+        <p>
+          Connected appliances are excluded.{" "}
+          {isPlug(profile) &&
+            profile.deviceSpecs?.maxLoadWatts == null &&
+            "This profile has no load rating."}
+        </p>
+      )}
+      {constant && <p>Based on continuous use. Monthly use assumes 730 hours.</p>}
+      {vacuum && <p>Standby covers the fully charged robot resting on its idle dock.</p>}
+      {daily && (
+        <p>Daily costs assume 24 hours in each state. Brief activities cost less in practice.</p>
+      )}
+      {profile.deviceType === DeviceType.COVER && <p>Excludes the connected motor.</p>}
+      {rows.length > 0 && (
+        <table>
+          <thead>
+            <tr>
+              <th>{constant ? "Period" : "State"}</th>
+              {!constant && <th>Power</th>}
+              {!daily && <th>{constant ? "Energy" : "kWh / yr"}</th>}
+              <th>{constant ? "Cost" : daily ? "Cost / day" : "Cost / yr"}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row, i) => {
+              const kwh = (row.watts * row.hours) / 1000;
+
               return (
-                <Box key={label}>
-                  <Typography variant="body2" color="text.secondary">
-                    {label} · {watts} W{estimated && " (estimated)"}
-                  </Typography>
-                  <Typography
-                    sx={{
-                      fontSize: "1.15rem",
-                      fontWeight: 700,
-                      fontVariantNumeric: "tabular-nums",
-                    }}
-                  >
-                    {energy.toFixed(2)} kWh{" "}
-                    <Box component="span" sx={{ color: "primary.main", ml: 0.75 }}>
-                      {annualCost(energy)}
-                    </Box>
-                  </Typography>
-                </Box>
+                <tr key={i}>
+                  <td>{row.label}</td>
+                  {!constant && <td>{watts(row.watts)}</td>}
+                  {!daily && (
+                    <td>
+                      {kwh.toFixed(2)}
+                      {constant ? " kWh" : ""}
+                    </td>
+                  )}
+                  <td>{tariff.operatingCost(kwh)}</td>
+                </tr>
               );
             })}
-            <PriceField value={price} onChange={updatePrice} />
-          </Stack>
-        </>
+          </tbody>
+        </table>
       )}
-      {plug && (
-        <Typography variant="body2">
-          {profile.deviceSpecs?.maxLoadWatts != null
-            ? `Maximum connected load · ${profile.deviceSpecs.maxLoadWatts} W`
-            : "This profile has no load rating."}{" "}
-          {profile.productUrl && (
-            <Link href={profile.productUrl} target="_blank" rel="noopener noreferrer">
-              Check manufacturer specifications
-            </Link>
-          )}
-        </Typography>
+      {schedule != null && (
+        <div className="pc-schedule">
+          <label>
+            Switched on per day <b>{hours} h</b>
+            <input
+              type="range"
+              min="0"
+              max="24"
+              step="0.5"
+              value={hours}
+              onChange={(e) => setHours(e.target.valueAsNumber)}
+            />
+          </label>
+          <div>
+            {schedule.toFixed(2)} kWh per year <b>{tariff.annualCost(schedule)} / year</b>
+          </div>
+        </div>
       )}
-      {group && (
-        <Link
-          component={RouterLink}
-          to={`/compare/${group}`}
-          sx={{ display: "inline-block", mt: 1, fontWeight: 600, fontSize: "0.875rem" }}
-        >
-          {plug
-            ? "Compare smart plugs"
-            : group === "echo-vs-nest"
-              ? "Compare Amazon Echo and Google Nest"
-              : "Compare " + comparisons[group].label}{" "}
-          →
-        </Link>
-      )}
-    </Box>
+    </section>
   );
 };

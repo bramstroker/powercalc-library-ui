@@ -34,6 +34,13 @@ export const useElectricityPrice = () => {
   );
   const annualCost = (kwh: number) => (rate === null ? "—" : formatter.format(kwh * rate));
 
+  const operatingCost = (kwh: number) => {
+    if (rate === null) return "—";
+    const amount = kwh * rate;
+    const unit = 10 ** -(formatter.resolvedOptions().maximumFractionDigits ?? 2);
+    return amount > 0 && amount < unit ? "< " + formatter.format(unit) : formatter.format(amount);
+  };
+
   const updatePrice = (value: string) => {
     setDraft({ currency, value });
     if (parseRate(value) === null) return;
@@ -44,5 +51,5 @@ export const useElectricityPrice = () => {
     }
   };
 
-  return { price, annualCost, updatePrice };
+  return { price, annualCost, operatingCost, updatePrice };
 };

@@ -5,8 +5,26 @@ test.use({ javaScriptEnabled: false });
 test("shows the initial profile attributes without JavaScript", async ({ page }) => {
   await page.goto("/profiles/aeotec/zw117");
 
-  await expect(page.getByRole("heading", { name: "Aeotec ZW117", level: 1 })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Device", exact: true })).toContainText("Z-Wave");
+  await expect(
+    page.getByRole("heading", { name: "Aeotec Range Extender 6", level: 1 }),
+  ).toBeVisible();
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveCount(1);
+  await expect(heading).toContainText("ZW117");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://library.powercalc.nl/profiles/aeotec/zw117",
+  );
+  for (const href of [
+    "/",
+    "/manufacturers/aeotec",
+    "/contributors/bramstroker",
+    "/device-types/network",
+    "/analytics/profiles",
+  ]) {
+    await expect(page.locator('main a[href="' + href + '"]').first()).toBeVisible();
+  }
+  await expect(page.getByRole("link", { name: "Z-Wave", exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Measurement", exact: true })).toBeVisible();
   await expect(page.getByText("Zhurui PR10", { exact: true })).toBeVisible();
   await expect(page.getByText("Loading profile details…", { exact: true })).toHaveCount(0);

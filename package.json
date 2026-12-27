@@ -30,6 +30,8 @@
     "performance:build": "node scripts/build-performance-fixture.mjs",
     "performance:check": "npm run bundle:check && playwright test --config playwright.performance.config.ts",
     "cache:warm": "node scripts/warm-cloudflare-cache.mjs",
+    "resources:update": "node scripts/profile-resources.mjs",
+    "resources:check": "node scripts/profile-resources.mjs --check",
     "preview": "vite preview",
     "test": "vitest run && node --test scripts/*.test.mjs",
     "test:watch": "vitest",

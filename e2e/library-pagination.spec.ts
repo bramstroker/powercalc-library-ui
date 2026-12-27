@@ -45,7 +45,7 @@ for (const viewport of [
         exact: viewport.width > 600,
       })
       .click();
-    await page.getByRole("button", { name: "Back to results" }).click();
+    await page.getByRole("link", { name: "Back to results" }).click();
     await expect(page).toHaveURL("/?page=2");
     // The grid can schedule a page reset after rendering; verify the page remains stable.
     await page.waitForTimeout(500);

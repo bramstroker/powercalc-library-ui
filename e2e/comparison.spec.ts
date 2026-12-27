@@ -66,20 +66,28 @@ test.beforeEach(async ({ page }) => {
 
 test("separates switch readings, costs and connected load", async ({ page }) => {
   await page.goto("/profiles/ikea/e2491");
-  const estimate = page.getByRole("region", { name: "Annual energy use of the device itself" });
-  await expect(estimate).toContainText("4.12 kWh");
-  await expect(estimate).toContainText("€1.24");
-  await expect(estimate).toContainText("no load rating");
+  const estimate = page.getByRole("region", { name: "Energy use" });
+  await expect(estimate).toContainText("Year switched off");
+  await expect(estimate).toContainText("1.93 kWh");
+  const on = page.getByRole("row", { name: /^On / });
+  await expect(on).toContainText("4.12");
+  const schedule = page.getByRole("slider", { name: /Switched on per day/ });
+  await expect(page.getByText(/2.66 kWh per year/)).toBeVisible();
+  await schedule.press("End");
+  await expect(page.getByText(/4.12 kWh per year/)).toBeVisible();
+  await expect(on).toContainText("€1.24");
+  await expect(page.getByText(/no load rating/)).toBeVisible();
   await expect(page.getByText("Max power", { exact: true })).toHaveCount(0);
   await page.getByLabel("Electricity price").fill("0,50");
-  await expect(estimate).toContainText("€2.06");
+  await expect(on).toContainText("€2.06");
   await page.getByLabel("Electricity price").fill("-1");
   await expect(estimate.getByRole("alert")).toBeVisible();
   await expect(page.locator("main a[href='/profiles/ikea/e2206']")).toBeVisible();
-  await estimate.getByRole("link", { name: /Compare smart plugs/ }).click();
+  await page.getByRole("link", { name: /Compare smart plugs/ }).click();
   await expect(page.getByRole("table")).toContainText("GRILLPLATS");
   await page.getByRole("link", { name: "IKEA US plug" }).click();
-  await expect(estimate).toContainText("Maximum connected load · 1500 W");
+  await expect(estimate).toContainText("Maximum load");
+  await expect(estimate).toContainText("1500 W");
 });
 
 test("remembers the last valid electricity price across profiles, comparisons and tabs", async ({

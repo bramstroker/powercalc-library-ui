@@ -116,10 +116,10 @@ test("keeps the profile sort of a manufacturer page in the URL", async ({ page }
   await expect(page.getByRole("button", { name: "Name" })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("links from a profile heading back to its manufacturer", async ({ page }) => {
+test("links from the profile logo back to its manufacturer", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
 
-  await page.getByRole("heading", { level: 1 }).getByRole("link", { name: "Signify" }).click();
+  await page.getByRole("link", { name: "View all Signify profiles" }).click();
 
   await expect(page).toHaveURL("/manufacturers/signify");
 });

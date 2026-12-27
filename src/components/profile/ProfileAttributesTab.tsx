@@ -7,13 +7,23 @@ import { createPowerAttributes } from "./attributes/powerAttributes";
 import { ProfileAttributeGrid } from "./attributes/ProfileAttributeGrid";
 import { isVisibleProfileAttribute } from "./attributes/types";
 
+export const DeviceDetails = ({ profile }: { profile: PowerProfile }) => {
+  return (
+    <ProfileAttributeGrid
+      attributes={createDeviceAttributes(profile).filter(isVisibleProfileAttribute)}
+    />
+  );
+};
 export const ProfileAttributesTab = ({ profile }: { profile: PowerProfile }) => {
   const attributes = [
-    ...createDeviceAttributes(profile),
     ...createPowerAttributes(profile),
     ...createMeasurementAttributes(profile),
     ...createLibraryAttributes(profile),
-  ].filter(isVisibleProfileAttribute);
-
-  return <ProfileAttributeGrid attributes={attributes} />;
+  ];
+  return (
+    <ProfileAttributeGrid
+      attributes={attributes.filter(isVisibleProfileAttribute)}
+      measurementSettings={profile.measureSettings}
+    />
+  );
 };

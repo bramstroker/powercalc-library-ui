@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 
 import { mockApi } from "./fixtures/api";
@@ -48,3 +49,42 @@ for (const width of [320, 1280]) {
     await expect(dialog).toBeHidden();
   });
 }
+
+test("loads only the requested compressed curve and reuses it across settings", async ({
+  page,
+}) => {
+  await mockApi(page);
+  const base =
+    "https://raw.githubusercontent.com/bramstroker/homeassistant-powercalc/master/profile_library/signify/LCA001/";
+  const files = ["color_temp.csv", "color_temp.csv.gz", "hs.csv.gz", "color_temp.svg"];
+  const requests: string[] = [];
+  await page.route("**/download/**", (route) =>
+    route.fulfill({ json: files.map((path) => ({ path, url: base + path })) }),
+  );
+  await page.route(base + "*", (route) => {
+    const file = route.request().url().slice(base.length);
+    requests.push(file);
+    return route.fulfill({
+      contentType: "application/gzip",
+      body: gzipSync(
+        file === "hs.csv.gz"
+          ? "bri,hue,sat,watt\n1,0,255,1\n255,0,255,5"
+          : "bri,mired,watt\n1,400,1\n255,400,9",
+      ),
+    });
+  });
+  await page.goto("/profiles/signify/lca001");
+  await expect(page.getByRole("heading", { name: "Power consumption" })).toBeVisible();
+  expect(requests).toEqual([]);
+  await page.getByRole("tab", { name: "Graphs" }).click();
+  const brightness = page.getByRole("slider", { name: "Brightness" });
+  await expect(brightness).toBeVisible();
+  expect(requests).toEqual(["color_temp.csv.gz"]);
+  await brightness.press("Home");
+  await expect(page.getByRole("img", { name: /Brightness/ })).toHaveAccessibleName(/1 W/);
+  await page.getByRole("button", { name: "Color", exact: true }).click();
+  await expect(page.getByRole("img", { name: /Brightness/ })).toHaveAccessibleName(/5 W/);
+  await page.getByRole("button", { name: "White", exact: true }).click();
+  await expect(page.getByRole("img", { name: /Brightness/ })).toHaveAccessibleName(/9 W/);
+  expect(requests).toEqual(["color_temp.csv.gz", "hs.csv.gz"]);
+});

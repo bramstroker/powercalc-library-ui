@@ -21,6 +21,20 @@ npm run dev
 The development server prints its local URL. To use another API, set `VITE_API_BASE_URL` before
 starting the server.
 
+## External resources on profiles
+
+The product page comes from the library's `product_url`. For Zigbee profiles, run
+`npm run resources:update` to refresh `src/config/profileResources.json` from the Powercalc API,
+[Zigbee2MQTT device list](https://github.com/Koenkk/zigbee2mqtt.io/blob/master/docs/supported-devices/README.md)
+and [Blakadder device index](https://zigbee.blakadder.com/all.html). Review the generated diff
+before committing. The site uses this snapshot during prerendering and client navigation.
+
+Matches require the same vendor and model, allowing explicit vendor aliases and catalogue
+variants. Conflicting socket types and ambiguous results are skipped. Use `overrides` in
+`scripts/profile-resources.mjs` to choose a verified variant or suppress a match with `null`.
+The weekly `npm run resources:check` flags existing links that no longer match their catalogue
+entries. It checks catalogue membership without requesting every individual device page.
+
 ## Quality checks
 
 ```sh
