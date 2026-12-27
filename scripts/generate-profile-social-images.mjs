@@ -87,7 +87,8 @@ export const renderProfileSocialCardSvg = (manufacturer, model) => {
   const productLines = wrapText(model.name || model.id, 26, 2);
   const modelId = truncate(model.id, 28);
   const deviceType = truncate(humanizeIdentifier(model.device_type), 28);
-  const maxPower = model.max_power ?? model.power_range?.max;
+  const plug = model.device_type === "smart_switch" && model.device_specs?.form_factor === "plug";
+  const maxPower = plug ? model.standby_power_on : (model.max_power ?? model.power_range?.max);
 
   return `
 <svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH}" height="${CARD_HEIGHT}" viewBox="0 0 ${CARD_WIDTH} ${CARD_HEIGHT}" font-family="DejaVu Sans, sans-serif">
@@ -134,7 +135,7 @@ export const renderProfileSocialCardSvg = (manufacturer, model) => {
     <text x="34" y="110" fill="#ffffff" fill-opacity=".78" font-size="23">Standby</text>
     <text x="34" y="163" fill="#ffffff" font-size="43" font-weight="700">${escapeXml(powerValue(model.standby_power))}</text>
     <line x1="34" y1="198" x2="284" y2="198" stroke="#ffffff" stroke-opacity=".2"/>
-    <text x="34" y="244" fill="#ffffff" fill-opacity=".78" font-size="23">Maximum</text>
+    <text x="34" y="244" fill="#ffffff" fill-opacity=".78" font-size="23">${plug ? "Own power (on)" : "Maximum"}</text>
     <text x="34" y="297" fill="#ffffff" font-size="43" font-weight="700">${escapeXml(powerValue(maxPower))}</text>
   </g>
 

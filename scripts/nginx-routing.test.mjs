@@ -29,6 +29,10 @@ test(
       const canonical = "/profiles/shelly/snpl-00112eu";
       await mkdir(join(root, canonical), { recursive: true });
       await writeFile(join(root, canonical, "index.html"), "<h1>Shelly Plus Plug S</h1>");
+      for (const name of ["smart-plugs", "echo-vs-nest"]) {
+        await mkdir(join(root, "compare", name), { recursive: true });
+        await writeFile(join(root, "compare", name, "index.html"), name);
+      }
       await writeFile(join(root, "__spa-fallback.html"), "Loading Powercalc library…");
       await writeFile(
         join(root, "404.html"),
@@ -77,6 +81,11 @@ test(
         await new Promise((resolve) => setTimeout(resolve, 20));
       }
       assert.ok(ready, "Nginx did not start");
+      for (const name of ["smart-plugs", "echo-vs-nest"]) {
+        const response = await fetch(`${base}/compare/${name}`, { redirect: "manual" });
+        assert.equal(response.status, 200);
+        assert.equal(await response.text(), name);
+      }
       for (const suffix of ["", "/", "/index.html"]) {
         const response = await fetch(`${base}${canonical}${suffix}`, { redirect: "manual" });
         assert.equal(response.status, suffix ? 301 : 200, `${canonical}${suffix}`);
@@ -100,6 +109,7 @@ test(
       for (const path of [
         "/profiles/unknown/model",
         "/manufacturers/unknown",
+        "/compare/unknown",
         "/contributors/unknown",
         "/device-types/unknown",
         "/profiles/unknown/model.data",

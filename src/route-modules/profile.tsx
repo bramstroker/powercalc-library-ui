@@ -18,6 +18,7 @@ import {
 import { createPageMeta, type StructuredData } from "../seo/meta";
 import { StructuredData as StructuredDataScript } from "../seo/StructuredData";
 import type { PowerProfile } from "../types/PowerProfile";
+import { hasSwitchStates, isPlug, type DeviceLink } from "../utils/energy";
 import { profilePowerSummary } from "../utils/profilePowerSummary";
 import { humanizeIdentifier, profilePageTitle } from "../utils/profilePresentation";
 import {
@@ -30,13 +31,14 @@ import {
 export type ProfileLoaderData = {
   profile: PowerProfile;
   summary: Summary;
+  related: DeviceLink[];
 };
 
 const loadProfile = async (args: LoaderFunctionArgs): Promise<ProfileLoaderData> => {
-  const profile = await powerProfileLoader(args);
+  const { profile, related } = await powerProfileLoader(args);
   const summary = await queryClient.ensureQueryData(dailySummaryQuery());
 
-  return { profile, summary };
+  return { profile, summary, related };
 };
 
 // React Router strips the server-only `loader` export from the browser bundle. Keep the shared
@@ -57,7 +59,11 @@ const pageDescription = profilePowerSummary;
 const socialImageAlt = (profile: PowerProfile) => {
   const figures = [
     profile.standbyPower != null ? `${profile.standbyPower} W standby` : null,
-    profile.maxPower != null ? `${profile.maxPower} W maximum` : null,
+    hasSwitchStates(profile)
+      ? `${profile.standbyPowerOn} W with switch on`
+      : profile.maxPower != null && !isPlug(profile)
+        ? `${profile.maxPower} W maximum`
+        : null,
   ].filter(Boolean);
 
   return [
@@ -122,14 +128,21 @@ export const profileStructuredData = (profile: PowerProfile): StructuredData[] =
               value: profile.standbyPower,
               unitText: "W",
             },
-        profile.maxPower == null
-          ? null
-          : {
+        hasSwitchStates(profile)
+          ? {
               "@type": "PropertyValue",
-              name: "Maximum power",
-              value: profile.maxPower,
+              name: "Own power with switch on",
+              value: profile.standbyPowerOn,
               unitText: "W",
-            },
+            }
+          : profile.maxPower == null || isPlug(profile)
+            ? null
+            : {
+                "@type": "PropertyValue",
+                name: "Maximum power",
+                value: profile.maxPower,
+                unitText: "W",
+              },
       ].filter(Boolean),
       includedInDataCatalog: DATA_CATALOG_ID,
       isPartOf: LIBRARY_DATASET_ID,
@@ -169,12 +182,12 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData, location, error 
 };
 
 const ProfileRoute = () => {
-  const { profile, summary } = useLoaderData<typeof loader>();
+  const { profile, summary, related } = useLoaderData<typeof loader>();
 
   return (
     <>
       <StructuredDataScript graph={profileStructuredData(profile)} />
-      <Profile profile={profile} summary={summary} />
+      <Profile profile={profile} summary={summary} related={related} />
     </>
   );
 };

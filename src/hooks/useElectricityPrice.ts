@@ -1,0 +1,48 @@
+import { useEffect, useMemo, useState } from "react";
+
+import { useCurrency } from "../context/CurrencyContext";
+import { parseRate } from "../utils/energy";
+
+const priceKey = (currency: string) =>
+  currency === "EUR"
+    ? "powercalc.electricityPriceEurPerKwh"
+    : `powercalc.electricityPrice.${currency}`;
+
+const readPrice = (currency: string) => {
+  try {
+    const stored = window.localStorage.getItem(priceKey(currency));
+    if (stored !== null && parseRate(stored) !== null) return stored;
+  } catch {
+    // Storage can be disabled. The calculator still works for the current page.
+  }
+  return currency === "EUR" ? "0.30" : "";
+};
+
+export const useElectricityPrice = () => {
+  const { currency, locale } = useCurrency();
+  const [draft, setDraft] = useState({ currency: "EUR", value: "0.30" });
+  useEffect(() => {
+    setDraft({ currency, value: readPrice(currency) });
+  }, [currency]);
+
+  // Never apply the previous currency's tariff, even during the first render after switching.
+  const price = draft.currency === currency ? draft.value : "";
+  const rate = parseRate(price);
+  const formatter = useMemo(
+    () => new Intl.NumberFormat(locale, { style: "currency", currency }),
+    [locale, currency],
+  );
+  const annualCost = (kwh: number) => (rate === null ? "—" : formatter.format(kwh * rate));
+
+  const updatePrice = (value: string) => {
+    setDraft({ currency, value });
+    if (parseRate(value) === null) return;
+    try {
+      window.localStorage.setItem(priceKey(currency), value);
+    } catch {
+      // Keep the new rate in memory when storage is blocked or full.
+    }
+  };
+
+  return { price, annualCost, updatePrice };
+};

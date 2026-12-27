@@ -165,6 +165,8 @@ export const collectSitemapEntries = (library) => {
   add("/contributors", libraryModified);
   add("/device-types", libraryModified);
   add("/whats-new", libraryModified);
+  add("/compare/smart-plugs", libraryModified);
+  add("/compare/echo-vs-nest", libraryModified);
 
   for (const path of [
     "/about",
