@@ -35,8 +35,13 @@ test("copies only changed content and leaves the acknowledged manifest intact un
     assert.deepEqual(Object.keys(previous), ["index.html"]);
     await writeFile(join(root, "previous-manifest.json"), JSON.stringify(previous));
     await writeFile(join(root, "next/sitemap.xml"), "<urlset/>");
+    await mkdir(join(root, "next/integrations"));
+    await writeFile(join(root, "next/integrations/zigbee2mqtt.json"), "{}");
+    await writeFile(join(root, "next/integrations/blakadder.json"), "{}");
     await prepareRefresh(root);
     assert.equal(await readFile(join(root, "delta/sitemap.xml"), "utf8"), "<urlset/>");
+    assert.equal(await readFile(join(root, "delta/integrations/zigbee2mqtt.json"), "utf8"), "{}");
+    assert.equal(await readFile(join(root, "delta/integrations/blakadder.json"), "utf8"), "{}");
     await assert.rejects(readFile(join(root, "delta/index.html")));
     assert.deepEqual(JSON.parse(await readFile(join(root, "previous-manifest.json"))), previous);
   } finally {

@@ -35,6 +35,17 @@ variants. Conflicting socket types and ambiguous results are skipped. Use `overr
 The weekly `npm run resources:check` flags existing links that no longer match their catalogue
 entries. It checks catalogue membership without requesting every individual device page.
 
+### Profile links for external sites
+
+The site build and hourly content refresh publish two JSON objects under `/integrations/`.
+Each maps a case-sensitive device identifier to a canonical Powercalc profile URL.
+Only current Zigbee profiles with a unique match to a device page are included.
+
+- [Zigbee2MQTT](https://library.powercalc.nl/integrations/zigbee2mqtt.json) uses the original
+  model ID, including spaces (for example `RB 285 C`). White-label aliases are omitted.
+- [Blakadder](https://library.powercalc.nl/integrations/blakadder.json) uses the page filename
+  without `.html`, preserving the vendor and any socket suffix (for example `Ikea_LED1836G9-E27`).
+
 ## Electricity price defaults
 
 Profiles and comparisons use [a static price list](src/config/electricityPrices.json).

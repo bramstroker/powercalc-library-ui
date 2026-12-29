@@ -10,6 +10,7 @@ import {
 } from "../src/utils/urlSlugs.mjs";
 import { BULB_STUDY_PATH, comparisons, STUDY_PATH } from "../src/config/comparisons.mjs";
 import { SENSOR_DIMENSIONS } from "../src/config/sensorDimensions.mjs";
+import { writeIntegrationProfiles } from "./integration-profiles.mjs";
 
 export const DEFAULT_LIBRARY_API_URL = "https://api.powercalc.nl/library/full";
 const DEFAULT_SITE_URL = "https://library.powercalc.nl";
@@ -234,6 +235,7 @@ export const generateSitemap = async ({
   await mkdir(dirname(outputPath), { recursive: true });
   await Promise.all([
     writeFile(outputPath, renderSitemap(entries, siteUrl), "utf8"),
+    writeIntegrationProfiles(library, siteUrl, resolve(dirname(outputPath), "integrations")),
     writeFile(resolve(dirname(outputPath), ".redirects.json"), JSON.stringify(redirects), "utf8"),
     mkdir(dirname(redirectsOutputPath), { recursive: true }).then(() =>
       writeFile(redirectsOutputPath, renderNginxRedirectMap(redirects), "utf8"),
