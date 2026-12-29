@@ -1,4 +1,8 @@
-import { isRouteErrorResponse, type ClientLoaderFunctionArgs } from "react-router";
+import {
+  isRouteErrorResponse,
+  type ClientLoaderFunctionArgs,
+  type ShouldRevalidateFunction,
+} from "react-router";
 
 type Loader<T> = (args: ClientLoaderFunctionArgs) => Promise<T>;
 
@@ -43,4 +47,21 @@ export const prerenderedOrLiveClientLoader = <T>(loader: Loader<T>) => {
   clientLoader.hydrate = import.meta.env.DEV;
 
   return clientLoader;
+};
+
+// Collection search, sorting and filters only affect the client-side view of a static route.
+export const revalidateCollection: ShouldRevalidateFunction = ({
+  currentUrl,
+  nextUrl,
+  defaultShouldRevalidate,
+  formMethod,
+}) => {
+  if (
+    !formMethod &&
+    currentUrl.pathname === nextUrl.pathname &&
+    currentUrl.search !== nextUrl.search
+  ) {
+    return false;
+  }
+  return defaultShouldRevalidate;
 };

@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import { useUrlSearchParams } from "../../../hooks/useUrlSearchParams";
 import type { Manufacturer, ProfileSummary } from "../../../types/PowerProfile";
+import { createProfileMatcher } from "../../../utils/libraryFiltering";
 import { manufacturerLibraryIntroduction } from "../../../utils/manufacturerPresentation";
 import {
   DEFAULT_PROFILE_SORT,
@@ -51,16 +52,10 @@ export const useManufacturerViewModel = ({
     : null;
 
   const visibleProfiles = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    const matched = profiles.filter((profile) => {
-      if (deviceType && profile.deviceType !== deviceType) return false;
-      if (!term) return true;
-      return (
-        profile.modelId.toLowerCase().includes(term) ||
-        profile.name.toLowerCase().includes(term) ||
-        profile.aliases.some((alias) => alias.toLowerCase().includes(term))
-      );
-    });
+    const matches = createProfileMatcher(search);
+    const matched = profiles.filter(
+      (profile) => (!deviceType || profile.deviceType === deviceType) && matches(profile),
+    );
 
     return sortProfiles(matched, sort);
   }, [profiles, deviceType, search, sort]);

@@ -154,6 +154,22 @@ describe("Manufacturer", () => {
     expect(screen.getByText("Showing 1 of 12 profiles")).toBeInTheDocument();
   });
 
+  it("matches the same specifications and barcodes as the main search", () => {
+    const rows = Array.from({ length: 12 }, (_, index) => ({
+      ...profile(signify, `LCA${index}`, "light"),
+      name: "Hue White",
+      gtin: [String(987600 + index)],
+      mainsVoltage: 230,
+      deviceSpecs: { socket: ["E27"], lumens: index === 3 ? 800 : 1800 },
+    }));
+    renderPage("signify", rows);
+    const input = screen.getByRole("textbox", { name: "Search within Signify" });
+    fireEvent.change(input, { target: { value: "E27 800lm 230 V" } });
+    expect(profileNames()).toEqual(["LCA3"]);
+    fireEvent.change(input, { target: { value: "987605" } });
+    expect(profileNames()).toEqual(["LCA5"]);
+  });
+
   it("lists only that manufacturer's profiles, linking each to its profile page", () => {
     renderPage("linkind");
 

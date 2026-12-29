@@ -279,6 +279,46 @@ describe("matchesSearch", () => {
     expect(matchesSearch(profile, "wi fi")).toBe(true);
   });
 
+  it("combines a name and socket with voltage and light output, with or without spaces", () => {
+    const bulb = createProfile({
+      mainsVoltage: 230,
+      deviceSpecs: { socket: ["E27"], lumens: 800 },
+    });
+    const brighter = createProfile({ ...bulb, deviceSpecs: { socket: ["E27"], lumens: 1800 } });
+    const otherVoltage = createProfile({ ...bulb, mainsVoltage: 120 });
+    for (const term of ["Hue E27 230V 800lm", "800 lm Hue 230 V E27", "Hue 800 lumens 230 volts"]) {
+      expect(searchProfiles([brighter, otherVoltage, bulb], term)).toEqual([bulb]);
+    }
+    expect(matchesSearch(bulb, "30V")).toBe(false);
+    expect(matchesSearch(createProfile({ name: "Hue E27 1600 lm" }), "1600lm")).toBe(true);
+    expect(matchesSearch(bulb, "230 V 800 lm E26")).toBe(false);
+  });
+
+  it("does not mistake the product suffix Plus for a plug", () => {
+    const plus = createProfile({
+      name: "Echo Plus",
+      deviceSpecs: { connectivity: ["zigbee", "wifi"] },
+    });
+    const plug = createProfile({
+      name: "Socket",
+      deviceSpecs: { formFactor: "plug", connectivity: ["zigbee", "wifi"] },
+    });
+    for (const term of ["Zigbee plug", "Wi-Fi plugs", "wifi plug"]) {
+      expect(searchProfiles([plus, plug], term)).toEqual([plug]);
+    }
+    expect(searchProfiles([plug, plus], "plus")).toEqual([plus]);
+  });
+
+  it("matches the two parts of TP-Link together", () => {
+    const tp = createProfile({
+      manufacturer: { fullName: "TP-Link", dirName: "tp-link", aliases: [] },
+    });
+    const other = createProfile({ modelId: "TP02", name: "Pure Cool Link" });
+    for (const term of ["tp link", "tp-link", "tplink"]) {
+      expect(searchProfiles([other, tp], term)).toEqual([tp]);
+    }
+  });
+
   it("tolerates small spelling mistakes and adjacent letter swaps", () => {
     expect(matchesSearch(hueLight, "signfy")).toBe(true);
     expect(matchesSearch(hueLight, "singify")).toBe(true);

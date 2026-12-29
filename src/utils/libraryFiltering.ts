@@ -3,6 +3,7 @@ import { FACET_KEYS, RANGE_KEYS } from "../types/LibraryFilters";
 import type { PowerProfile } from "../types/PowerProfile";
 
 import { getProfileQualityBand } from "./lutQuality";
+import { normalizeSearchText } from "./searchText";
 
 export type FacetCount = {
   value: string;
@@ -110,23 +111,18 @@ type SearchField = {
   words: string[];
 };
 
-const searchDocumentCache = new WeakMap<PowerProfile, SearchDocument>();
+// Collections carry only the fields needed to identify a device. Full library rows also
+// support searching contributor, integration and measurement metadata.
+type SearchableProfile = Pick<PowerProfile, "manufacturer" | "modelId" | "name" | "aliases"> &
+  Partial<PowerProfile>;
 
-/**
- * Makes terms entered the way people write them comparable with library identifiers. Diacritics
- * are folded and punctuation becomes whitespace, so `TRÅDFRI`, `color-temp` and `color_temp`
- * behave like their plain-text equivalents.
- */
-const normalizeSearchText = (value: string): string =>
-  value
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
+const searchDocumentCache = new WeakMap<SearchableProfile, SearchDocument>();
+
+const joinUnits = (text: string) =>
+  text.replace(/\b(\d+) ?(?:lm|lumens?)\b/gu, "$1lm").replace(/\b(\d+) ?(?:v|volts?)\b/gu, "$1v");
 
 const getSearchDocument = (
-  profile: PowerProfile,
+  profile: SearchableProfile,
   preparedFields: Map<string, SearchField>,
 ): SearchDocument => {
   const cached = searchDocumentCache.get(profile);
@@ -146,11 +142,11 @@ const getSearchDocument = (
     ...(profile.colorModes ?? []),
     profile.measureMethod,
     profile.calculationStrategy,
-    ...profile.compatibleIntegrations,
+    ...(profile.compatibleIntegrations ?? []),
     ...(profile.deviceSpecs?.socket ?? []),
     profile.deviceSpecs?.formFactor,
     ...(profile.deviceSpecs?.connectivity ?? []),
-    ...profile.authors.flatMap((author) => [author.name, author.githubUsername]),
+    ...(profile.authors ?? []).flatMap((author) => [author.name, author.githubUsername]),
     ...(profile.gtin ?? []),
   ];
   const fields = new Set<string>();
@@ -165,7 +161,7 @@ const getSearchDocument = (
       field = {
         normalized,
         compact: normalized.replaceAll(" ", ""),
-        words: normalized ? normalized.split(" ") : [],
+        words: normalized ? joinUnits(normalized).split(" ") : [],
       };
       preparedFields.set(value, field);
     }
@@ -175,6 +171,11 @@ const getSearchDocument = (
     fields.add(field.compact);
     for (const word of field.words) words.add(word);
   }
+  // Keep specifications out of substring matching: 800 lm is not 1800 lm, and searching
+  // for a numeric model ID should not start returning every device on a 230 V supply.
+  if (profile.mainsVoltage != null) words.add(`${profile.mainsVoltage}v`);
+  if (profile.deviceSpecs?.lumens != null) words.add(`${profile.deviceSpecs.lumens}lm`);
+
   const compact = (value: string) => preparedFields.get(value)?.compact ?? "";
   const normalized = (value: string) => preparedFields.get(value)?.normalized ?? "";
   const brand = normalized(profile.manufacturer.fullName);
@@ -238,6 +239,9 @@ const isWithinEditDistance = (left: string, right: string, maximum: number): boo
 };
 
 const createWordRanker = (word: string) => {
+  if (/^\d+(?:lm|v)$/u.test(word)) {
+    return (document: SearchDocument) => (document.words.includes(word) ? 3 : 0);
+  }
   const maximumDistance = fuzzyDistanceFor(word);
   // Manufacturer names and metadata words recur across many profiles. Compare each distinct
   // candidate only once per query, including candidates that do not match.
@@ -250,7 +254,11 @@ const createWordRanker = (word: string) => {
       let matches = candidates.get(candidate);
       if (matches === undefined) {
         matches =
-          FUZZY_WORD.test(candidate) && isWithinEditDistance(word, candidate, maximumDistance);
+          // "Plus" is a common product suffix on speakers, lights and vacuums.
+          !(word === "plug" && candidate === "plus") &&
+          !(word === "plus" && candidate === "plug") &&
+          FUZZY_WORD.test(candidate) &&
+          isWithinEditDistance(word, candidate, maximumDistance);
         candidates.set(candidate, matches);
       }
       return matches;
@@ -267,10 +275,14 @@ const createWordRanker = (word: string) => {
  */
 const createSearchRanker = (normalized: string) => {
   const query = normalized.replaceAll(" ", "");
-  const rankers = normalized.split(" ").map(createWordRanker);
+  const rankers = joinUnits(normalized)
+    .replace(/\b(?:tp link|wi fi|z wave)\b/gu, (phrase) => phrase.replace(" ", ""))
+    .replace(/\bplugs\b/gu, "plug")
+    .split(" ")
+    .map(createWordRanker);
   // This cache lives only for the current filter pass, not across an unbounded history of input.
   const preparedFields = new Map<string, SearchField>();
-  return (profile: PowerProfile): number => {
+  return (profile: SearchableProfile): number => {
     if (!query) return 1;
     const document = getSearchDocument(profile, preparedFields);
     // The weakest word determines the rank unless the whole query matches an identity.
@@ -291,8 +303,13 @@ const createSearchRanker = (normalized: string) => {
   };
 };
 
+export const createProfileMatcher = (term: string) => {
+  const rank = createSearchRanker(normalizeSearchText(term));
+  return (profile: SearchableProfile) => rank(profile) > 0;
+};
+
 export const matchesSearch = (profile: PowerProfile, term: string): boolean =>
-  createSearchRanker(normalizeSearchText(term))(profile) > 0;
+  createProfileMatcher(term)(profile);
 
 // Grid and disjunctive facets share the expensive text search. Keep only the latest query per
 // immutable dataset, so typing cannot retain an unbounded cache of old result sets.

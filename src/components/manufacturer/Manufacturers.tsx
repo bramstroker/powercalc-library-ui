@@ -18,6 +18,7 @@ import { Link as RouterLink } from "react-router";
 import { useLibrary } from "../../context/LibraryContext";
 import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
 import type { Manufacturer } from "../../types/PowerProfile";
+import { compactSearchText, manufacturerSearchAliases } from "../../utils/searchText";
 import { manufacturerPath } from "../../utils/urlSlugs.mjs";
 import { getDeviceTypeIcon } from "../profile/DeviceTypeIcon";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
@@ -43,7 +44,7 @@ export const Manufacturers = () => {
   const { searchParams, updateSearchParams } = useUrlSearchParams();
 
   const search = searchParams.get(PARAM.search) ?? "";
-  const searchTerm = search.trim().toLowerCase();
+  const searchTerm = compactSearchText(search);
   const sortParam = searchParams.get(PARAM.sort) as SortKey | null;
   const sort: SortKey = sortParam && SORT_KEYS.includes(sortParam) ? sortParam : DEFAULT_SORT;
 
@@ -70,23 +71,24 @@ export const Manufacturers = () => {
   }, [powerProfiles, manufacturers]);
 
   const visible = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    // Aliases are searched too, so "Leedarson" finds Linkind and "AwoX" finds EGLO.
-    const matched = term
-      ? summaries.filter(
-          ({ manufacturer }) =>
-            manufacturer.fullName.toLowerCase().includes(term) ||
-            manufacturer.aliases.some((alias) => alias.toLowerCase().includes(term)),
-        )
-      : summaries;
+    const matched = summaries.flatMap((summary) => {
+      const { manufacturer } = summary;
+      const nameMatches = compactSearchText(manufacturer.fullName).includes(searchTerm);
+      const alias = nameMatches
+        ? undefined
+        : manufacturerSearchAliases(manufacturer).find((name) =>
+            compactSearchText(name).includes(searchTerm),
+          );
+      return nameMatches || alias ? [{ ...summary, alias }] : [];
+    });
 
-    return [...matched].sort((a, b) =>
+    return matched.sort((a, b) =>
       sort === "name"
         ? a.manufacturer.fullName.localeCompare(b.manufacturer.fullName)
         : b.profileCount - a.profileCount ||
           a.manufacturer.fullName.localeCompare(b.manufacturer.fullName),
     );
-  }, [summaries, search, sort]);
+  }, [summaries, searchTerm, sort]);
 
   return (
     <>
@@ -155,7 +157,7 @@ export const Manufacturers = () => {
         </Typography>
       ) : (
         <Grid container spacing={2} data-testid="manufacturer-list">
-          {visible.map(({ manufacturer, profileCount, deviceTypes }) => (
+          {visible.map(({ manufacturer, profileCount, deviceTypes, alias }) => (
             <Grid key={manufacturer.dirName} size={{ xs: 12, sm: 6, md: 4 }}>
               <Card variant="outlined" sx={{ height: "100%" }}>
                 <CardActionArea
@@ -169,23 +171,15 @@ export const Manufacturers = () => {
                     <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 600 }} noWrap>
                       {manufacturer.fullName}
                     </Typography>
-                    {searchTerm &&
-                      manufacturer.aliases
-                        .filter(
-                          (alias) =>
-                            alias.toLowerCase().includes(searchTerm) &&
-                            alias.toLowerCase() !== manufacturer.fullName.toLowerCase(),
-                        )
-                        .map((alias) => (
-                          <Typography
-                            key={alias}
-                            variant="body2"
-                            color="text.secondary"
-                            sx={{ overflowWrap: "anywhere" }}
-                          >
-                            Also known as {alias}
-                          </Typography>
-                        ))}
+                    {alias && (
+                      <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ overflowWrap: "anywhere" }}
+                      >
+                        Also known as {alias}
+                      </Typography>
+                    )}
                     <Typography variant="body2" color="text.secondary" noWrap>
                       {profileCount} profile{profileCount !== 1 ? "s" : ""}
                     </Typography>

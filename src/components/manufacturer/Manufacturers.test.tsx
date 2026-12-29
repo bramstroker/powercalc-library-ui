@@ -113,6 +113,17 @@ describe("Manufacturers", () => {
     expect(screen.queryByText("Also known as Leedarson")).not.toBeInTheDocument();
   });
 
+  it("recognises the retail brand without changing discovery aliases", () => {
+    renderPage();
+    search("Philips Hue");
+    expect(cardNames()).toEqual([expect.stringContaining("Signify")]);
+    expect(screen.getByText("Also known as Philips Hue")).toBeInTheDocument();
+    search("hue");
+    expect(cardNames()).toHaveLength(1);
+    search("lee-darson");
+    expect(screen.getByText("Also known as Leedarson")).toBeInTheDocument();
+  });
+
   it("counts all matches from a restored search and ignores whitespace-only searches", () => {
     renderPage("/manufacturers?q=I");
     expect(screen.getByRole("status")).toHaveTextContent("3 matching manufacturers");

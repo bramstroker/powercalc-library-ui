@@ -209,6 +209,23 @@ test("offers recovery actions when no profiles match", async ({ page }) => {
   await expect(page.getByRole("gridcell", { name: "LCA001" })).toBeVisible();
 });
 
+test("matches the retail brand and combines socket, mains voltage and light output", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const facet = page.getByTestId("facet-manufacturer");
+  await facet.getByPlaceholder("Search manufacturer").fill("Philips Hue");
+  await expect(facet.getByRole("checkbox")).toHaveCount(1);
+  const signify = facet.getByRole("checkbox", { name: /Signify/ });
+  await signify.click();
+  await expect(signify).toBeChecked();
+  await expect(page).toHaveURL(/manufacturer=Signify/);
+  await page.getByRole("textbox", { name: "Search all profiles" }).fill("Hue E27 230 V 806lm");
+  await expect(page.getByRole("gridcell", { name: "LCA001" })).toBeVisible();
+  await expect(page.getByRole("gridcell", { name: "LCT010" })).toHaveCount(0);
+  await expect(page).toHaveURL(/806lm/);
+});
+
 test("focuses the search box with the / shortcut", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("gridcell", { name: "LCA001" })).toBeVisible();

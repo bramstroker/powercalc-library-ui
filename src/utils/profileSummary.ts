@@ -13,3 +13,26 @@ export const profileSummary = (profile: PowerProfile): ProfileSummary => ({
   maxPower: profile.maxPower,
   usageStats: profile.usageStats,
 });
+
+// Keep collection pages searchable without sending full measurement records to the browser.
+export const profileSearchFields = (profile: PowerProfile) => {
+  const specs = profile.deviceSpecs;
+  return {
+    mainsVoltage: profile.mainsVoltage,
+    deviceSpecs: specs
+      ? {
+          socket: specs.socket,
+          lumens: specs.lumens,
+          formFactor: specs.formFactor,
+          connectivity: specs.connectivity,
+        }
+      : undefined,
+    ...(profile.gtin?.length ? { gtin: profile.gtin } : {}),
+    ...(profile.legacyIds?.length ? { legacyIds: profile.legacyIds } : {}),
+  };
+};
+
+export const searchableProfileSummary = (profile: PowerProfile) => ({
+  ...profileSummary(profile),
+  ...profileSearchFields(profile),
+});

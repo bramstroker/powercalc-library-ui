@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { loadPrerenderedOrLive } from "./clientLoader";
+import { loadPrerenderedOrLive, revalidateCollection } from "./clientLoader";
 
 const args = (serverLoader: () => Promise<unknown>) =>
   ({ serverLoader }) as Parameters<typeof loadPrerenderedOrLive>[0];
@@ -48,4 +48,16 @@ describe("loadPrerenderedOrLive", () => {
     ).rejects.toBe(failure);
     expect(liveLoader).not.toHaveBeenCalled();
   });
+});
+
+it("only skips reloading collection data for local search and filter changes", () => {
+  const revalidate = (path: string) =>
+    revalidateCollection({
+      currentUrl: new URL("https://library.powercalc.nl/device-types/light"),
+      nextUrl: new URL(path, "https://library.powercalc.nl"),
+      defaultShouldRevalidate: true,
+    } as Parameters<typeof revalidateCollection>[0]);
+  expect(revalidate("/device-types/light?q=Hue")).toBe(false);
+  expect(revalidate("/device-types/network?q=Hue")).toBe(true);
+  expect(revalidate("/device-types/light")).toBe(true);
 });
