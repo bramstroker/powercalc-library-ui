@@ -1,5 +1,11 @@
 import type { PowerProfile } from "../types/PowerProfile";
 
+// Most profiles have a single socket, radio or barcode. Primitive values can be
+// deduplicated by the router, whereas every array and Date needs a separate record.
+const compact = <T extends string>(values?: T[]) =>
+  !values?.length ? undefined : values.length === 1 ? values[0] : values;
+const expand = <T extends string>(value?: T | T[]) => (typeof value === "string" ? [value] : value);
+
 // The largest category contains hundreds of profiles. React Router writes each object key
 // into the route data AND the HTML. Transport one flat row per profile and restore named
 // fields once at the route boundary, keeping every profile available offline for filtering.
@@ -11,18 +17,18 @@ export const categoryProfileRow = (profile: PowerProfile) => {
     profile.manufacturer.aliases,
     profile.modelId,
     profile.name,
-    profile.aliases.length ? profile.aliases : undefined,
-    profile.legacyIds?.length ? profile.legacyIds : undefined,
-    profile.gtin.length ? profile.gtin : undefined,
+    compact(profile.aliases),
+    compact(profile.legacyIds),
+    compact(profile.gtin),
     profile.deviceType,
-    profile.createdAt,
+    profile.createdAt.getTime(),
     profile.calculationStrategy,
     profile.standbyPower,
     profile.maxPower,
     profile.mainsVoltage,
-    deviceSpecs?.socket,
+    compact(deviceSpecs?.socket),
     deviceSpecs?.formFactor,
-    deviceSpecs?.connectivity,
+    compact(deviceSpecs?.connectivity),
     deviceSpecs?.lumens,
     usageStats.installationCount,
     usageStats.deviceCount,
@@ -58,15 +64,15 @@ export const categoryProfileFromRow = ([
   manufacturer: { dirName, fullName, aliases: manufacturerAliases },
   modelId,
   name,
-  aliases: aliases ?? [],
-  legacyIds,
-  gtin: gtin ?? [],
+  aliases: expand(aliases) ?? [],
+  legacyIds: expand(legacyIds),
+  gtin: expand(gtin) ?? [],
   deviceType,
-  createdAt,
+  createdAt: new Date(createdAt),
   calculationStrategy,
   standbyPower,
   maxPower,
   mainsVoltage,
-  deviceSpecs: { socket, formFactor, connectivity, lumens },
+  deviceSpecs: { socket: expand(socket), formFactor, connectivity: expand(connectivity), lumens },
   usageStats: { installationCount, deviceCount, percentage, available },
 });
