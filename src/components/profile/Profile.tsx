@@ -24,7 +24,6 @@ import type { ResourceLink } from "../../utils/profileResources";
 import { manufacturerPath, deviceTypePath } from "../../utils/urlSlugs.mjs";
 import { ManufacturerLogo } from "../manufacturer/logo/ManufacturerLogo";
 
-import { MeasureDescription } from "./attributes/AttributeRenderers";
 import { FilterLink } from "./attributes/ProfileAttributeGrid";
 import attributeStyles from "./attributes/ProfileAttributeGrid.css?inline";
 import { EnergyEstimate, OperatingCosts } from "./EnergyEstimate";
@@ -352,12 +351,6 @@ const PowerOverview = ({
                   <li key={label}>{label}</li>
                 ))}
               </ul>
-            </>
-          )}
-          {profile.measureDescription?.trim() && (
-            <>
-              <h3>Measurement notes</h3>
-              <MeasureDescription description={profile.measureDescription} />
             </>
           )}
         </div>

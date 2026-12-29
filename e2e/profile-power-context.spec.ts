@@ -102,7 +102,7 @@ test("prefers typical power over standby while retaining switch readings", async
   await expect(page.getByRole("tabpanel", { name: "Power" })).toContainText("1.2 W");
 });
 
-test("shows profile inputs and expandable notes without interpreting templates", async ({
+test("keeps technical notes in Measurement details and profile inputs in Power", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
@@ -115,16 +115,18 @@ test("shows profile inputs and expandable notes without interpreting templates",
   );
   await expect(panel.getByRole("listitem")).toHaveText(["Night vision mode"]);
   await expect(panel).not.toContainText("123 W");
-  await panel.getByRole("button", { name: "Show more" }).click();
-  await expect(panel.getByRole("button", { name: "Show less" })).toHaveAttribute(
+  await expect(panel).not.toContainText("Measurement notes");
+  await expect(panel).not.toContainText("Meter readings");
+  await panel.getByRole("button", { name: /View measurement details/ }).click();
+  const details = page.getByRole("tabpanel", { name: "Measurement details", exact: true });
+  await expect(details).toContainText("Measurement notes");
+  await expect(details).toContainText("Meter readings");
+  await details.getByRole("button", { name: "Show more" }).click();
+  await expect(details.getByRole("button", { name: "Show less" })).toHaveAttribute(
     "aria-expanded",
     "true",
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  await panel.getByRole("button", { name: /View measurement details/ }).click();
-  await expect(
-    page.getByRole("tabpanel", { name: "Measurement details", exact: true }),
-  ).toContainText("Meter readings");
 });
 
 test("explains sparse profiles and preserves measured zero values", async ({ page }) => {
