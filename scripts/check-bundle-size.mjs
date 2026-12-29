@@ -167,7 +167,9 @@ export const budgetFailures = (stats, limits = budgets) => {
   // Their budgets use the representative 749-profile fixture, with separate transfer limits.
   const isCollection = (file) =>
     /^(manufacturers|contributors|device-types)([/]|[.]data$)/u.test(file) ||
-    /^compare\/(smart-bulbs|philips-hue)([/]|[.]data$)/u.test(file);
+    /^compare\/(smart-bulbs|philips-hue|zigbee-bulbs|wifi-vs-zigbee-bulbs)([/]|[.]data$)/u.test(
+      file,
+    );
   for (const html of stats.htmlFiles) {
     const collection = isCollection(html.file) && limits.prerender.collectionHtmlKiB !== undefined;
     const rawLimit = collection ? limits.prerender.collectionHtmlKiB : limits.prerender.htmlKiB;
