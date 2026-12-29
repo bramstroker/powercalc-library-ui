@@ -35,6 +35,26 @@ variants. Conflicting socket types and ambiguous results are skipped. Use `overr
 The weekly `npm run resources:check` flags existing links that no longer match their catalogue
 entries. It checks catalogue membership without requesting every individual device page.
 
+## Electricity price defaults
+
+Profiles and comparisons use [a static price list](src/config/electricityPrices.json).
+A saved price, including zero, takes precedence. The browser region supplies a rate only
+when its currency matches the selected currency. Otherwise the calculator uses the currency
+default or leaves the field empty. Only user edits are saved.
+
+Review the file twice a year. Enter indicative household prices per kWh in local currency,
+rounded to two decimals. Use `byCurrency` for a general rate and `byRegion` for country
+overrides. These estimates can include fixed charges spread across household consumption.
+
+Sources for the December 2026 snapshot
+
+- [Eurostat](https://ec.europa.eu/eurostat/databrowser/view/nrg_pc_204/default/table) for the first half of 2026. Use household band DC, all taxes included, national currencies and the EU average for EUR. Use GR for Greece.
+- [CBS](https://www.cbs.nl/nl-nl/cijfers/detail/85592NED) for the Netherlands, November 2026. Add the contract supply rate and energy tax including VAT, excluding annual charges and credits.
+- [Ofgem](https://www.ofgem.gov.uk/news/changes-energy-price-cap-between-1-january-and-31-march-2027) for GBP and [ElCom](https://www.elcom.admin.ch/de/faq-stromtarife) for CHF. Use the announced January 2027 rates.
+- [US EIA](https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_06_b) for USD, residential average through October 2026.
+- [Hydro-Québec](https://pannes.hydroquebec.com/data/documents-donnees/pdf/comparaison-prix-2025-en.pdf#page=6) for CAD and [AER](https://www.aer.gov.au/system/files/2026-12/Annual%20retail%20markets%20report%202025%E2%80%9326%20-%2030%20November%202026.pdf#page=29) for AUD. Use unweighted means of the 12 Canadian cities in 2025 and the six Australian regions in table 2.1 for 2025–26.
+- [Compare Power](https://www.comparepower.co.nz/guides/average-power-bill-nz/) for the May 2026 New Zealand survey and [Japan's Agency for Natural Resources and Energy](https://www.enecho.meti.go.jp/about/special/johoteikyo/air_conditioner_2026.html) for the 2023–25 Japanese average.
+
 ## Quality checks
 
 ```sh
