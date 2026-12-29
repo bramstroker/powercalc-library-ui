@@ -85,7 +85,7 @@ const PlugChart = () => (
 
 const PlugStudy = () => {
   return (
-    <div className="plug-study-page">
+    <>
       <style>{styles}</style>
       <StructuredData
         graph={[
@@ -225,7 +225,7 @@ const PlugStudy = () => {
           </p>
         </section>
       </article>
-    </div>
+    </>
   );
 };
 

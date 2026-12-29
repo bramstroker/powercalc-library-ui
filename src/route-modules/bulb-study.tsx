@@ -109,7 +109,7 @@ const ScheduleChart = () => {
 };
 
 const BulbStudy = () => (
-  <div className="plug-study-page">
+  <>
     <style>{styles + chartStyles}</style>
     <StructuredData
       graph={[
@@ -241,7 +241,7 @@ const BulbStudy = () => (
         </p>
       </section>
     </article>
-  </div>
+  </>
 );
 
 export default BulbStudy;

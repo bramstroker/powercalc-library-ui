@@ -79,6 +79,21 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
+test("aligns both research articles with the comparison directory on desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
+  await page.goto("/compare");
+  const directory = await breadcrumb.boundingBox();
+  for (const study of ["smart-plug-standby-power", "smart-bulb-standby-power"]) {
+    await page.goto("/research/" + study);
+    for (const element of [breadcrumb, page.getByRole("article")]) {
+      const bounds = await element.boundingBox();
+      expect(bounds?.x).toBe(directory?.x);
+      expect(bounds?.width).toBe(directory?.width);
+    }
+  }
+});
+
 test("opens the study and downloads all 63 profiles on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto("/compare");
@@ -147,9 +162,17 @@ test("compares robot standby and skips profiles without a docked measurement", a
   );
 });
 
-test("links to a searchable Zigbee comparison from the comparison directory", async ({ page }) => {
+test("reaches the studies and a searchable Zigbee comparison from the footer", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto("/compare");
+  await page.goto("/about");
+  await page.getByRole("contentinfo").getByRole("link", { name: "Compare devices" }).click();
+  await expect(page).toHaveURL("/compare");
+  await expect(
+    page.getByRole("link", { name: /How much electricity do smart bulbs/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /How much electricity does a smart plug/ }),
+  ).toBeVisible();
   await page.getByRole("link", { name: /^Zigbee bulb standby power consumption/ }).click();
   await expect(page).toHaveURL("/compare/zigbee-bulbs");
   await expect(page.locator("tbody tr")).toHaveCount(2);
