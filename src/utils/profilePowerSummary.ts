@@ -5,6 +5,13 @@ import { isPlug } from "./energy";
 /** Keep estimates and self-consumption explicit when these sentences are quoted on their own. */
 export const profilePowerSummary = (profile: PowerProfile): string => {
   const device = `${profile.manufacturer.fullName} ${profile.modelId}`;
+  if (profile.powerModes) {
+    const readings = Object.entries(profile.powerModes.states)
+      .slice(0, 3)
+      .map(([name, watts]) => `${name.toLowerCase()} ${watts} W`);
+    const condition = profile.powerModes.spotlight ? " with the spotlight off" : "";
+    return `${device} power consumption${condition} (${readings.join(", ")}). Compare operating modes and daily electricity costs.`;
+  }
   const values: string[] = [];
   if (profile.standbyPower != null) {
     values.push(

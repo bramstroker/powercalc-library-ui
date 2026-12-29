@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import type { useElectricityPrice } from "../../hooks/useElectricityPrice";
+import { CalculationStrategy } from "../../types/CalculationStrategy";
 import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
 import { annualKwh, hasSwitchStates, isPlug } from "../../utils/energy";
@@ -45,7 +46,11 @@ export const EnergyEstimate = ({
   const peak = points.length ? Math.max(...points.map((p) => p.watts)) : profile.maxPower;
   if (peak != null && !plug && peak !== baseline && (!vacuum || points.length))
     facts.push({ label: vacuum ? "Charging peak" : "Max power", value: watts(peak) });
-  if (specs?.lumens) facts.push({ label: "Light output", value: specs.lumens + " lm" });
+  if (profile.powerModes) {
+    for (const state of states.slice(0, 2)) {
+      facts.push({ label: state.label, value: watts(state.watts) });
+    }
+  } else if (specs?.lumens) facts.push({ label: "Light output", value: specs.lumens + " lm" });
   else if (specs?.maxLoadWatts != null)
     facts.push({ label: "Maximum load", value: watts(specs.maxLoadWatts) });
   else if (plug && specs?.powerMonitoring != null)
@@ -134,8 +139,17 @@ export const OperatingCosts = ({
             ? "Power at the dock"
             : constant
               ? "Continuous energy use"
-              : "Operating modes"}
+              : profile.powerModes?.spotlight
+                ? "Operating modes with spotlight off"
+                : "Operating modes"}
       </h2>
+      {profile.powerModes && <p>{profile.powerModes.description}</p>}
+      {profile.calculationStrategy === CalculationStrategy.MULTI_SWITCH && (
+        <p>
+          These values apply to each switch. Powercalc adds the readings for all switches.{" "}
+          {profile.onlySelfUsage && "Connected appliances are excluded."}
+        </p>
+      )}
       {plug && (
         <p>
           Connected appliances are excluded.{" "}

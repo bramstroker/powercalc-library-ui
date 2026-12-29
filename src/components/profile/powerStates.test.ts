@@ -60,3 +60,13 @@ describe("power measurements", () => {
     ]);
   });
 });
+
+it("labels per-switch consumption without adding appliance power", () => {
+  const profile = { deviceType: DeviceType.SMART_SWITCH, onlySelfUsage: true } as PowerProfile;
+  expect(
+    operatingStates(profile, { multi_switch_config: { power: 0.725, power_off: 0.225 } }),
+  ).toEqual([
+    { label: "One switch off", watts: 0.225 },
+    { label: "One switch on", watts: 0.725 },
+  ]);
+});

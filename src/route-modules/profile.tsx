@@ -94,6 +94,21 @@ export const profileStructuredData = (profile: PowerProfile): StructuredData[] =
   const profileUrl = `${SITE_URL}${canonicalPath}`;
   const title = `${manufacturerName} ${profile.modelId}`;
   const description = pageDescription(profile);
+  const modes = profile.powerModes;
+  const modeReadings = Object.entries(modes?.states ?? {}).map(([name, value]) => ({
+    "@type": "PropertyValue",
+    name: modes?.spotlight ? name + " with spotlight off" : name,
+    value,
+    unitText: "W",
+  }));
+  const spotlightReadings = Object.entries(modes?.spotlight ?? {}).flatMap(([name, levels]) =>
+    levels.map((value, i) => ({
+      "@type": "PropertyValue",
+      name: `${name} · spotlight level ${i + 1} (total power)`,
+      value,
+      unitText: "W",
+    })),
+  );
   const creators = profile.authors.map((author) => ({
     "@type": "Person",
     name: author.name,
@@ -128,6 +143,8 @@ export const profileStructuredData = (profile: PowerProfile): StructuredData[] =
         additionalType: humanizeIdentifier(profile.deviceType),
       },
       variableMeasured: [
+        ...modeReadings,
+        ...spotlightReadings,
         profile.standbyPower == null
           ? null
           : {

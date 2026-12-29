@@ -244,6 +244,16 @@
   padding: 7px;
   min-width: 0;
 }
+.pc-spotlight {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.pc-spotlight .pc-bar {
+  grid-template-columns: 3.75rem minmax(0, 1fr) auto;
+  margin: 12px 0;
+}
 .pc-bar {
   display: grid;
   grid-template-columns: 6.5rem 1fr auto;

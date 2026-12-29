@@ -1,9 +1,12 @@
 import { API_ENDPOINTS } from "../config/api";
 import type { CalculationStrategy } from "../types/CalculationStrategy";
-import type { Connectivity } from "../types/PowerProfile";
+import type { Connectivity, PowerModes } from "../types/PowerProfile";
 
 export interface LibraryModel {
   id: string;
+  hash?: string;
+  power_modes?: PowerModes;
+  fields?: Record<string, { label?: string }>;
   name: string;
   device_type: string;
   color_modes?: string[];

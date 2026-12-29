@@ -32,6 +32,7 @@ import styles from "./Profile.css?inline";
 import { DeviceDetails, ProfileAttributesTab } from "./ProfileAttributesTab";
 import { ProfileMetrics } from "./ProfileMetrics";
 import { ProfileSetup } from "./ProfileSetup";
+import { SpotlightChart } from "./SpotlightChart";
 
 const Json = lazy(() => import("./ProfileDetailTabs").then((m) => ({ default: m.ProfileJsonTab })));
 const Graphs = lazy(() =>
@@ -54,7 +55,9 @@ const useProfileData = (profile: PowerProfile, requested: string | null) => {
     ...profileJsonQuery(profile),
     enabled:
       hasSubs ||
-      (!hasSwitchStates(profile) && profile.calculationStrategy !== CalculationStrategy.LUT),
+      (!profile.powerModes &&
+        !hasSwitchStates(profile) &&
+        profile.calculationStrategy !== CalculationStrategy.LUT),
     retry: false,
   });
   const files = useQuery({ ...profileFilesQuery(profile), enabled: hasSubs, retry: false });
@@ -249,6 +252,12 @@ const ProfilePage = ({ profile, summary, related, resources }: Props) => {
                   ) : (
                     <PowerOverview profile={effective} graphs={graphs} open={open} />
                   )}
+                  {profile.powerModes?.spotlight && (
+                    <SpotlightChart
+                      modes={profile.powerModes.spotlight}
+                      note={profile.powerModes.spotlight_note}
+                    />
+                  )}
                 </>
               ) : (
                 selectedTab === key && (
@@ -319,6 +328,27 @@ const PowerOverview = ({
   return (
     <section className="pc-overview">
       <h2>Power consumption</h2>
+      {!levels.length && (
+        <>
+          <p>
+            {profile.deviceType === DeviceType.UPS
+              ? "Powercalc estimates power from the current UPS load and its rated capacity. The reading changes as connected equipment draws more or less power."
+              : profile.calculationStrategy === CalculationStrategy.MULTI_SWITCH
+                ? "Powercalc adds the power used by each switch according to its on or off state."
+                : "This profile calculates power from the device’s current settings in Home Assistant. No single wattage is listed for this profile."}
+          </p>
+          {!!profile.inputLabels?.length && (
+            <>
+              <h3>Settings used by Powercalc</h3>
+              <ul>
+                {profile.inputLabels.map((label) => (
+                  <li key={label}>{label}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </>
+      )}
       {levels.length > 0 && (
         <div>
           {levels.map((r) => (

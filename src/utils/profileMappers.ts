@@ -1,4 +1,5 @@
 import type { LibraryModel } from "../api/library.api";
+import { legacyCameraModes } from "../data/legacyCameraModes";
 import type { ColorMode } from "../types/ColorMode";
 import type { DeviceType } from "../types/DeviceType";
 import type {
@@ -55,9 +56,27 @@ const mapMainsVoltage = (model: LibraryModel): number | null => {
   );
 };
 
-/**
- * Maps library model data to a PowerProfile object
- */
+const validWatts = (value: number) => Number.isFinite(value) && value >= 0;
+
+const mapPowerModes = (model: LibraryModel, manufacturer: Manufacturer) => {
+  const modes =
+    model.power_modes ??
+    (manufacturer.dirName === "tp-link" && model.device_type === "camera"
+      ? legacyCameraModes[[model.id, model.hash, model.updated_at].join("/")]
+      : undefined);
+  if (!modes?.states || typeof modes.description !== "string") return;
+  const states = Object.values(modes.states);
+  if (!states.length || !states.every(validWatts)) return;
+  if (
+    modes.spotlight &&
+    !Object.values(modes.spotlight).every(
+      (levels) => Array.isArray(levels) && levels.length === 5 && levels.every(validWatts),
+    )
+  )
+    return;
+  return modes;
+};
+
 export const mapToBasePowerProfile = (
   model: LibraryModel,
   manufacturer: Manufacturer,
@@ -77,6 +96,10 @@ export const mapToBasePowerProfile = (
     measureDevice: model.measure_device,
     measureMethod: model.measure_method,
     measureDescription: model.measure_description,
+    powerModes: mapPowerModes(model, manufacturer),
+    inputLabels:
+      model.fields &&
+      Object.values(model.fields).flatMap(({ label }) => (label?.trim() ? [label.trim()] : [])),
     calculationStrategy: model.calculation_strategy,
     maxPower: model.max_power !== undefined && model.max_power > 0 ? model.max_power : null,
     standbyPower: model.standby_power ?? null,

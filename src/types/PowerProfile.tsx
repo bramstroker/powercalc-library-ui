@@ -75,6 +75,14 @@ export type DeviceSpecs = {
   powerMonitoring?: boolean;
 };
 
+/** Total watts in each mode. Spotlight values include the camera at levels 1 through 5. */
+export type PowerModes = {
+  description: string;
+  states: Record<string, number>;
+  spotlight?: Record<string, number[]>;
+  spotlight_note?: string;
+};
+
 export type PowerProfile = {
   manufacturer: Manufacturer;
   modelId: string;
@@ -90,6 +98,8 @@ export type PowerProfile = {
   measureDevice: string;
   measureMethod: string;
   measureDescription: string | null;
+  powerModes?: PowerModes;
+  inputLabels?: string[];
   calculationStrategy: CalculationStrategy;
   standbyPower: number | null;
   standbyPowerOn?: number;
