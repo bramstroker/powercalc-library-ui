@@ -3,13 +3,14 @@ import GitHubIcon from "@mui/icons-material/GitHub";
 import HomeIcon from "@mui/icons-material/Home";
 import LanguageIcon from "@mui/icons-material/Language";
 import LibraryBooksIcon from "@mui/icons-material/LibraryBooks";
-import { Box, Button, Paper, Stack, Tooltip, Typography } from "@mui/material";
+import { Box, Button, Link, Paper, Stack, Tooltip, Typography } from "@mui/material";
 import { ReactCountryFlag } from "react-country-flag";
 import { Link as RouterLink } from "react-router";
 
 import { FLAG_URL } from "../../../config/site";
 import type { Manufacturer } from "../../../types/PowerProfile";
 import { formatCountryName } from "../../../utils/formatters";
+import type { ManufacturerHighlights } from "../../../utils/manufacturerHighlights";
 import { InlineHeroStat } from "../../shared/InlineHeroStat";
 import { ManufacturerLogo } from "../logo/ManufacturerLogo";
 
@@ -18,6 +19,7 @@ import { ManufacturerAliases } from "./ManufacturerAliases";
 export type ManufacturerHeroProps = {
   deviceTypeCount: number;
   introduction: string;
+  highlights?: ManufacturerHighlights;
   knownProfileInstallations: number | null;
   manufacturer: Manufacturer;
   profileCount: number;
@@ -26,6 +28,7 @@ export type ManufacturerHeroProps = {
 export const ManufacturerHero = ({
   deviceTypeCount,
   introduction,
+  highlights,
   knownProfileInstallations,
   manufacturer,
   profileCount,
@@ -97,6 +100,12 @@ export const ManufacturerHero = ({
           sx={{ mt: manufacturer.description ? 1.5 : 1, maxWidth: "70ch" }}
         >
           {introduction}
+          {highlights?.standby && (
+            <>
+              {" "}
+              <strong>{highlights.standby}</strong>
+            </>
+          )}
         </Typography>
         <ManufacturerAliases aliases={manufacturer.aliases} />
       </Box>
@@ -172,5 +181,19 @@ export const ManufacturerHero = ({
         label="Device types"
       />
     </Stack>
+    {!!highlights?.links.length && (
+      <Stack
+        component="nav"
+        aria-label="Related comparisons and research"
+        direction="row"
+        sx={{ mt: 2, flexWrap: "wrap", columnGap: 2.5, rowGap: 1 }}
+      >
+        {highlights.links.map(({ to, label }) => (
+          <Link key={to} component={RouterLink} to={to} variant="body2" underline="hover">
+            {label} →
+          </Link>
+        ))}
+      </Stack>
+    )}
   </Paper>
 );
