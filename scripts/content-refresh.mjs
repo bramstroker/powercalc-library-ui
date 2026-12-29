@@ -7,7 +7,7 @@ const eligible = (path) =>
   /(?:\.html|\.data)$/.test(path) ||
   path.startsWith("assets/social-cards/") ||
   path === "sitemap.xml" ||
-  path === "zigbee2mqtt.json";
+  /^integrations\/[\w-]+\.json$/.test(path);
 const safePath = (path) => {
   if (path.startsWith("/") || path.split("/").includes("..") || /[\r\n\\]/.test(path))
     throw new Error(`Unsafe content path: ${path}`);

@@ -4,7 +4,6 @@ import test from "node:test";
 import {
   collectLegacyRedirects,
   collectSitemapEntries,
-  collectZigbee2MqttProfiles,
   renderNginxRedirectMap,
   renderSitemap,
 } from "./generate-sitemap.mjs";
@@ -70,30 +69,6 @@ test("collects canonical profile, entity, and category URLs", () => {
   assert.equal(byPath.has("/measurement-quality"), true);
   assert.equal(byPath.has("/statistics"), true);
   assert.equal(byPath.has("/analytics/sensor-dimensions/by_strategy"), true);
-});
-
-test("exports original Zigbee2MQTT model IDs with canonical profile URLs", () => {
-  const zigbee = (id) => ({ id, device_specs: { connectivity: ["zigbee"] } });
-  const catalogue = {
-    manufacturers: [
-      { dir_name: "ikea", models: [zigbee("LED1545G12"), zigbee("E2206")] },
-      { dir_name: "innr", models: [zigbee("RB 285 C")] },
-      { dir_name: "other", models: [zigbee("A"), zigbee("B"), { id: "C" }] },
-    ],
-  };
-  const links = {
-    "ikea/LED1545G12": "LED1545G12",
-    "ikea/E2206": "E22xx",
-    "innr/RB 285 C": "RB_285_C",
-    "other/A": "A",
-    "other/B": "A",
-    "other/C": "C",
-    "other/removed": "removed",
-  };
-  assert.deepEqual(collectZigbee2MqttProfiles(catalogue, links, "https://example.com/"), {
-    LED1545G12: "https://example.com/profiles/ikea/led1545g12",
-    "RB 285 C": "https://example.com/profiles/innr/rb-285-c",
-  });
 });
 
 test("renders valid escaped sitemap XML", () => {
