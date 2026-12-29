@@ -242,7 +242,7 @@ export const profileStats = [
 export const summary = {
   sampled_installations: 3840,
   snapshots: 52,
-  hacs_installs: 9100,
+  marketplace_installs: 9100,
   github_stars: 1450,
   total_sensors: 128000,
   contributors: 210,

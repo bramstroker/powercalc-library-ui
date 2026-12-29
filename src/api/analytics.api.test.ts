@@ -20,7 +20,7 @@ describe("analytics api", () => {
     const summary = {
       sampled_installations: 1000,
       snapshots: 10,
-      hacs_installs: 500,
+      marketplace_installs: 500,
       github_stars: 1200,
       total_sensors: 42000,
       contributors: 250,
