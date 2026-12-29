@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { useCurrency } from "../context/CurrencyContext";
+import { defaultElectricityPrice } from "../utils/currency";
 import { parseRate } from "../utils/energy";
 
 const priceKey = (currency: string) =>
@@ -8,26 +9,26 @@ const priceKey = (currency: string) =>
     ? "powercalc.electricityPriceEurPerKwh"
     : `powercalc.electricityPrice.${currency}`;
 
-const readPrice = (currency: string) => {
+const readStoredPrice = (currency: string) => {
   try {
     const stored = window.localStorage.getItem(priceKey(currency));
     if (stored !== null && parseRate(stored) !== null) return stored;
   } catch {
     // Storage can be disabled. The calculator still works for the current page.
   }
-  return currency === "EUR" ? "0.30" : "";
+  return undefined;
 };
 
 export const useElectricityPrice = () => {
   const { currency, locale } = useCurrency();
-  const [draft, setDraft] = useState<{ currency: string; value: string }>();
+  const [draft, setDraft] = useState<{ currency: string; value?: string }>();
   useEffect(() => {
-    setDraft({ currency, value: readPrice(currency) });
+    setDraft({ currency, value: readStoredPrice(currency) });
   }, [currency]);
 
   // Never apply the previous currency's tariff, even during the first render after switching.
   const ready = draft?.currency === currency;
-  const price = ready ? draft.value : "";
+  const price = ready ? (draft.value ?? defaultElectricityPrice(locale, currency)) : "";
   const rate = parseRate(price);
   const formatter = useMemo(
     () => new Intl.NumberFormat(locale, { style: "currency", currency }),

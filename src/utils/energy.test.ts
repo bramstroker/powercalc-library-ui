@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { DeviceType } from "../types/DeviceType";
 import type { PowerProfile } from "../types/PowerProfile";
 
-import { currencyForLocale } from "./currency";
+import { currencyForLocale, defaultElectricityPrice } from "./currency";
 import { annualKwh, comparisonGroup, parseRate, relatedDevices } from "./energy";
 
 const plug = {
@@ -40,6 +40,23 @@ describe("currency by region", () => {
     ["en", "EUR"],
   ])("uses %s to suggest %s", (locale, currency) => {
     expect(currencyForLocale(locale)).toBe(currency);
+  });
+});
+
+describe("default household electricity prices", () => {
+  it.each([
+    ["nl-NL", "EUR", "0.28"],
+    ["nl-BE", "EUR", "0.36"],
+    ["fr-BE", "EUR", "0.36"],
+    ["el-GR", "EUR", "0.24"],
+    ["en-GB", "GBP", "0.33"],
+    ["pl-PL", "PLN", "1.27"],
+    ["de-DE", "USD", "0.18"],
+    ["en-US", "EUR", "0.28"],
+    ["en", "EUR", "0.28"],
+    ["en-IE", "INR", ""],
+  ])("suggests the right rate for %s with %s selected", (locale, currency, rate) => {
+    expect(defaultElectricityPrice(locale, currency)).toBe(rate);
   });
 });
 

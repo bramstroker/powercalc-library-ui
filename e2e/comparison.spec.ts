@@ -75,7 +75,8 @@ test("separates switch readings, costs and connected load", async ({ page }) => 
   await expect(page.getByText(/2.66 kWh per year/)).toBeVisible();
   await schedule.press("End");
   await expect(page.getByText(/4.12 kWh per year/)).toBeVisible();
-  await expect(on).toContainText("€1.24");
+  await expect(estimate.getByLabel("Electricity price")).toHaveValue("0.39");
+  await expect(on).toContainText("€1.61");
   await expect(page.getByText(/no load rating/)).toBeVisible();
   await expect(page.getByText("Max power", { exact: true })).toHaveCount(0);
   await page.getByLabel("Electricity price").fill("0,50");
@@ -125,6 +126,7 @@ test("keeps the calculator usable when browser storage is blocked", async ({ pag
     });
   });
   await page.goto("/profiles/ikea/e2491");
+  await expect(page.getByLabel("Electricity price")).toHaveValue("0.39");
   await page.getByLabel("Electricity price").fill("0.5");
   await expect(page.getByText("€2.06", { exact: true })).toBeVisible();
 });
@@ -140,12 +142,16 @@ test.describe("electricity currency", () => {
     const price = page.getByLabel("Electricity price");
     const table = page.getByRole("table");
     await expect(currency).toHaveValue("USD");
-    await expect(price).toHaveValue("");
+    await expect(price).toHaveValue("0.18");
+    await expect(table).toContainText("$1.42");
     await price.fill("0.30");
     await expect(table).toContainText("$2.37");
-    await currency.selectOption("GBP");
+    await currency.selectOption("INR");
     await expect(price).toHaveValue("");
     await expect(table).toContainText("—");
+    await currency.selectOption("GBP");
+    await expect(price).toHaveValue("0.33");
+    await expect(table).toContainText("£2.60");
     await price.fill("0.25");
     await page.reload();
     await expect(currency).toHaveValue("GBP");

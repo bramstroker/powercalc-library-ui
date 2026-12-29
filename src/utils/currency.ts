@@ -1,3 +1,5 @@
+import electricityPrices from "../config/electricityPrices.json";
+
 import regionCurrencies from "./regionCurrencies.json";
 
 // Region defaults from Foundation Locale (ICU, December 2026), excluding the no-currency code XXX.
@@ -9,4 +11,15 @@ export const currencyForLocale = (locale: string) => {
   // A language alone doesn't identify the country where someone pays their bill.
   const region = new Intl.Locale(locale).region;
   return (region && byRegion[region]) || "EUR";
+};
+
+// Indicative household rates per kWh. See the README for sources and reference periods.
+const regionalPrices: Record<string, number> = electricityPrices.byRegion;
+const currencyPrices: Record<string, number> = electricityPrices.byCurrency;
+
+export const defaultElectricityPrice = (locale: string, currency: string) => {
+  const region = new Intl.Locale(locale).region;
+  // A manually selected currency can differ from the browser region's currency.
+  const local = region && byRegion[region] === currency ? regionalPrices[region] : undefined;
+  return (local ?? currencyPrices[currency])?.toFixed(2) ?? "";
 };
