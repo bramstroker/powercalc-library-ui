@@ -10,6 +10,8 @@ import NewReleasesOutlinedIcon from "@mui/icons-material/NewReleasesOutlined";
 import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
 import type { ElementType } from "react";
 
+import { BULB_STUDY_PATH, STUDY_PATH } from "../../config/comparisons.mjs";
+
 export type ExploreNavigationItem = {
   label: string;
   path: string;
@@ -42,9 +44,10 @@ export const EXPLORE_NAVIGATION: ExploreNavigationSection[] = [
       { label: "What's new", path: "/whats-new", icon: NewReleasesOutlinedIcon },
       {
         label: "Smart plug study",
-        path: "/research/smart-plug-standby-power",
+        path: STUDY_PATH,
         icon: LibraryBooksOutlinedIcon,
       },
+      { label: "Smart bulb study", path: BULB_STUDY_PATH, icon: LibraryBooksOutlinedIcon },
       { label: "Library statistics", path: "/statistics", icon: BarChartIcon },
       { label: "Usage analytics", path: "/analytics", icon: AnalyticsOutlinedIcon },
     ],

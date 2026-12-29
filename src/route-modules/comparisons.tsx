@@ -2,7 +2,7 @@ import { Box, Link, Typography } from "@mui/material";
 import { Link as RouterLink, type MetaFunction } from "react-router";
 
 import { PageBreadcrumbs } from "../components/shared/PageBreadcrumbs";
-import { comparisons, STUDY_PATH } from "../config/comparisons.mjs";
+import { BULB_STUDY_PATH, comparisons, STUDY_PATH } from "../config/comparisons.mjs";
 import { createPageMeta } from "../seo/meta";
 
 const title = "Compare smart home power consumption";
@@ -16,6 +16,11 @@ export const meta: MetaFunction = () =>
   });
 
 const studies = [
+  {
+    path: BULB_STUDY_PATH,
+    heading: "How much electricity do smart bulbs use when turned off?",
+    text: "Across 200 smart bulbs, median standby power was 0.31 W. See when a bulb uses more energy waiting than lighting a room.",
+  },
   {
     path: STUDY_PATH,
     heading: "How much electricity does a smart plug use?",

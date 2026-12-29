@@ -8,7 +8,7 @@ import {
   manufacturerPath,
   profilePath,
 } from "../src/utils/urlSlugs.mjs";
-import { comparisons, STUDY_PATH } from "../src/config/comparisons.mjs";
+import { BULB_STUDY_PATH, comparisons, STUDY_PATH } from "../src/config/comparisons.mjs";
 import { SENSOR_DIMENSIONS } from "../src/config/sensorDimensions.mjs";
 
 export const DEFAULT_LIBRARY_API_URL = "https://api.powercalc.nl/library/full";
@@ -168,6 +168,7 @@ export const collectSitemapEntries = (library) => {
   add("/whats-new", libraryModified);
   add("/compare");
   add(STUDY_PATH);
+  add(BULB_STUDY_PATH);
   for (const group of Object.keys(comparisons)) add(`/compare/${group}`, libraryModified);
 
   for (const path of [

@@ -33,6 +33,7 @@ describe("Header", () => {
       "Contribute",
       "What's new",
       "Smart plug study",
+      "Smart bulb study",
       "Library statistics",
       "Usage analytics",
       "Measurement quality",
