@@ -8,7 +8,11 @@ import { libraryQuery } from "../queries/library.query";
 import { queryClient } from "../queryClient";
 import { createPageMeta } from "../seo/meta";
 import type { PowerProfile } from "../types/PowerProfile";
-import { belongsToComparison, deviceLink, type ComparisonGroup } from "../utils/energy";
+import { comparisonSummary } from "../utils/comparisonSummary";
+import { belongsToComparison, comparisonWatts, type ComparisonGroup } from "../utils/energy";
+import { profileProductName } from "../utils/profilePresentation";
+import { profileSearchFields } from "../utils/profileSummary";
+import { profilePath } from "../utils/urlSlugs.mjs";
 
 const isGroup = (group?: string): group is ComparisonGroup =>
   !!group && Object.hasOwn(comparisons, group);
@@ -16,7 +20,7 @@ const isGroup = (group?: string): group is ComparisonGroup =>
 const cohortFor = (group: ComparisonGroup, profile: PowerProfile) => {
   if (group === "ikea-vs-hue")
     return profile.manufacturer.dirName === "ikea" ? "IKEA" : "Philips Hue";
-  if (group === "zigbee-vs-wifi")
+  if (group === "zigbee-vs-wifi" || group === "wifi-vs-zigbee-bulbs")
     return profile.deviceSpecs?.connectivity?.includes("zigbee") ? "Zigbee" : "Wi-Fi";
   return undefined;
 };
@@ -28,24 +32,34 @@ const loadComparison = async ({ params }: LoaderFunctionArgs) => {
   }
 
   const { powerProfiles } = await queryClient.ensureQueryData(libraryQuery());
-  const lights = ["philips-hue", "smart-bulbs", "ikea-vs-hue"].includes(group);
+  const showPeak = ["philips-hue", "hue-gu10", "ikea-tradfri"].includes(group);
   const devices = powerProfiles.flatMap((profile) => {
-    if (profile.standbyPower == null || !belongsToComparison(profile, group)) return [];
+    const watts = comparisonWatts(profile, group);
+    if (watts == null || !belongsToComparison(profile, group)) return [];
     return [
       {
-        ...deviceLink(profile),
-        standby: profile.standbyPower,
+        path: profilePath(profile.manufacturer.dirName, profile.modelId),
+        name: profileProductName(profile) || profile.modelId,
+        estimated: Boolean(profile.standbyPowerEstimated),
+        ...profileSearchFields(profile),
+        manufacturer: profile.manufacturer,
+        aliases: profile.aliases,
+        modelId: profile.modelId,
+        deviceType: profile.deviceType,
+        watts,
         on: profile.standbyPowerOn,
-        voltage: profile.mainsVoltage,
-        sockets: lights ? profile.deviceSpecs?.socket : undefined,
-        form: group === "philips-hue" ? profile.deviceSpecs?.formFactor : undefined,
-        peak: group === "philips-hue" ? profile.maxPower : undefined,
+        peak: showPeak ? profile.maxPower : undefined,
         cohort: cohortFor(group, profile),
-        connectivity: profile.deviceSpecs?.connectivity ?? [],
       },
     ];
   });
-  return { ...comparisons[group], group, devices };
+  return {
+    ...comparisons[group],
+    group,
+    devices,
+    showPeak,
+    summary: comparisonSummary(group, devices),
+  };
 };
 
 export const loader = loadComparison;
@@ -59,12 +73,12 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData, location }) => {
       title: "Comparison not found",
       noIndex: true,
     });
-  const { group, title, description, devices } = loaderData;
+  const { group, title, description, devices, summary } = loaderData;
   return createPageMeta({
     path: `/compare/${group}`,
     title,
     titleSuffix: "Powercalc",
-    description,
+    description: summary ?? description,
     noIndex: !devices.length,
   });
 };

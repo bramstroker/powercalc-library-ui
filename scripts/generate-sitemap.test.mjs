@@ -47,6 +47,13 @@ test("collects canonical profile, entity, and category URLs", () => {
   assert.equal(byPath.get("/compare/echo-vs-nest"), "2026-08-21");
   for (const name of [
     "robot-vacuums",
+    "zigbee-bulbs",
+    "wifi-vs-zigbee-bulbs",
+    "hue-gu10",
+    "ikea-tradfri",
+    "sonos-speakers",
+    "shelly",
+    "network-devices",
     "philips-hue",
     "smart-bulbs",
     "ikea-vs-hue",

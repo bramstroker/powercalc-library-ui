@@ -82,7 +82,7 @@ test.beforeEach(async ({ page }) => {
 test("opens the study and downloads all 63 profiles on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto("/compare");
-  await page.getByRole("link", { name: /How much electricity/ }).click();
+  await page.getByRole("link", { name: /How much electricity does a smart plug use/ }).click();
   await expect(page).toHaveURL(/research\/smart-plug-standby-power$/);
   const article = page.getByRole("article");
   await expect(article).toContainText("0.378 W");
@@ -145,4 +145,20 @@ test("compares robot standby and skips profiles without a docked measurement", a
     "href",
     "/compare/robot-vacuums",
   );
+});
+
+test("links to a searchable Zigbee comparison from the comparison directory", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/compare");
+  await page.getByRole("link", { name: /^Zigbee bulb standby power consumption/ }).click();
+  await expect(page).toHaveURL("/compare/zigbee-bulbs");
+  await expect(page.locator("tbody tr")).toHaveCount(2);
+  await page.getByLabel("Find a model or brand").fill("TRÅDFRI E14 230 V");
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await expect(page.locator("tbody tr")).toContainText("IKEA");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://library.powercalc.nl/compare/zigbee-bulbs",
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });
