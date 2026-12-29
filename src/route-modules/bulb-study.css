@@ -1,0 +1,57 @@
+.bulb-schedule label,
+.bulb-schedule li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 1rem;
+}
+.bulb-schedule label {
+  margin-top: 1rem;
+}
+.bulb-schedule input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: 44px;
+  accent-color: var(--off);
+  cursor: pointer;
+}
+.bulb-schedule ul {
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+  margin: 0 0 1rem;
+}
+.bulb-schedule li {
+  padding-block: 0.25rem;
+  border-bottom: 1px solid var(--mui-palette-divider);
+}
+.bulb-schedule-track {
+  display: flex;
+  height: 1.25rem;
+  border-radius: 0.25rem;
+  overflow: hidden;
+  margin: 0.75rem 0;
+}
+.bulb-schedule li span::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 0.125rem;
+  margin-right: 0.5rem;
+}
+.bulb-schedule-track .waiting,
+.bulb-schedule .waiting::before {
+  background: var(--off);
+}
+.bulb-schedule-track .balanced,
+.bulb-schedule .balanced::before {
+  background: var(--mui-palette-text-secondary);
+}
+.bulb-schedule-track .lit,
+.bulb-schedule .lit::before {
+  background: var(--on);
+}

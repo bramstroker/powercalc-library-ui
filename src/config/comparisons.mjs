@@ -1,4 +1,5 @@
 export const STUDY_PATH = "/research/smart-plug-standby-power";
+export const BULB_STUDY_PATH = "/research/smart-bulb-standby-power";
 
 export const comparisons = {
   "smart-plugs": {
