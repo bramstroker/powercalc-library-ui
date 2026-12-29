@@ -111,3 +111,20 @@ describe("profile category loader", () => {
     ]);
   });
 });
+
+it("preserves multi-value category filters and identifiers through compact rows", () => {
+  const entry: PowerProfile = {
+    ...profile,
+    aliases: ["LCA", "Hue A60"],
+    legacyIds: ["First", "Second"],
+    gtin: ["00123456", "87654321"],
+    deviceSpecs: { socket: ["E26", "E27"], connectivity: ["wifi", "zigbee"] },
+  };
+  expect(categoryProfileFromRow(categoryProfileRow(entry))).toMatchObject({
+    aliases: entry.aliases,
+    legacyIds: entry.legacyIds,
+    gtin: entry.gtin,
+    deviceSpecs: entry.deviceSpecs,
+    createdAt: entry.createdAt,
+  });
+});
