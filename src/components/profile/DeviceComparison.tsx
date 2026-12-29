@@ -2,15 +2,33 @@ import { Box, Link, Stack, TextField, Typography } from "@mui/material";
 import { useState } from "react";
 import { Link as RouterLink } from "react-router";
 
-import { STUDY_PATH } from "../../config/comparisons.mjs";
+import { BULB_STUDY_PATH, comparisons, STUDY_PATH } from "../../config/comparisons.mjs";
 import { useElectricityPrice } from "../../hooks/useElectricityPrice";
 import type { ComparisonData } from "../../route-modules/comparison";
-import { annualKwh, median } from "../../utils/energy";
+import { annualKwh, median, type ComparisonGroup } from "../../utils/energy";
+import { createProfileMatcher } from "../../utils/libraryFiltering";
 import { connectivityLabel, humanizeIdentifier } from "../../utils/profilePresentation";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
 import { PriceField } from "../shared/PriceField";
 
 import styles from "./DeviceComparison.css?inline";
+
+const relatedComparisons: Record<ComparisonGroup, ComparisonGroup[]> = {
+  "smart-plugs": ["zigbee-vs-wifi", "shelly"],
+  "zigbee-vs-wifi": ["smart-plugs"],
+  "philips-hue": ["hue-gu10", "ikea-vs-hue", "smart-bulbs"],
+  "smart-bulbs": ["zigbee-bulbs", "wifi-vs-zigbee-bulbs", "ikea-vs-hue"],
+  "ikea-vs-hue": ["ikea-tradfri", "philips-hue", "smart-bulbs"],
+  "zigbee-bulbs": ["wifi-vs-zigbee-bulbs", "ikea-tradfri", "smart-bulbs"],
+  "wifi-vs-zigbee-bulbs": ["zigbee-bulbs", "smart-bulbs"],
+  "hue-gu10": ["philips-hue", "ikea-vs-hue"],
+  "ikea-tradfri": ["ikea-vs-hue", "zigbee-bulbs"],
+  "sonos-speakers": ["echo-vs-nest"],
+  "echo-vs-nest": ["sonos-speakers"],
+  shelly: ["smart-plugs"],
+  "network-devices": [],
+  "robot-vacuums": [],
+};
 
 export const DeviceComparison = ({
   devices,
@@ -19,16 +37,30 @@ export const DeviceComparison = ({
   title,
   description,
   note,
+  summary,
+  showPeak,
 }: ComparisonData) => {
   const plugs = group === "smart-plugs" || group === "zigbee-vs-wifi";
   const vacuums = group === "robot-vacuums";
-  const powerLabel = plugs ? "Off" : "Standby";
-  const hue = group === "philips-hue";
-  const lights = hue || group === "ikea-vs-hue" || group === "smart-bulbs";
+  const network = group === "network-devices";
+  const switches = group === "shelly";
+  const powerLabel = network ? "Fixed power" : plugs || switches ? "Off" : "Standby";
+  const lights = devices.some((device) => device.deviceType === "light");
+  const showForm = group === "philips-hue" || network;
+  const radioComparison = group === "zigbee-vs-wifi" || group === "wifi-vs-zigbee-bulbs";
+  const assumption = network
+    ? "continuous operation at the listed power"
+    : switches
+      ? "the output stays off all day"
+      : vacuums
+        ? "the robot is always docked and idle"
+        : "continuous standby";
   const [socket, setSocket] = useState("");
   const [form, setForm] = useState("");
-  const sockets = [...new Set(devices.flatMap((d) => d.sockets ?? []))].sort();
-  const forms = [...new Set(devices.map((d) => d.form).filter((f) => f != null))].sort();
+  const sockets = [...new Set(devices.flatMap((d) => d.deviceSpecs?.socket ?? []))].sort();
+  const forms = [
+    ...new Set(devices.map((d) => d.deviceSpecs?.formFactor).filter((f) => f != null)),
+  ].sort();
   const [query, setQuery] = useState("");
   const [connectivity, setConnectivity] = useState("");
   const [voltage, setVoltage] = useState("");
@@ -36,40 +68,44 @@ export const DeviceComparison = ({
   const [hours, setHours] = useState(24);
   const [order, setOrder] = useState("energy");
   const voltages = [
-    ...new Set(devices.map((device) => device.voltage).filter((v) => v != null)),
+    ...new Set(devices.map((device) => device.mainsVoltage).filter((v) => v != null)),
   ].sort((a, b) => a - b);
-  const connections = [...new Set(devices.flatMap((device) => device.connectivity))].sort();
-  const search = query.trim().toLowerCase();
+  const connections = [
+    ...new Set(devices.flatMap((device) => device.deviceSpecs?.connectivity ?? [])),
+  ].sort();
+  const matches = createProfileMatcher(query);
   const rows = devices
     .filter((device) => {
-      const name = `${device.brand} ${device.name} ${device.model}`.toLowerCase();
       return (
-        (!socket || device.sockets?.includes(socket)) &&
-        (!form || device.form === form) &&
-        (!voltage || String(device.voltage) === voltage) &&
-        (!connectivity || device.connectivity.some((type) => type === connectivity)) &&
-        search.split(/\s+/).every((word) => name.includes(word))
+        (!socket || device.deviceSpecs?.socket?.includes(socket)) &&
+        (!form || device.deviceSpecs?.formFactor === form) &&
+        (!voltage || String(device.mainsVoltage) === voltage) &&
+        (!connectivity ||
+          device.deviceSpecs?.connectivity?.some((type) => type === connectivity)) &&
+        matches(device)
       );
     })
     .map((device) => ({
       ...device,
       energy:
         plugs && device.on != null
-          ? annualKwh(device.on, hours) + annualKwh(device.standby, 24 - hours)
-          : annualKwh(device.standby),
+          ? annualKwh(device.on, hours) + annualKwh(device.watts, 24 - hours)
+          : annualKwh(device.watts),
     }));
   rows.sort((a, b) => {
     if (order === "device")
-      return `${a.brand} ${a.name}`.localeCompare(`${b.brand} ${b.name}`, "en");
-    if (order === "off") return a.standby - b.standby;
+      return `${a.manufacturer.fullName} ${a.name}`.localeCompare(
+        `${b.manufacturer.fullName} ${b.name}`,
+        "en",
+      );
+    if (order === "off") return a.watts - b.watts;
     return order === "descending" ? b.energy - a.energy : a.energy - b.energy;
   });
-  const cohorts =
-    group === "zigbee-vs-wifi"
-      ? ["Zigbee", "Wi-Fi"]
-      : group === "ikea-vs-hue"
-        ? ["IKEA", "Philips Hue"]
-        : [];
+  const cohorts = radioComparison
+    ? ["Zigbee", "Wi-Fi"]
+    : group === "ikea-vs-hue"
+      ? ["IKEA", "Philips Hue"]
+      : [];
   const maxEnergy = Math.max(0, ...rows.map((row) => row.energy));
 
   return (
@@ -88,30 +124,33 @@ export const DeviceComparison = ({
       <Typography sx={{ maxWidth: "84ch" }} color="text.secondary">
         {description}
       </Typography>
+      {summary && (
+        <Typography sx={{ mt: 1, maxWidth: "84ch", fontWeight: 600 }}>{summary}</Typography>
+      )}
       <Stack direction="row" sx={{ mt: 1, gap: 2, flexWrap: "wrap" }}>
         {plugs && (
           <Link component={RouterLink} to={STUDY_PATH}>
             Read the smart plug study →
           </Link>
         )}
-        {group === "smart-plugs" && (
-          <Link component={RouterLink} to="/compare/zigbee-vs-wifi">
-            Zigbee vs Wi-Fi →
+        {lights && (
+          <Link component={RouterLink} to={BULB_STUDY_PATH}>
+            Read the smart bulb study →
           </Link>
         )}
-        {group === "zigbee-vs-wifi" && (
-          <Link component={RouterLink} to="/compare/smart-plugs">
-            All smart plugs →
+        {relatedComparisons[group].map((related) => (
+          <Link key={related} component={RouterLink} to={`/compare/${related}`}>
+            {related === "smart-bulbs"
+              ? "All smart bulbs"
+              : related === "smart-plugs"
+                ? "All smart plugs"
+                : comparisons[related].label}{" "}
+            →
           </Link>
-        )}
-        {lights && group !== "ikea-vs-hue" && (
-          <Link component={RouterLink} to="/compare/ikea-vs-hue">
-            IKEA vs Philips Hue →
-          </Link>
-        )}
-        {lights && group !== "smart-bulbs" && (
-          <Link component={RouterLink} to="/compare/smart-bulbs">
-            All smart bulbs →
+        ))}
+        {network && (
+          <Link component={RouterLink} to="/device-types/network">
+            All network profiles →
           </Link>
         )}
       </Stack>
@@ -135,7 +174,7 @@ export const DeviceComparison = ({
             onChange={(event) => setQuery(event.target.value)}
             sx={{ flex: "1 1 200px", minWidth: 0 }}
           />
-          {group !== "zigbee-vs-wifi" && voltages.length > 0 && (
+          {!radioComparison && voltages.length > 1 && (
             <label className="comparison-control">
               Mains voltage
               <select value={voltage} onChange={(e) => setVoltage(e.target.value)}>
@@ -148,7 +187,7 @@ export const DeviceComparison = ({
               </select>
             </label>
           )}
-          {sockets.length > 0 && (
+          {sockets.length > 0 && group !== "hue-gu10" && (
             <label className="comparison-control">
               Socket
               <select value={socket} onChange={(e) => setSocket(e.target.value)}>
@@ -159,11 +198,11 @@ export const DeviceComparison = ({
               </select>
             </label>
           )}
-          {forms.length > 0 && (
+          {showForm && forms.length > 1 && (
             <label className="comparison-control">
-              Light type
+              {network ? "Device type" : "Light type"}
               <select value={form} onChange={(e) => setForm(e.target.value)}>
-                <option value="">All lights</option>
+                <option value="">{network ? "All devices" : "All lights"}</option>
                 {forms.map((f) => (
                   <option key={f} value={f}>
                     {humanizeIdentifier(f)}
@@ -262,11 +301,7 @@ export const DeviceComparison = ({
         </label>
       </Stack>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-        {plugs
-          ? "Annual use includes both switch states."
-          : vacuums
-            ? "Annual use assumes the robot is always docked and idle."
-            : "Annual use assumes continuous standby."}{" "}
+        {plugs ? "Annual use includes both switch states." : `Annual use assumes ${assumption}.`}{" "}
         {note}
       </Typography>
       <table className="comparison-table" aria-label={title}>
@@ -275,7 +310,7 @@ export const DeviceComparison = ({
             <th scope="col">Device</th>
             <th scope="col">{powerLabel}</th>
             {plugs && <th scope="col">On</th>}
-            {hue && <th scope="col">Max power</th>}
+            {showPeak && <th scope="col">Max power</th>}
             <th scope="col">Energy / year</th>
             <th scope="col">Cost / year</th>
           </tr>
@@ -285,21 +320,27 @@ export const DeviceComparison = ({
             <tr key={row.path}>
               <th scope="row">
                 <Link component={RouterLink} to={row.path} underline="hover">
-                  {row.name.startsWith("Philips Hue") ? row.name : row.brand + " " + row.name}
+                  {row.name.startsWith("Philips Hue")
+                    ? row.name
+                    : row.manufacturer.fullName + " " + row.name}
                 </Link>
                 <span>
-                  {row.model} · {row.voltage ? `${row.voltage} V` : "Voltage unknown"}
-                  {row.sockets?.length ? " · " + row.sockets.join("/") : ""}
-                  {row.form && " · " + humanizeIdentifier(row.form)}
-                  {(lights || plugs) && row.connectivity.length > 0 && (
-                    <> · {row.connectivity.map(connectivityLabel).join(", ")}</>
+                  {row.modelId} · {row.mainsVoltage ? `${row.mainsVoltage} V` : "Voltage unknown"}
+                  {row.deviceSpecs?.socket?.length ? " · " + row.deviceSpecs?.socket.join("/") : ""}
+                  {showForm &&
+                    row.deviceSpecs?.formFactor &&
+                    " · " + humanizeIdentifier(row.deviceSpecs.formFactor)}
+                  {(lights || plugs) && !!row.deviceSpecs?.connectivity?.length && (
+                    <> · {row.deviceSpecs.connectivity.map(connectivityLabel).join(", ")}</>
                   )}
                   {row.estimated && " · Estimated standby"}
                 </span>
               </th>
-              <td data-label={powerLabel}>{row.standby} W</td>
+              <td data-label={powerLabel}>{row.watts} W</td>
               {plugs && <td data-label="On">{row.on} W</td>}
-              {hue && <td data-label="Max power">{row.peak != null ? row.peak + " W" : "—"}</td>}
+              {showPeak && (
+                <td data-label="Max power">{row.peak != null ? row.peak + " W" : "—"}</td>
+              )}
               <td data-label="Energy / year">
                 <div className="comparison-energy">
                   <div className="comparison-track" aria-hidden="true">
@@ -328,10 +369,8 @@ export const DeviceComparison = ({
       <Typography variant="body2" color="text.secondary" sx={{ maxWidth: "90ch" }}>
         {plugs
           ? `Each day includes ${hours} hours switched on and ${24 - hours} hours switched off.`
-          : vacuums
-            ? "Annual energy assumes 24 hours a day at full charge on the dock."
-            : "Annual energy assumes 24 hours a day in standby."}{" "}
-        {lights || vacuums
+          : "These estimates cover 24 hours a day."}{" "}
+        {lights || vacuums || switches || group === "sonos-speakers"
           ? "We exclude estimated standby values and profiles linked to other models. "
           : ""}
         We multiply watts by hours per day and 365 days, then divide by 1,000 to get kWh. Costs use

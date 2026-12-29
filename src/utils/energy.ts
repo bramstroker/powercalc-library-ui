@@ -1,4 +1,5 @@
 import type { comparisons } from "../config/comparisons.mjs";
+import { CalculationStrategy } from "../types/CalculationStrategy";
 import { DeviceType } from "../types/DeviceType";
 import type { PowerProfile } from "../types/PowerProfile";
 
@@ -27,8 +28,37 @@ export type ComparisonGroup = keyof typeof comparisons;
 const isHue = (profile: PowerProfile) =>
   profile.manufacturer.dirName === "signify" && /^(?:Philips )?Hue\b/i.test(profile.name);
 
+export const originalMeasurement = (profile: PowerProfile) =>
+  !profile.standbyPowerEstimated &&
+  !profile.linkedProfile &&
+  !/\bcopied from\b/i.test(profile.measureDescription ?? "");
+
+// A single-value fixed network profile describes the powered device, not standby or a peak.
+export const comparisonWatts = (profile: PowerProfile, group: ComparisonGroup) =>
+  group === "network-devices" ? profile.powerRange?.min : profile.standbyPower;
+
 export const comparisonGroup = (profile: PowerProfile): ComparisonGroup | null => {
-  if (profile.standbyPower == null) return null;
+  const { deviceType, deviceSpecs, mainsVoltage, manufacturer, powerRange } = profile;
+  const form = deviceSpecs?.formFactor;
+  if (deviceType === DeviceType.NETWORK) {
+    return originalMeasurement(profile) &&
+      profile.calculationStrategy === CalculationStrategy.FIXED &&
+      mainsVoltage === 230 &&
+      powerRange &&
+      powerRange.min === powerRange.max &&
+      Number.isFinite(powerRange.min) &&
+      powerRange.min > 0 &&
+      form &&
+      ["router", "repeater", "bridge", "gateway", "switch", "access_point"].includes(form)
+      ? "network-devices"
+      : null;
+  }
+  if (
+    profile.standbyPower == null ||
+    !Number.isFinite(profile.standbyPower) ||
+    profile.standbyPower < 0
+  )
+    return null;
   // USB adaptors can also have the plug form factor. Only compare documented mains supplies.
   if (
     isPlug(profile) &&
@@ -37,17 +67,36 @@ export const comparisonGroup = (profile: PowerProfile): ComparisonGroup | null =
     profile.mainsVoltage >= 100
   )
     return "smart-plugs";
-  if (!profile.standbyPowerEstimated && !profile.linkedProfile) {
+  if (originalMeasurement(profile)) {
     if (
-      profile.deviceType === DeviceType.VACUUM_ROBOT &&
-      Number.isFinite(profile.standbyPower) &&
-      profile.standbyPower > 0
+      deviceType === DeviceType.SMART_SPEAKER &&
+      manufacturer.dirName === "sonos" &&
+      form === "speaker"
     )
-      return "robot-vacuums";
-    if (profile.deviceType === DeviceType.LIGHT) {
-      if (isHue(profile)) return "philips-hue";
-      if (profile.deviceSpecs?.formFactor === "bulb") return "smart-bulbs";
+      return "sonos-speakers";
+    if (
+      deviceType === DeviceType.SMART_SWITCH &&
+      manufacturer.dirName === "shelly" &&
+      form === "in_wall" &&
+      mainsVoltage === 230
+    )
+      return "shelly";
+    if (deviceType === DeviceType.LIGHT) {
+      // Some multi-spot fixtures have GU10 sockets. Require the product itself to identify as GU10.
+      if (isHue(profile) && deviceSpecs?.socket?.includes("GU10") && /\bGU10\b/i.test(profile.name))
+        return "hue-gu10";
+      if (
+        manufacturer.dirName === "ikea" &&
+        (form === "bulb" || form === "candle") &&
+        /^TR[AÅ]DFRI\b/i.test(profile.name)
+      )
+        return "ikea-tradfri";
     }
+    if (deviceType === DeviceType.VACUUM_ROBOT && profile.standbyPower > 0) return "robot-vacuums";
+  }
+  if (deviceType === DeviceType.LIGHT && !profile.standbyPowerEstimated && !profile.linkedProfile) {
+    if (isHue(profile)) return "philips-hue";
+    if (form === "bulb") return "smart-bulbs";
   }
   if (profile.deviceType !== DeviceType.SMART_SPEAKER) return null;
   const brand = profile.manufacturer.dirName;
@@ -63,19 +112,25 @@ export const comparisonGroup = (profile: PowerProfile): ComparisonGroup | null =
 export const belongsToComparison = (profile: PowerProfile, group: ComparisonGroup) => {
   const primary = comparisonGroup(profile);
   if (primary === group) return true;
+  const radios = profile.deviceSpecs?.connectivity ?? [];
+  const radioSample =
+    profile.mainsVoltage === 230 && radios.includes("zigbee") !== radios.includes("wifi");
   if (group === "zigbee-vs-wifi" && primary === "smart-plugs") {
-    const radios = profile.deviceSpecs?.connectivity ?? [];
     return (
-      profile.mainsVoltage === 230 &&
-      radios.includes("zigbee") !== radios.includes("wifi") &&
-      !profile.standbyPowerEstimated &&
-      !profile.linkedProfile &&
-      profile.manufacturer.dirName !== "tasmota" &&
-      !/\bcopied from\b/i.test(profile.measureDescription ?? "")
+      radioSample && originalMeasurement(profile) && profile.manufacturer.dirName !== "tasmota"
     );
   }
-  if (primary !== "smart-bulbs" && primary !== "philips-hue") return false;
-  if (profile.deviceSpecs?.formFactor !== "bulb") return false;
+  // A brand-specific comparison is the closest link on a profile. Its measurements
+  // also count towards broader comparisons when the form factor matches.
+  if (primary === "hue-gu10" && group === "philips-hue") return true;
+  if (
+    profile.deviceType !== DeviceType.LIGHT ||
+    !primary ||
+    profile.deviceSpecs?.formFactor !== "bulb"
+  )
+    return false;
+  if (group === "zigbee-bulbs") return radios.includes("zigbee") && originalMeasurement(profile);
+  if (group === "wifi-vs-zigbee-bulbs") return radioSample && originalMeasurement(profile);
   return (
     group === "smart-bulbs" ||
     (group === "ikea-vs-hue" && (profile.manufacturer.dirName === "ikea" || isHue(profile)))

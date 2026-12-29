@@ -5,6 +5,7 @@ import { SITE_URL } from "../config/site";
 import { libraryQuery, type LibraryData } from "../queries/library.query";
 import { queryClient } from "../queryClient";
 import type { Manufacturer, PowerProfile } from "../types/PowerProfile";
+import { categoryProfileFromRow, categoryProfileRow } from "../utils/categoryProfileRow";
 
 import { meta as categoryIndexMeta } from "./profile-categories";
 import { loader, meta as categoryMeta, profileCategoryStructuredData } from "./profile-category";
@@ -17,6 +18,11 @@ const profile = {
   deviceType: "light",
   colorModes: ["brightness", "color_temp", "hs"],
   authors: [],
+  aliases: ["LCA-001"],
+  gtin: ["12345678"],
+  deviceSpecs: { socket: ["E27"], lumens: 800, connectivity: ["zigbee"] },
+  mainsVoltage: 230,
+  createdAt: new Date("2025-01-01"),
   usageStats: { installationCount: 1, deviceCount: 1, percentage: 1 },
 } as unknown as PowerProfile;
 
@@ -45,7 +51,10 @@ describe("profile category metadata", () => {
   });
 
   it("describes a category as an indexable collection of profiles", () => {
-    const data = { value: "light", profiles: [profile] };
+    const data = {
+      value: "light",
+      profiles: [categoryProfileFromRow(categoryProfileRow(profile))],
+    };
     const metadata = read(
       categoryMeta({
         loaderData: data,
@@ -83,14 +92,39 @@ describe("profile category loader", () => {
       powerProfiles: [profile],
     } as LibraryData);
 
-    await expect(
-      loader({
-        params: { categoryName: "light" },
-        request: new Request("http://localhost/device-types/light.data"),
-      } as never),
-    ).resolves.toMatchObject({
-      value: "light",
-      profiles: [{ modelId: profile.modelId, deviceType: profile.deviceType }],
-    });
+    const data = await loader({
+      params: { categoryName: "light" },
+      request: new Request("http://localhost/device-types/light.data"),
+    } as never);
+    expect(data.value).toBe("light");
+    expect(data.profiles.map(categoryProfileFromRow)).toMatchObject([
+      {
+        modelId: profile.modelId,
+        deviceType: profile.deviceType,
+        deviceSpecs: profile.deviceSpecs,
+        mainsVoltage: 230,
+        gtin: profile.gtin,
+        aliases: profile.aliases,
+        createdAt: profile.createdAt,
+        usageStats: profile.usageStats,
+      },
+    ]);
+  });
+});
+
+it("preserves multi-value category filters and identifiers through compact rows", () => {
+  const entry: PowerProfile = {
+    ...profile,
+    aliases: ["LCA", "Hue A60"],
+    legacyIds: ["First", "Second"],
+    gtin: ["00123456", "87654321"],
+    deviceSpecs: { socket: ["E26", "E27"], connectivity: ["wifi", "zigbee"] },
+  };
+  expect(categoryProfileFromRow(categoryProfileRow(entry))).toMatchObject({
+    aliases: entry.aliases,
+    legacyIds: entry.legacyIds,
+    gtin: entry.gtin,
+    deviceSpecs: entry.deviceSpecs,
+    createdAt: entry.createdAt,
   });
 });

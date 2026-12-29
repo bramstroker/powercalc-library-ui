@@ -1,0 +1,169 @@
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it } from "vitest";
+
+import { DeviceComparison } from "../components/profile/DeviceComparison";
+import { SITE_URL } from "../config/site";
+import { CurrencyProvider } from "../context/CurrencyContext";
+import { libraryQuery, type LibraryData } from "../queries/library.query";
+import { queryClient } from "../queryClient";
+import { CalculationStrategy } from "../types/CalculationStrategy";
+import { DeviceType } from "../types/DeviceType";
+import type { PowerProfile } from "../types/PowerProfile";
+import { belongsToComparison, comparisonGroup, type ComparisonGroup } from "../utils/energy";
+
+import { loader, meta } from "./comparison";
+
+const profile = (
+  brand: string,
+  type: DeviceType,
+  formFactor: string,
+  name: string,
+): PowerProfile => ({
+  manufacturer: { dirName: brand, fullName: brand, aliases: [] },
+  modelId: name,
+  name,
+  deviceType: type,
+  aliases: [],
+  deviceSpecs: { formFactor, connectivity: ["zigbee"] },
+  standbyPower: 0.3,
+  mainsVoltage: 230,
+  calculationStrategy: CalculationStrategy.FIXED,
+  description: null,
+  measureDevice: "Meter",
+  measureMethod: "manual",
+  measureDescription: null,
+  colorModes: [],
+  createdAt: new Date("2026-01-01"),
+  authors: [],
+  subProfileCount: 0,
+  compatibleIntegrations: [],
+  gtin: [],
+  usageStats: { installationCount: 1, deviceCount: 1, percentage: 1 },
+});
+
+const bulb = profile("ikea", DeviceType.LIGHT, "bulb", "TRÅDFRI");
+const spot = {
+  ...profile("signify", DeviceType.LIGHT, "spot", "Hue White GU10"),
+  deviceSpecs: { formFactor: "spot", socket: ["GU10"] },
+};
+const sonos = profile("sonos", DeviceType.SMART_SPEAKER, "speaker", "One");
+const shelly = profile("shelly", DeviceType.SMART_SWITCH, "in_wall", "1PM");
+const router = {
+  ...profile("avm", DeviceType.NETWORK, "router", "Router"),
+  standbyPower: null,
+  calculationStrategy: CalculationStrategy.FIXED,
+  powerRange: { min: 8, max: 8 },
+};
+
+const load = (group: ComparisonGroup, powerProfiles: PowerProfile[]) => {
+  queryClient.setQueryData(libraryQuery().queryKey, { powerProfiles } as LibraryData);
+  return loader({ params: { group } } as never);
+};
+
+afterEach(() => {
+  queryClient.clear();
+  cleanup();
+});
+
+describe("comparison landing pages", () => {
+  it.each([
+    ["zigbee-bulbs", bulb, { deviceSpecs: { formFactor: "strip", connectivity: ["zigbee"] } }],
+    [
+      "wifi-vs-zigbee-bulbs",
+      bulb,
+      { deviceSpecs: { formFactor: "bulb", connectivity: ["wifi", "zigbee"] } },
+    ],
+    ["hue-gu10", spot, { name: "Hue Centris 4-spot ceiling light" }],
+    ["ikea-tradfri", bulb, { name: "KAJPLATS" }],
+    ["sonos-speakers", sonos, { deviceSpecs: { formFactor: "soundbar" } }],
+    ["shelly", shelly, { mainsVoltage: 120 }],
+    ["network-devices", router, { powerRange: { min: 8, max: 12 } }],
+  ] satisfies [ComparisonGroup, PowerProfile, Partial<PowerProfile>][])(
+    "restricts %s to comparable readings",
+    (group, item, excluded) => {
+      expect(belongsToComparison(item, group)).toBe(true);
+      for (const change of [
+        excluded,
+        { linkedProfile: "other/id" },
+        { standbyPowerEstimated: true },
+        { measureDescription: "Copied from another model" },
+      ]) {
+        expect(belongsToComparison({ ...item, ...change }, group)).toBe(false);
+      }
+    },
+  );
+
+  it("links to a specific product family while retaining broader rankings", () => {
+    expect(comparisonGroup(spot)).toBe("hue-gu10");
+    expect(belongsToComparison(spot, "philips-hue")).toBe(true);
+    expect(comparisonGroup(bulb)).toBe("ikea-tradfri");
+    expect(belongsToComparison(bulb, "ikea-vs-hue")).toBe(true);
+    expect(belongsToComparison(bulb, "smart-bulbs")).toBe(true);
+  });
+
+  it("uses the full 230 V sample in the canonical page and separates the two radio groups", async () => {
+    const devices = [0.1, 0.3, 0.2].flatMap((watts, index) => [
+      { ...bulb, modelId: "Z" + index, standbyPower: watts },
+      {
+        ...bulb,
+        modelId: "W" + index,
+        standbyPower: watts + 0.5,
+        deviceSpecs: { formFactor: "bulb", connectivity: ["wifi" as const] },
+      },
+    ]);
+    const data = await load("wifi-vs-zigbee-bulbs", [...devices, { ...bulb, mainsVoltage: 120 }]);
+    expect(data.devices).toHaveLength(6);
+    expect(data.summary).toContain("0.7 W for 3 Wi-Fi bulbs and 0.2 W for 3 Zigbee bulbs");
+    const tags = meta({ loaderData: data } as never);
+    expect(tags).toContainEqual({ name: "description", content: data.summary });
+    expect(tags).toContainEqual(
+      expect.objectContaining({
+        rel: "canonical",
+        href: SITE_URL + "/compare/wifi-vs-zigbee-bulbs",
+      }),
+    );
+  });
+
+  it("computes a router median separately and uses fixed power when filtering network equipment", async () => {
+    const routers = [7, 8, 10].map((watts) => ({
+      ...router,
+      modelId: "R" + watts,
+      powerRange: { min: watts, max: watts },
+    }));
+    const data = await load("network-devices", [
+      ...routers,
+      {
+        ...router,
+        modelId: "B",
+        deviceSpecs: { formFactor: "bridge" },
+        powerRange: { min: 2, max: 2 },
+      },
+    ]);
+    expect(data.summary).toContain("median draw of 8 W");
+    render(
+      <MemoryRouter>
+        <CurrencyProvider>
+          <DeviceComparison {...data} />
+        </CurrencyProvider>
+      </MemoryRouter>,
+    );
+    const table = within(screen.getByRole("table"));
+    expect(table.getByRole("columnheader", { name: "Fixed power" })).toBeVisible();
+    expect(table.queryByText("Standby")).toBeNull();
+    fireEvent.change(screen.getByRole("combobox", { name: "Device type" }), {
+      target: { value: "bridge" },
+    });
+    expect(table.getAllByRole("row")).toHaveLength(2);
+    expect(table.getByText("17.52 kWh")).toBeVisible();
+  });
+
+  it("does not promote missing measurements or extrapolate from a single sample", async () => {
+    expect((await load("shelly", [shelly])).summary).toBeNull();
+    const data = await load("sonos-speakers", []);
+    expect(meta({ loaderData: data } as never)).toContainEqual({
+      name: "robots",
+      content: "noindex, follow",
+    });
+  });
+});
