@@ -55,6 +55,7 @@ trademark of each manufacturer; vectorised with potrace
 | `oz-smart-things.svg` | oz-smart-things | monochrome, single ink                  | square                                    | trademark of the manufacturer            |
 | `qubino.svg`          | qubino          | monochrome, single ink                  | square                                    | trademark of the manufacturer            |
 | `robb.svg`            | robb            | monochrome, single ink                  | square                                    | trademark of the manufacturer            |
+| `rye.svg`             | rye             | monochrome, single ink                  | square                                    | trademark of Shenzhen Riyan Technology   |
 | `sagemcom.svg`        | sagemcom        | full colour, gradient                   | square + wide                             | trademark of the manufacturer            |
 | `snooz.svg`           | snooz           | monochrome, single ink                  | square                                    | trademark of the manufacturer            |
 | `smartmi.svg`         | smartmi         | monochrome, single ink                  | square                                    | trademark of the manufacturer            |
@@ -77,6 +78,11 @@ SwitchBot square artwork: [WebCatalog](https://cdn-1.webcatalog.io/catalog/switc
 
 Kauf source: [site icon](https://kaufha.com/wp-content/uploads/2021/07/home-modern1.png).
 Linptech source: [site header wordmark](https://www.linptech.com/wp-content/themes/linptech2020/images/logo-header.png).
+
+RYE source: [USPTO wordmark](https://tsdr.uspto.gov/img/87134600/original) for
+[serial number 87134600](https://trademarks.justia.com/871/34/rye-87134600.html), registered for lighting products.
+The [Tasmota template](https://templates.blakadder.com/rye_SLZC3705-A.html) lists the bulb as RYE.
+The packaging of the measured bulb has not been verified against this mark.
 
 Zooz source: [manufacturer header wordmark](https://www.getzooz.com/wp-content/uploads/2022/03/zooz-logo-1.png).
 
