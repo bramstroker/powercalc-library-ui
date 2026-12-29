@@ -11,7 +11,7 @@ Traced entries were vectorised from a bitmap. Those marked `single ink` carry on
 any second colour in the original is lost; the rest were traced once per ink and keep both.
 
 The following manufacturers ship a `<slug>.wide.svg` with the full lockup, because their square file is either
-cropped to the mark or a different file entirely: `antela`, `apc`, `apollo-automation`, `bang-olufsen`, `belkin`, `everspring`, `ewelink`, `fibaro`, `forever-light`, `ggmm`, `gledopto`, `hornbach`, `kobi`, `laundrify`, `ledvance`, `lg`, `lumiman`, `mercator-ikuu`, `mueller-licht`, `nanoleaf`, `netatmo`, `philips`, `reolink`, `roborock`, `sagemcom`, `signify`, `switchbot`, `sylvania`, `third-reality`, `tp-link`, `zengge`.
+cropped to the mark or a different file entirely: `antela`, `apc`, `apollo-automation`, `bang-olufsen`, `belkin`, `blaupunkt`, `everspring`, `ewelink`, `fibaro`, `forever-light`, `ggmm`, `gledopto`, `hornbach`, `kobi`, `laundrify`, `ledvance`, `lg`, `lumiman`, `mercator-ikuu`, `mueller-licht`, `nanoleaf`, `netatmo`, `philips`, `reolink`, `roborock`, `sagemcom`, `signify`, `switchbot`, `sylvania`, `third-reality`, `tp-link`, `zengge`.
 
 ## Traced from a raster
 
@@ -88,6 +88,7 @@ Source: <https://commons.wikimedia.org> — per file, below
 | ------------------- | ------------- | --------------------------------------- | ------------------------------------------ | ------------- |
 | `apc.svg`           | apc           | two-tone                                | square + wide                              | Public domain |
 | `bang-olufsen.svg`  | bang olufsen  | monochrome                              | square + wide                              | Public domain |
+| `blaupunkt.svg`     | blaupunkt     | monochrome (square), two-tone (wide)    | square + wide                              | Public domain |
 | `canon.svg`         | canon         | monochrome                              | square                                     | Public domain (`PD-textlogo`) |
 | `cree.svg`          | cree          | monochrome                              | square                                     | Public domain |
 | `dyson.svg`         | dyson         | monochrome                              | square                                     | Public domain |
@@ -113,6 +114,9 @@ Source: <https://commons.wikimedia.org> — per file, below
 | `trust.svg`         | trust         | two-tone                                | square                                     | Public domain |
 | `ubiquiti.svg`      | ubiquiti      | monochrome                              | square                                     | Public domain (`PD-textlogo`) |
 | `velux.svg`         | velux         | full colour                             | square                                     | Public domain |
+
+Blaupunkt source: [Blaupunkt-brand.svg by Robert Bosch](https://commons.wikimedia.org/wiki/File:Blaupunkt-brand.svg).
+The square uses the blue dot. The wide version keeps the dot blue and adapts the lettering to the theme.
 
 Source artwork: [Canon wordmark](https://commons.wikimedia.org/wiki/File:Canon_wordmark.svg)
 and [Ubiquiti U mark](https://commons.wikimedia.org/wiki/File:Ubiquiti_Logo_2023.svg).
