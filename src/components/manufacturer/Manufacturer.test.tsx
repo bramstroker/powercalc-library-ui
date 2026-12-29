@@ -89,9 +89,24 @@ describe("Manufacturer", () => {
     expect(screen.getByLabelText("49 known installs")).toBeInTheDocument();
     expect(screen.getByLabelText("2 device types")).toBeInTheDocument();
     expect(
-      screen.getByText(/community-contributed Powercalc measurements for products from Linkind/),
+      screen.getByText(/3 Linkind power profiles for lights and smart switches/),
     ).toBeInTheDocument();
-    expect(screen.getByText(/coverage includes lights and smart switches/)).toBeInTheDocument();
+  });
+
+  it("renders the measurement summary and a crawlable related comparison", () => {
+    const highlights = {
+      standby: "Median standby power was 0.3 W across 3 bulbs measured at 230 V.",
+      links: [{ to: "/compare/philips-hue", label: "Philips Hue light power consumption" }],
+    };
+    render(
+      <MemoryRouter>
+        <Manufacturer manufacturer={signify} highlights={highlights} />
+      </MemoryRouter>,
+    );
+    expect(screen.getByText(highlights.standby)).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: /Philips Hue light power consumption/ }),
+    ).toHaveAttribute("href", "/compare/philips-hue");
   });
 
   it("omits the alias control for a manufacturer without aliases", () => {
