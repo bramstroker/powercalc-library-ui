@@ -87,6 +87,9 @@ test("uses a 24-hour estimate for energy and cost without an operating state", a
   }
   await bar.getByLabel(/Electricity price/).fill("0.6");
   await expect(bar).toContainText("€12.33");
+  await page.reload();
+  await expect(bar.getByText("€12.33", { exact: true })).toBeVisible();
+  await expect(bar.getByLabel(/Electricity price/)).toHaveValue("0.6");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 

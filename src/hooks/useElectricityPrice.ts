@@ -20,13 +20,14 @@ const readPrice = (currency: string) => {
 
 export const useElectricityPrice = () => {
   const { currency, locale } = useCurrency();
-  const [draft, setDraft] = useState({ currency: "EUR", value: "0.30" });
+  const [draft, setDraft] = useState<{ currency: string; value: string }>();
   useEffect(() => {
     setDraft({ currency, value: readPrice(currency) });
   }, [currency]);
 
   // Never apply the previous currency's tariff, even during the first render after switching.
-  const price = draft.currency === currency ? draft.value : "";
+  const ready = draft?.currency === currency;
+  const price = ready ? draft.value : "";
   const rate = parseRate(price);
   const formatter = useMemo(
     () => new Intl.NumberFormat(locale, { style: "currency", currency }),
@@ -51,5 +52,5 @@ export const useElectricityPrice = () => {
     }
   };
 
-  return { price, annualCost, operatingCost, updatePrice };
+  return { ready, price, annualCost, operatingCost, updatePrice };
 };

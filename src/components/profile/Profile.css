@@ -144,7 +144,14 @@
 .pc-facts .pc-year {
   flex: 1.4;
 }
+/* Keep the energy figures in place while the browser restores the local tariff. */
+.pc-facts[aria-busy="true"] .pc-year span,
+.pc-facts[aria-busy="true"] > label {
+  visibility: hidden;
+}
 .pc-year span {
+  display: inline-block;
+  min-width: 7ch;
   color: var(--accent);
   font-size: 1rem;
   white-space: nowrap;

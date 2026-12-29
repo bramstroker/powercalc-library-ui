@@ -2,6 +2,14 @@ import { expect, test } from "@playwright/test";
 
 test.use({ javaScriptEnabled: false });
 
+test("reserves space for the local tariff without showing a default cost", async ({ page }) => {
+  await page.goto("/profiles/signify/lca001");
+  const bar = page.getByRole("region", { name: "Energy use" });
+  await expect(bar.locator(".pc-year strong")).toBeVisible();
+  await expect(bar.locator(".pc-year span")).toHaveCSS("visibility", "hidden");
+  await expect(bar.locator("input")).toHaveCSS("visibility", "hidden");
+});
+
 test("shows the initial profile attributes without JavaScript", async ({ page }) => {
   await page.goto("/profiles/aeotec/zw117");
 

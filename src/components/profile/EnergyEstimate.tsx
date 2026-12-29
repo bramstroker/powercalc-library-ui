@@ -67,7 +67,7 @@ export const EnergyEstimate = ({
   if (!facts.length && !states.length) return null;
   const annual = baseline != null ? annualKwh(baseline) : null;
   return (
-    <section className="pc-facts" aria-label="Energy use">
+    <section className="pc-facts" aria-label="Energy use" aria-busy={!tariff.ready}>
       {facts.slice(0, 3).map(({ label, value, note }) => (
         <div key={label}>
           <small>{label}</small>
