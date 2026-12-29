@@ -24,6 +24,8 @@ export interface LibraryModel {
   fields?: Record<string, { label?: string }>;
   calculation_strategy: CalculationStrategy;
   max_power?: number;
+  typical_power?: number;
+  typical_power_description?: string;
   standby_power?: number;
   standby_power_on?: number;
   sub_profile_count: number;

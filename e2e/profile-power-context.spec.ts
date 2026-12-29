@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 import { mockApi } from "./fixtures/api";
 
+test.use({ locale: "en-IE" });
+
 const basic = {
   id: "sample",
   name: "Sample",
@@ -23,6 +25,22 @@ test.beforeEach(async ({ page }) => {
             full_name: "Example",
             models: [
               basic,
+              {
+                ...basic,
+                id: "typical",
+                device_type: "camera",
+                typical_power: 2.345,
+                typical_power_description:
+                  "12 hours of daylight and 12 hours of infrared night vision.",
+              },
+              {
+                ...basic,
+                id: "mixed",
+                device_type: "smart_switch",
+                typical_power: 2.85,
+                standby_power: 0.4,
+                standby_power_on: 1.2,
+              },
               {
                 ...basic,
                 id: "camera",
@@ -50,6 +68,35 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/profile/example/*", (route) =>
     route.fulfill({ json: { fixed_config: { power: "{{ 123 if night else 456 }}" } } }),
   );
+});
+
+test("uses a 24-hour estimate for energy and cost without an operating state", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/profiles/example/typical");
+  const bar = page.getByRole("region", { name: "Energy use" });
+  for (const value of [
+    "Typical power",
+    "2.345 W",
+    "56.28 Wh",
+    "1.71 kWh",
+    "Typical annual use",
+    "20.54 kWh",
+    "12 hours of infrared night vision",
+  ]) {
+    await expect(bar).toContainText(value);
+  }
+  await bar.getByLabel(/Electricity price/).fill("0.6");
+  await expect(bar).toContainText("€12.33");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("prefers typical power over standby while retaining switch readings", async ({ page }) => {
+  await page.goto("/profiles/example/mixed");
+  const bar = page.getByRole("region", { name: "Energy use" });
+  await expect(bar).toContainText("24.97 kWh");
+  await expect(bar).not.toContainText("Year switched off");
+  await expect(page.getByRole("tabpanel", { name: "Power" })).toContainText("0.4 W");
+  await expect(page.getByRole("tabpanel", { name: "Power" })).toContainText("1.2 W");
 });
 
 test("shows profile inputs and expandable notes without interpreting templates", async ({

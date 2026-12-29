@@ -4,7 +4,7 @@ import type { LibraryModel } from "../api/library.api";
 import { CalculationStrategy } from "../types/CalculationStrategy";
 import type { Manufacturer, UsageStats } from "../types/PowerProfile";
 
-import { mapToBasePowerProfile } from "./profileMappers";
+import { mapToBasePowerProfile, typicalPowerFields } from "./profileMappers";
 
 const manufacturer: Manufacturer = { dirName: "signify", fullName: "Signify", aliases: [] };
 
@@ -38,6 +38,34 @@ const createModel = (overrides: Partial<LibraryModel> = {}): LibraryModel => ({
 });
 
 describe("mapToBasePowerProfile", () => {
+  it("keeps the typical draw separate from the measured standby and peak", () => {
+    const model = createModel({
+      typical_power: 2.345,
+      typical_power_description: "  Twelve hours in each mode. ",
+    });
+    expect(mapToBasePowerProfile(model, manufacturer, usageStats)).toMatchObject({
+      typicalPower: 2.345,
+      typicalPowerDescription: "Twelve hours in each mode.",
+      standbyPower: 0.4,
+      maxPower: 9,
+    });
+  });
+
+  it("allows zero and drops invalid averages together with their assumptions", () => {
+    expect(typicalPowerFields(0, " ")).toEqual({
+      typicalPower: 0,
+      typicalPowerDescription: undefined,
+    });
+    for (const watts of [undefined, null, -1, NaN, Infinity, "3.2"]) {
+      expect(typicalPowerFields(watts, "Ignored")).toEqual({});
+    }
+    const parent = typicalPowerFields(2, "Two hours active.");
+    expect({ ...parent, ...typicalPowerFields(1, undefined) }).toEqual({
+      typicalPower: 1,
+      typicalPowerDescription: undefined,
+    });
+  });
+
   it("maps the library model onto a power profile", () => {
     const profile = mapToBasePowerProfile(createModel(), manufacturer, usageStats);
 

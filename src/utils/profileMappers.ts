@@ -55,9 +55,16 @@ const mapMainsVoltage = (model: LibraryModel): number | null => {
   );
 };
 
-/**
- * Maps library model data to a PowerProfile object
- */
+// Keep a variant's 24-hour average and its assumptions together.
+export const typicalPowerFields = (watts: unknown, description: unknown) =>
+  typeof watts === "number" && Number.isFinite(watts) && watts >= 0
+    ? {
+        typicalPower: watts,
+        typicalPowerDescription:
+          typeof description === "string" ? description.trim() || undefined : undefined,
+      }
+    : {};
+
 export const mapToBasePowerProfile = (
   model: LibraryModel,
   manufacturer: Manufacturer,
@@ -83,6 +90,7 @@ export const mapToBasePowerProfile = (
       ),
     ],
     calculationStrategy: model.calculation_strategy,
+    ...typicalPowerFields(model.typical_power, model.typical_power_description),
     maxPower: model.max_power !== undefined && model.max_power > 0 ? model.max_power : null,
     standbyPower: model.standby_power ?? null,
     standbyPowerOn: model.standby_power_on,

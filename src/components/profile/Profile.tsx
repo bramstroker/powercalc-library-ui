@@ -14,6 +14,7 @@ import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
 import { comparisonGroup, hasSwitchStates, type DeviceLink } from "../../utils/energy";
 import { mainsVoltageBand } from "../../utils/libraryFiltering";
+import { typicalPowerFields } from "../../utils/profileMappers";
 import {
   profileHeading,
   humanizeIdentifier,
@@ -79,8 +80,10 @@ const useProfileData = (profile: PowerProfile, requested: string | null) => {
     },
   });
   const config = { ...base.data, ...sub.data };
+  const typicalSource = sub.data?.typical_power != null ? sub.data : base.data;
   const effective = {
     ...profile,
+    ...typicalPowerFields(typicalSource?.typical_power, typicalSource?.typical_power_description),
     standbyPower: power(config.standby_power) ?? profile.standbyPower,
     standbyPowerOn: power(config.standby_power_on) ?? profile.standbyPowerOn,
   };
@@ -337,8 +340,8 @@ const PowerOverview = ({
         <div className="pc-power-context">
           {!profile.description?.trim() && (
             <p>
-              Powercalc estimates consumption from the current device state in Home Assistant. This
-              profile has no single power reading.
+              Powercalc estimates consumption from the current device state in Home Assistant.
+              {profile.typicalPower == null && " This profile has no single power reading."}
             </p>
           )}
           {!!profile.inputLabels?.length && (
@@ -363,7 +366,7 @@ const PowerOverview = ({
         <p>Standby covers the fully charged robot resting on its idle dock.</p>
       )}
       {profile.onlySelfUsage && <p>Power figures exclude connected appliances.</p>}
-      {profile.standbyPower != null && (
+      {profile.standbyPower != null && profile.typicalPower == null && (
         <p>Annual standby consumption assumes 24 hours a day in standby and excludes active use.</p>
       )}
       {graphs ? (

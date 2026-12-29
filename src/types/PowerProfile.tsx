@@ -95,6 +95,9 @@ export type PowerProfile = {
   standbyPower: number | null;
   standbyPowerOn?: number;
   maxPower?: number | null;
+  /** Average watts over a representative 24-hour day, including inactive periods. */
+  typicalPower?: number;
+  typicalPowerDescription?: string;
   authors: Author[];
   subProfileCount: number;
   minVersion?: string | null;
