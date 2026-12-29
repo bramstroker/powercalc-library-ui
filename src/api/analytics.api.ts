@@ -11,7 +11,7 @@ export interface SensorStats {
 export interface Summary {
   sampled_installations: number;
   snapshots: number;
-  hacs_installs: number;
+  marketplace_installs: number;
   github_stars: number;
   total_sensors: number;
   contributors: number;
