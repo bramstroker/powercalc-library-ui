@@ -79,25 +79,3 @@ describe("profileStructuredData", () => {
     expect(JSON.stringify(graph)).not.toContain('"@type":"Product"');
   });
 });
-
-it("reports operating modes and total spotlight readings without inventing a maximum", () => {
-  const [, dataset] = profileStructuredData({
-    ...profile,
-    standbyPower: null,
-    maxPower: null,
-    powerModes: {
-      description: "Excludes motor power",
-      states: { Day: 1.69 },
-      spotlight: { Day: [2.01, 2.19, 2.58, 2.87, 3.4] },
-    },
-  });
-  expect(dataset.description).toContain("day 1.69 W");
-  expect(dataset.variableMeasured).toHaveLength(6);
-  expect(dataset.variableMeasured).toContainEqual({
-    "@type": "PropertyValue",
-    name: "Day · spotlight level 5 (total power)",
-    value: 3.4,
-    unitText: "W",
-  });
-  expect(JSON.stringify(dataset.variableMeasured)).not.toContain("Maximum");
-});

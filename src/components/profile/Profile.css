@@ -244,15 +244,16 @@
   padding: 7px;
   min-width: 0;
 }
-.pc-spotlight {
-  margin-top: 24px;
-  padding-top: 18px;
-  border-top: var(--line);
-  font-variant-numeric: tabular-nums;
+.pc-power-context {
+  margin-bottom: 16px;
 }
-.pc-spotlight .pc-bar {
-  grid-template-columns: 3.75rem minmax(0, 1fr) auto;
-  margin: 12px 0;
+.pc-power-context h3 {
+  font-size: 0.9rem;
+  margin: 16px 0 6px;
+}
+.pc-power-context ul {
+  margin: 0;
+  padding-left: 1.25rem;
 }
 .pc-bar {
   display: grid;

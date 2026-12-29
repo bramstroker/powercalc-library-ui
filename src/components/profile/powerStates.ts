@@ -90,18 +90,6 @@ const dockStates = (config: Config): Reading[] => {
 };
 
 export const operatingStates = (profile: PowerProfile, config: Config): Reading[] => {
-  if (profile.powerModes) {
-    return Object.entries(profile.powerModes.states).map(([label, watts]) => ({ label, watts }));
-  }
-  const multi = record(config.multi_switch_config);
-  const on = power(multi.power);
-  const off = power(multi.power_off);
-  if (on != null && off != null) {
-    return [
-      { label: "One switch off", watts: off },
-      { label: "One switch on", watts: on },
-    ];
-  }
   const standby = profile.standbyPower;
   if (hasSwitchStates(profile)) {
     return [

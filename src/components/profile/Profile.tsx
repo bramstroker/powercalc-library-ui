@@ -23,6 +23,7 @@ import type { ResourceLink } from "../../utils/profileResources";
 import { manufacturerPath, deviceTypePath } from "../../utils/urlSlugs.mjs";
 import { ManufacturerLogo } from "../manufacturer/logo/ManufacturerLogo";
 
+import { MeasureDescription } from "./attributes/AttributeRenderers";
 import { FilterLink } from "./attributes/ProfileAttributeGrid";
 import attributeStyles from "./attributes/ProfileAttributeGrid.css?inline";
 import { EnergyEstimate, OperatingCosts } from "./EnergyEstimate";
@@ -32,7 +33,6 @@ import styles from "./Profile.css?inline";
 import { DeviceDetails, ProfileAttributesTab } from "./ProfileAttributesTab";
 import { ProfileMetrics } from "./ProfileMetrics";
 import { ProfileSetup } from "./ProfileSetup";
-import { SpotlightChart } from "./SpotlightChart";
 
 const Json = lazy(() => import("./ProfileDetailTabs").then((m) => ({ default: m.ProfileJsonTab })));
 const Graphs = lazy(() =>
@@ -55,9 +55,7 @@ const useProfileData = (profile: PowerProfile, requested: string | null) => {
     ...profileJsonQuery(profile),
     enabled:
       hasSubs ||
-      (!profile.powerModes &&
-        !hasSwitchStates(profile) &&
-        profile.calculationStrategy !== CalculationStrategy.LUT),
+      (!hasSwitchStates(profile) && profile.calculationStrategy !== CalculationStrategy.LUT),
     retry: false,
   });
   const files = useQuery({ ...profileFilesQuery(profile), enabled: hasSubs, retry: false });
@@ -239,7 +237,7 @@ const ProfilePage = ({ profile, summary, related, resources }: Props) => {
                 <ProfileAttributesTab profile={effective} />
               ) : key === "power" ? (
                 <>
-                  {profile.description && (
+                  {states.length > 0 && profile.description && (
                     <p className="pc-device-description">{profile.description}</p>
                   )}
                   {states.length ? (
@@ -251,12 +249,6 @@ const ProfilePage = ({ profile, summary, related, resources }: Props) => {
                     />
                   ) : (
                     <PowerOverview profile={effective} graphs={graphs} open={open} />
-                  )}
-                  {profile.powerModes?.spotlight && (
-                    <SpotlightChart
-                      modes={profile.powerModes.spotlight}
-                      note={profile.powerModes.spotlight_note}
-                    />
                   )}
                 </>
               ) : (
@@ -328,28 +320,8 @@ const PowerOverview = ({
   return (
     <section className="pc-overview">
       <h2>Power consumption</h2>
-      {!levels.length && (
-        <>
-          <p>
-            {profile.deviceType === DeviceType.UPS
-              ? "Powercalc estimates power from the current UPS load and its rated capacity. The reading changes as connected equipment draws more or less power."
-              : profile.calculationStrategy === CalculationStrategy.MULTI_SWITCH
-                ? "Powercalc adds the power used by each switch according to its on or off state."
-                : "This profile calculates power from the device’s current settings in Home Assistant. No single wattage is listed for this profile."}
-          </p>
-          {!!profile.inputLabels?.length && (
-            <>
-              <h3>Settings used by Powercalc</h3>
-              <ul>
-                {profile.inputLabels.map((label) => (
-                  <li key={label}>{label}</li>
-                ))}
-              </ul>
-            </>
-          )}
-        </>
-      )}
-      {levels.length > 0 && (
+      {profile.description && <p>{profile.description}</p>}
+      {levels.length > 0 ? (
         <div>
           {levels.map((r) => (
             <div className="pc-bar" key={r.label}>
@@ -360,6 +332,31 @@ const PowerOverview = ({
               <b>{r.watts} W</b>
             </div>
           ))}
+        </div>
+      ) : (
+        <div className="pc-power-context">
+          {!profile.description?.trim() && (
+            <p>
+              Powercalc estimates consumption from the current device state in Home Assistant. This
+              profile has no single power reading.
+            </p>
+          )}
+          {!!profile.inputLabels?.length && (
+            <>
+              <h3>Settings used by Powercalc</h3>
+              <ul>
+                {profile.inputLabels.map((label) => (
+                  <li key={label}>{label}</li>
+                ))}
+              </ul>
+            </>
+          )}
+          {profile.measureDescription?.trim() && (
+            <>
+              <h3>Measurement notes</h3>
+              <MeasureDescription description={profile.measureDescription} />
+            </>
+          )}
         </div>
       )}
       {profile.deviceType === DeviceType.VACUUM_ROBOT && (
