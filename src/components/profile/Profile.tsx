@@ -120,7 +120,7 @@ const ProfilePage = ({ profile, summary, related, resources }: Props) => {
   const tabs = [
     { key: "power", label: "Power" },
     ...(graphs ? [{ key: "graphs", label: "Graphs" }] : []),
-    { key: "attributes", label: "Measurement" },
+    { key: "attributes", label: "Measurement details" },
     { key: "json", label: "JSON" },
   ];
   const tab = searchParams.get("tab");

@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 test("shows the profile details for a deep linked profile", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
-  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
+  await page.getByRole("tab", { name: "Measurement details", exact: true }).click();
 
   await expect(
     page.getByRole("heading", { level: 1, name: "Philips Hue White and Color Ambiance A60" }),
@@ -146,7 +146,7 @@ test("uses a readable device type and a clear empty usage state", async ({ page 
 
 test("shows the LUT quality with its per color mode breakdown", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
-  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
+  await page.getByRole("tab", { name: "Measurement details", exact: true }).click();
 
   await expect(page.getByText("96.1 · Excellent")).toBeVisible();
   await expect(page.getByText("brightness 97.9 · color temp 96.1")).toBeVisible();
@@ -161,7 +161,7 @@ test("shows the LUT quality with its per color mode breakdown", async ({ page })
 
 test("omits the LUT quality for a profile without measured curves", async ({ page }) => {
   await page.goto("/profiles/sonoff/S31");
-  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
+  await page.getByRole("tab", { name: "Measurement details", exact: true }).click();
 
   await expect(
     page
@@ -180,14 +180,14 @@ test("does not show graphs for a fixed profile", async ({ page }) => {
 
 test("shows the voltage range the profile was measured at", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
-  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
+  await page.getByRole("tab", { name: "Measurement details", exact: true }).click();
 
   await expect(page.getByText("224.2 – 229.3 V")).toBeVisible();
 });
 
 test("omits the voltage range for a profile that did not record it", async ({ page }) => {
   await page.goto("/profiles/sonoff/S31");
-  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
+  await page.getByRole("tab", { name: "Measurement details", exact: true }).click();
 
   await expect(page.getByText("Voltage range")).toBeHidden();
 });
@@ -240,7 +240,7 @@ test("links attributes to their relevant library pages", async ({ page }) => {
 
 test("stacks color modes and measurement settings for easier scanning", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
-  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
+  await page.getByRole("tab", { name: "Measurement details", exact: true }).click();
 
   const colorModeLinks = page
     .getByTestId("profile-attribute")
@@ -298,7 +298,7 @@ test("keeps barcode lists compact and reveals the full list on demand", async ({
 
 test("top-aligns attribute labels and values in a consistent text column", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
-  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
+  await page.getByRole("tab", { name: "Measurement details", exact: true }).click();
 
   const firstAttribute = page.getByTestId("profile-attribute").first();
   await expect(firstAttribute).toBeVisible();
@@ -378,7 +378,7 @@ test("offers setup for manual-only profiles", async ({ page }) => {
 
 test("shows the fields the API publishes beyond the basics", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
-  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
+  await page.getByRole("tab", { name: "Measurement details", exact: true }).click();
 
   await page.getByText("Measurement settings (2)").click();
   await expect(page.getByTestId("measure-setting")).toHaveText([
@@ -422,7 +422,7 @@ test("redirects a legacy model ID to the current canonical profile URL", async (
 
 test("shows a stable UTC updated timestamp", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
-  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
+  await page.getByRole("tab", { name: "Measurement details", exact: true }).click();
 
   const updated = page.locator('time[datetime="2025-01-02T03:04:05.000Z"]');
   await expect(updated).toHaveText("Jan 2, 2025, 3:04 AM UTC");
@@ -438,7 +438,7 @@ test("renders an error page for an unknown profile", async ({ page }) => {
 
 test("shows the device metadata a contributor filled in", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
-  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
+  await page.getByRole("tab", { name: "Measurement details", exact: true }).click();
 
   const attributes = page.getByTestId("profile-attribute");
 
@@ -484,7 +484,7 @@ test("marks a standby figure nobody could measure", async ({ page }) => {
 
 test("separates the measurement date from the profile update date", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
-  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
+  await page.getByRole("tab", { name: "Measurement details", exact: true }).click();
 
   await expect(
     page.getByTestId("profile-attribute").filter({ hasText: "Measurements updated" }),

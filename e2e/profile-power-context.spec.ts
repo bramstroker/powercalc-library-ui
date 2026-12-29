@@ -122,7 +122,9 @@ test("shows profile inputs and expandable notes without interpreting templates",
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await panel.getByRole("button", { name: /View measurement details/ }).click();
-  await expect(page.getByRole("tabpanel", { name: "Measurement" })).toContainText("Meter readings");
+  await expect(
+    page.getByRole("tabpanel", { name: "Measurement details", exact: true }),
+  ).toContainText("Meter readings");
 });
 
 test("explains sparse profiles and preserves measured zero values", async ({ page }) => {

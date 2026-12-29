@@ -199,7 +199,7 @@ test("starts a newly navigated page at the top", async ({ page }) => {
 test("groups the profile attributes into sections", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
 
-  await page.getByRole("tab", { name: "Measurement", exact: true }).click();
+  await page.getByRole("tab", { name: "Measurement details", exact: true }).click();
   const groups = page.getByTestId("attribute-group");
   // allInnerTexts does not auto-wait, so settle on the rendered page first.
   await expect(groups.first()).toBeVisible();
@@ -222,6 +222,7 @@ test("groups the profile attributes into sections", async ({ page }) => {
 });
 
 test("keeps every profile tab reachable", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
   const baseUrl =
     "https://raw.githubusercontent.com/bramstroker/homeassistant-powercalc/master/profile_library/signify/LCA001";
   await page.route(`${E2E_API_BASE_URL}/download/**`, (route) =>
@@ -244,6 +245,11 @@ test("keeps every profile tab reachable", async ({ page }) => {
   await page.getByRole("tab", { name: "Graphs" }).click();
 
   await expect(page.getByRole("tabpanel").getByText("Brightness", { exact: true })).toBeVisible();
+  for (const name of ["Measurement details", "JSON", "Power"]) {
+    await page.getByRole("tab", { name, exact: true }).click();
+    await expect(page.getByRole("tabpanel", { name, exact: true })).toBeVisible();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
 test("shows readable sensor categories and counts below the chart", async ({ page }) => {
