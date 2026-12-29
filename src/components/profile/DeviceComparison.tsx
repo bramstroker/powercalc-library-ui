@@ -2,7 +2,7 @@ import { Box, Link, Stack, TextField, Typography } from "@mui/material";
 import { useState } from "react";
 import { Link as RouterLink } from "react-router";
 
-import { comparisons, STUDY_PATH } from "../../config/comparisons.mjs";
+import { BULB_STUDY_PATH, comparisons, STUDY_PATH } from "../../config/comparisons.mjs";
 import { useElectricityPrice } from "../../hooks/useElectricityPrice";
 import type { ComparisonData } from "../../route-modules/comparison";
 import { annualKwh, median, type ComparisonGroup } from "../../utils/energy";
@@ -131,6 +131,11 @@ export const DeviceComparison = ({
         {plugs && (
           <Link component={RouterLink} to={STUDY_PATH}>
             Read the smart plug study →
+          </Link>
+        )}
+        {lights && (
+          <Link component={RouterLink} to={BULB_STUDY_PATH}>
+            Read the smart bulb study →
           </Link>
         )}
         {relatedComparisons[group].map((related) => (
