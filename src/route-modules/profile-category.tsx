@@ -1,15 +1,16 @@
+import { useMemo } from "react";
 import { redirect, type LoaderFunctionArgs, type MetaFunction, useLoaderData } from "react-router";
 
 import { ProfileCategory } from "../components/profile/ProfileCategory";
 import { DEVICE_TYPE_CATEGORY } from "../config/profileCategories";
 import { SITE_URL } from "../config/site";
-import { prerenderedOrLiveClientLoader } from "../loaders/clientLoader";
+import { prerenderedOrLiveClientLoader, revalidateCollection } from "../loaders/clientLoader";
 import { libraryQuery } from "../queries/library.query";
 import { queryClient } from "../queryClient";
 import { breadcrumbStructuredData } from "../seo/breadcrumbs";
 import { createPageMeta, MAX_ITEM_LIST_ENTRIES, type StructuredData } from "../seo/meta";
 import { StructuredData as StructuredDataScript } from "../seo/StructuredData";
-import { profileSummary } from "../utils/profileSummary";
+import { categoryProfileFromRow, categoryProfileRow } from "../utils/categoryProfileRow";
 import { profilePath, slugifyPathSegment } from "../utils/urlSlugs.mjs";
 
 const loadProfileCategory = async ({
@@ -45,13 +46,17 @@ const loadProfileCategory = async ({
     throw redirect(`${canonicalPath}${url.search}`, 301);
   }
 
-  return { value, profiles: profiles.map(profileSummary) };
+  return { value, profiles: profiles.map(categoryProfileRow) };
 };
 
 export const loader = loadProfileCategory;
+export const shouldRevalidate = revalidateCollection;
 export const clientLoader = prerenderedOrLiveClientLoader(loadProfileCategory);
 
-type ProfileCategoryData = Awaited<ReturnType<typeof loadProfileCategory>>;
+type ProfileCategoryData = {
+  value: string;
+  profiles: ReturnType<typeof categoryProfileFromRow>[];
+};
 
 export const profileCategoryStructuredData = (data: ProfileCategoryData): StructuredData[] => {
   const config = DEVICE_TYPE_CATEGORY;
@@ -103,11 +108,12 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData, location, error 
 };
 
 const ProfileCategoryRoute = () => {
-  const data = useLoaderData<typeof loader>();
+  const { value, profiles: rows } = useLoaderData<typeof loader>();
+  const profiles = useMemo(() => rows.map(categoryProfileFromRow), [rows]);
   return (
     <>
-      <StructuredDataScript graph={profileCategoryStructuredData(data)} />
-      <ProfileCategory config={DEVICE_TYPE_CATEGORY} value={data.value} profiles={data.profiles} />
+      <StructuredDataScript graph={profileCategoryStructuredData({ value, profiles })} />
+      <ProfileCategory config={DEVICE_TYPE_CATEGORY} value={value} profiles={profiles} />
     </>
   );
 };
