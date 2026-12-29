@@ -27,8 +27,10 @@ COPY package-lock.json ./
 RUN npm ci --omit=dev --silent
 COPY --from=build /app/build/server ./build/server
 COPY scripts ./scripts
-# The only application sources the scripts reach into. Both are plain `.mjs` so they run unbuilt.
+# Application sources used by the unbundled renderer scripts.
 COPY src/utils/urlSlugs.mjs ./src/utils/urlSlugs.mjs
+COPY src/config/comparisons.mjs ./src/config/comparisons.mjs
+COPY src/config/profileResources.json ./src/config/profileResources.json
 COPY src/config/sensorDimensions.mjs ./src/config/sensorDimensions.mjs
 
 # Publish refreshed redirects together with the documents, then gracefully reload Nginx.

@@ -35,6 +35,13 @@ variants. Conflicting socket types and ambiguous results are skipped. Use `overr
 The weekly `npm run resources:check` flags existing links that no longer match their catalogue
 entries. It checks catalogue membership without requesting every individual device page.
 
+The site build and hourly content refresh also publish
+[`zigbee2mqtt.json`](https://library.powercalc.nl/zigbee2mqtt.json) alongside the sitemap.
+It maps case-sensitive Zigbee2MQTT model IDs (including spaces) to canonical Powercalc URLs.
+Only current Zigbee profiles with a unique, direct match to the device page are included.
+White-label aliases and shared pages are omitted. For example, a documentation generator
+can look up `LED1545G12` to get `https://library.powercalc.nl/profiles/ikea/led1545g12`.
+
 ## Electricity price defaults
 
 Profiles and comparisons use [a static price list](src/config/electricityPrices.json).

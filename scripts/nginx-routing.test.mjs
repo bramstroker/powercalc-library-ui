@@ -36,6 +36,7 @@ test(
       const canonical = "/profiles/shelly/snpl-00112eu";
       await mkdir(join(root, canonical), { recursive: true });
       await writeFile(join(root, canonical, "index.html"), "<h1>Shelly Plus Plug S</h1>");
+      await writeFile(join(root, "zigbee2mqtt.json"), "{}");
       for (const name of pages) {
         await mkdir(join(root, name), { recursive: true });
         await writeFile(join(root, name, "index.html"), name);
@@ -88,6 +89,10 @@ test(
         await new Promise((resolve) => setTimeout(resolve, 20));
       }
       assert.ok(ready, "Nginx did not start");
+      const profiles = await fetch(`${base}/zigbee2mqtt.json`);
+      assert.equal(profiles.status, 200);
+      assert.match(profiles.headers.get("content-type"), /application\/json/);
+      assert.deepEqual(await profiles.json(), {});
       for (const name of pages) {
         const response = await fetch(`${base}/${name}`, { redirect: "manual" });
         assert.equal(response.status, 200);

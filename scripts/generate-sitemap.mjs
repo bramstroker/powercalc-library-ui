@@ -9,6 +9,7 @@ import {
   profilePath,
 } from "../src/utils/urlSlugs.mjs";
 import { BULB_STUDY_PATH, comparisons, STUDY_PATH } from "../src/config/comparisons.mjs";
+import resources from "../src/config/profileResources.json" with { type: "json" };
 import { SENSOR_DIMENSIONS } from "../src/config/sensorDimensions.mjs";
 
 export const DEFAULT_LIBRARY_API_URL = "https://api.powercalc.nl/library/full";
@@ -215,6 +216,24 @@ export const renderSitemap = (entries, siteUrl = DEFAULT_SITE_URL) => {
   ].join("\n");
 };
 
+export const collectZigbee2MqttProfiles = (library, links, siteUrl = DEFAULT_SITE_URL) => {
+  // A shared page or a white-label alias is useful in the viewer, but the reverse
+  // link would attribute one variant's measurements to the entire device family.
+  const pages = Object.groupBy(Object.values(links), (slug) => slug);
+  const profiles = [];
+  for (const { dir_name: brand, models } of library.manufacturers) {
+    for (const { id, device_specs } of models) {
+      const slug = links[`${brand}/${id}`];
+      if (!slug || pages[slug].length !== 1 || !device_specs?.connectivity?.includes("zigbee"))
+        continue;
+      // Match docgen's normalizeModel for the filename, but export the original model ID.
+      if (slug !== id.replace(/[/| :]/gu, "_")) continue;
+      profiles.push([id, new URL(profilePath(brand, id), siteUrl).href]);
+    }
+  }
+  return Object.fromEntries(profiles.sort(([a], [b]) => a.localeCompare(b, "en")));
+};
+
 export const generateSitemap = async ({
   apiUrl = DEFAULT_LIBRARY_API_URL,
   siteUrl = DEFAULT_SITE_URL,
@@ -229,11 +248,16 @@ export const generateSitemap = async ({
   const library = await response.json();
   const entries = collectSitemapEntries(library);
   const redirects = collectLegacyRedirects(library);
+  const profiles = collectZigbee2MqttProfiles(library, resources.zigbee2mqtt, siteUrl);
   if (entries.length === 0) throw new Error("Unable to generate sitemap: library is empty");
 
   await mkdir(dirname(outputPath), { recursive: true });
   await Promise.all([
     writeFile(outputPath, renderSitemap(entries, siteUrl), "utf8"),
+    writeFile(
+      resolve(dirname(outputPath), "zigbee2mqtt.json"),
+      JSON.stringify(profiles, null, 2) + "\n",
+    ),
     writeFile(resolve(dirname(outputPath), ".redirects.json"), JSON.stringify(redirects), "utf8"),
     mkdir(dirname(redirectsOutputPath), { recursive: true }).then(() =>
       writeFile(redirectsOutputPath, renderNginxRedirectMap(redirects), "utf8"),
