@@ -52,6 +52,9 @@ test("filters the manufacturer index and sorts it by name", async ({ page }) => 
   await page.reload();
   await page.waitForFunction(() => document.documentElement.dataset.hydrated === "true");
   await expect(page.getByRole("status")).toHaveText("1 matching manufacturer");
+  await page.getByPlaceholder("Search manufacturers").fill("Philips Hue");
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText("Also known as Philips Hue");
   await page.getByPlaceholder("Search manufacturers").fill("no-such-brand");
   await expect(page.getByRole("status")).toHaveText("0 matching manufacturers");
 

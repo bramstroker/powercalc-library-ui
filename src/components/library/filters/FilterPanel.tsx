@@ -32,6 +32,7 @@ import {
   computeRanges,
 } from "../../../utils/libraryFiltering";
 import { sortByQualityBand } from "../../../utils/lutQuality";
+import { manufacturerSearchAliases } from "../../../utils/searchText";
 
 import type { AuthorOption } from "./AuthorFacet";
 import { AuthorFacet } from "./AuthorFacet";
@@ -117,6 +118,16 @@ export const FilterPanel = ({
     return Object.fromEntries(entries) as Record<FacetKey, ReturnType<typeof computeFacetCounts>>;
   }, [profiles, filters]);
 
+  const manufacturerAliases = useMemo(() => {
+    const aliases = new Map<string, string[]>();
+    for (const { manufacturer } of profiles) {
+      if (!aliases.has(manufacturer.fullName)) {
+        aliases.set(manufacturer.fullName, manufacturerSearchAliases(manufacturer));
+      }
+    }
+    return aliases;
+  }, [profiles]);
+
   const authorOptions = useMemo<AuthorOption[]>(() => {
     const usernames = new Map(
       profiles.flatMap((profile) =>
@@ -197,6 +208,7 @@ export const FilterPanel = ({
           options={facetCounts[key]}
           selected={filters.facets[key]}
           searchable={searchable}
+          searchAliases={key === "manufacturer" ? manufacturerAliases : undefined}
           expanded={!collapsedSections.has(key)}
           onToggleExpanded={() => {
             toggleSection(key);

@@ -15,6 +15,7 @@ import type { ReactNode } from "react";
 import { useMemo, useState } from "react";
 
 import type { FacetCount } from "../../../utils/libraryFiltering";
+import { compactSearchText } from "../../../utils/searchText";
 
 import { FacetSection } from "./FacetSection";
 
@@ -32,6 +33,7 @@ export type CheckboxFacetProps = {
   renderOptionIcon?: (value: string) => ReactNode;
   /** Adds a type-to-filter box, for facets with many options. */
   searchable?: boolean;
+  searchAliases?: ReadonlyMap<string, string[]>;
   expanded: boolean;
   onToggleExpanded: () => void;
   testId?: string;
@@ -47,6 +49,7 @@ export const CheckboxFacet = ({
   renderOptionIcon,
   getOptionLabel = (value) => value,
   searchable = false,
+  searchAliases,
   expanded,
   onToggleExpanded,
   testId,
@@ -55,16 +58,20 @@ export const CheckboxFacet = ({
   const [query, setQuery] = useState("");
 
   const visibleOptions = useMemo(() => {
-    const needle = query.trim().toLowerCase();
+    const needle = compactSearchText(query);
     const matching = needle
-      ? options.filter((option) => getOptionLabel(option.value).toLowerCase().includes(needle))
+      ? options.filter(
+          ({ value }) =>
+            compactSearchText(getOptionLabel(value)).includes(needle) ||
+            searchAliases?.get(value)?.some((alias) => compactSearchText(alias).includes(needle)),
+        )
       : options;
     // Selected values stay visible even when they fall outside the collapsed window.
     const selectedMissing = selected
       .filter((value) => !matching.some((option) => option.value === value))
       .map((value) => ({ value, count: 0 }));
     return [...selectedMissing, ...matching];
-  }, [options, query, selected, getOptionLabel]);
+  }, [options, query, selected, getOptionLabel, searchAliases]);
 
   const truncated = !showAll && !query && visibleOptions.length > COLLAPSED_COUNT;
   const shown = truncated ? visibleOptions.slice(0, COLLAPSED_COUNT) : visibleOptions;

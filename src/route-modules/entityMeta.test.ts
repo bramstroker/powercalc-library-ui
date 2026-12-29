@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { SITE_URL } from "../config/site";
 import type { Author, Manufacturer, PowerProfile } from "../types/PowerProfile";
+import { searchableProfileSummary } from "../utils/profileSummary";
 
 import { authorStructuredData, meta as authorMeta } from "./author";
 import { manufacturerStructuredData, meta as manufacturerMeta } from "./manufacturer";
@@ -57,7 +58,10 @@ describe("manufacturer meta", () => {
   });
 
   it("emits breadcrumb and collection structured data covering every profile", () => {
-    const graph = manufacturerStructuredData({ manufacturer: linkind, profiles });
+    const graph = manufacturerStructuredData({
+      manufacturer: linkind,
+      profiles: profiles.map(searchableProfileSummary),
+    });
 
     expect(graph.map((item) => item["@type"])).toEqual(["BreadcrumbList", "CollectionPage"]);
     expect(graph[1]).toMatchObject({

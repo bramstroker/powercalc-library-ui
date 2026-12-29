@@ -2,14 +2,14 @@ import { redirect, type LoaderFunctionArgs, type MetaFunction, useLoaderData } f
 
 import { Manufacturer } from "../components/manufacturer/Manufacturer";
 import { SITE_URL } from "../config/site";
-import { prerenderedOrLiveClientLoader } from "../loaders/clientLoader";
+import { prerenderedOrLiveClientLoader, revalidateCollection } from "../loaders/clientLoader";
 import { libraryQuery } from "../queries/library.query";
 import { queryClient } from "../queryClient";
 import { breadcrumbStructuredData } from "../seo/breadcrumbs";
 import { createPageMeta, MAX_ITEM_LIST_ENTRIES, type StructuredData } from "../seo/meta";
 import { StructuredData as StructuredDataScript } from "../seo/StructuredData";
 import { manufacturerIntroduction } from "../utils/manufacturerPresentation";
-import { profileSummary } from "../utils/profileSummary";
+import { searchableProfileSummary } from "../utils/profileSummary";
 import { manufacturerPath, profilePath, slugifyPathSegment } from "../utils/urlSlugs.mjs";
 
 // Declared separately from the `loader` export: the React Router Vite plugin strips server-only
@@ -37,11 +37,12 @@ const loadManufacturer = async ({
 
   return {
     manufacturer,
-    profiles: (library.profilesByManufacturerSlug.get(slug) ?? []).map(profileSummary),
+    profiles: (library.profilesByManufacturerSlug.get(slug) ?? []).map(searchableProfileSummary),
   };
 };
 
 export const loader = loadManufacturer;
+export const shouldRevalidate = revalidateCollection;
 export const clientLoader = prerenderedOrLiveClientLoader(loadManufacturer);
 
 type ManufacturerData = Awaited<ReturnType<typeof loadManufacturer>>;
