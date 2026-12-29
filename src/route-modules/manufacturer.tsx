@@ -8,7 +8,11 @@ import { queryClient } from "../queryClient";
 import { breadcrumbStructuredData } from "../seo/breadcrumbs";
 import { createPageMeta, MAX_ITEM_LIST_ENTRIES, type StructuredData } from "../seo/meta";
 import { StructuredData as StructuredDataScript } from "../seo/StructuredData";
-import { manufacturerIntroduction } from "../utils/manufacturerPresentation";
+import { manufacturerHighlights } from "../utils/manufacturerHighlights";
+import {
+  manufacturerLibraryIntroduction,
+  manufacturerPageTitle,
+} from "../utils/manufacturerPresentation";
 import { searchableProfileSummary } from "../utils/profileSummary";
 import { manufacturerPath, profilePath, slugifyPathSegment } from "../utils/urlSlugs.mjs";
 
@@ -35,9 +39,11 @@ const loadManufacturer = async ({
     throw redirect(`${canonicalPath}${new URL(request.url).search}`, 301);
   }
 
+  const profiles = library.profilesByManufacturerSlug.get(slug) ?? [];
   return {
     manufacturer,
-    profiles: (library.profilesByManufacturerSlug.get(slug) ?? []).map(searchableProfileSummary),
+    profiles: profiles.map(searchableProfileSummary),
+    highlights: manufacturerHighlights(profiles),
   };
 };
 
@@ -47,8 +53,10 @@ export const clientLoader = prerenderedOrLiveClientLoader(loadManufacturer);
 
 type ManufacturerData = Awaited<ReturnType<typeof loadManufacturer>>;
 
-const manufacturerDescription = ({ manufacturer, profiles }: ManufacturerData) =>
-  manufacturerIntroduction(manufacturer, profiles);
+const manufacturerDescription = ({ manufacturer, profiles, highlights }: ManufacturerData) =>
+  highlights.standby
+    ? `Explore ${profiles.length} ${manufacturer.fullName} power profiles for Home Assistant. ${highlights.standby}`
+    : manufacturerLibraryIntroduction(manufacturer, profiles);
 
 export const manufacturerStructuredData = (data: ManufacturerData): StructuredData[] => {
   const { manufacturer, profiles } = data;
@@ -64,7 +72,7 @@ export const manufacturerStructuredData = (data: ManufacturerData): StructuredDa
     ]),
     {
       "@type": "CollectionPage",
-      name: `${displayName} Powercalc profiles`,
+      name: manufacturerPageTitle(manufacturer, profiles),
       description,
       url: `${SITE_URL}${canonicalPath}`,
       about: {
@@ -98,7 +106,8 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData, location, error 
 
   return createPageMeta({
     path: manufacturerPath(loaderData.manufacturer.dirName),
-    title: loaderData.manufacturer.fullName,
+    title: manufacturerPageTitle(loaderData.manufacturer, loaderData.profiles),
+    titleSuffix: "Powercalc",
     description: manufacturerDescription(loaderData),
   });
 };
@@ -108,7 +117,7 @@ const ManufacturerRoute = () => {
   return (
     <>
       <StructuredDataScript graph={manufacturerStructuredData(data)} />
-      <Manufacturer manufacturer={data.manufacturer} profiles={data.profiles} />
+      <Manufacturer {...data} />
     </>
   );
 };

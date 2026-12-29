@@ -18,12 +18,14 @@ const MAX_CARDS = 24;
 
 export type ProfileCardGridProps = {
   profiles: ProfileSummary[];
+  showListedManufacturer?: boolean;
   headingComponent?: "h3" | "h4";
   "data-testid"?: string;
 };
 
 export const ProfileCardGrid = ({
   profiles,
+  showListedManufacturer = false,
   headingComponent,
   "data-testid": testId,
 }: ProfileCardGridProps) => {
@@ -89,6 +91,7 @@ export const ProfileCardGrid = ({
                   to={profilePath(profile.manufacturer.dirName, profile.modelId)}
                   prefetch="intent"
                 >
+                  {showListedManufacturer && `${profile.manufacturer.fullName} `}
                   {profile.modelId}
                   {profile.name && profile.name !== profile.modelId ? ` — ${profile.name}` : ""}
                 </RouterLink>

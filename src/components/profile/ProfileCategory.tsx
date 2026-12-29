@@ -1,14 +1,22 @@
-import { Box, Chip, Stack, Typography } from "@mui/material";
+import { Box, Link, Stack, Typography } from "@mui/material";
+import { Link as RouterLink } from "react-router";
 
-import {
-  categoryProfileCountDescription,
-  type ProfileCategoryConfig,
-} from "../../config/profileCategories";
+import { comparisons, STUDY_PATH } from "../../config/comparisons.mjs";
+import type { ProfileCategoryConfig } from "../../config/profileCategories";
 import type { BreadcrumbItem } from "../../seo/breadcrumbs";
-import type { ProfileSummary } from "../../types/PowerProfile";
-import { numberFormat } from "../../utils/formatters";
-import { ProfileCardGrid } from "../library/cards/ProfileCardGrid";
+import { DeviceType } from "../../types/DeviceType";
+import type { ComparisonGroup } from "../../utils/energy";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
+
+import { CategoryProfiles, type CategoryProfile } from "./CategoryProfiles";
+
+const comparisonGroups: Record<string, ComparisonGroup[]> = {
+  [DeviceType.LIGHT]: ["smart-bulbs", "philips-hue", "ikea-vs-hue", "wifi-vs-zigbee-bulbs"],
+  [DeviceType.SMART_SWITCH]: ["smart-plugs", "zigbee-vs-wifi"],
+  [DeviceType.SMART_SPEAKER]: ["echo-vs-nest", "sonos-speakers"],
+  [DeviceType.NETWORK]: ["network-devices"],
+  [DeviceType.VACUUM_ROBOT]: ["robot-vacuums"],
+};
 
 export const ProfileCategory = ({
   config,
@@ -17,9 +25,10 @@ export const ProfileCategory = ({
 }: {
   config: ProfileCategoryConfig;
   value: string;
-  profiles: ProfileSummary[];
+  profiles: CategoryProfile[];
 }) => {
   const label = config.label(value);
+  const groups = comparisonGroups[value];
   const breadcrumbs: BreadcrumbItem[] = [
     { label: "Home", to: "/" },
     { label: config.breadcrumbLabel, to: config.indexPath },
@@ -30,7 +39,7 @@ export const ProfileCategory = ({
     <>
       <PageBreadcrumbs items={breadcrumbs} includeStructuredData={false} />
 
-      <Box component="header" sx={{ mb: 4 }}>
+      <Box component="header" sx={{ mb: 3 }}>
         <Typography variant="overline" color="primary" sx={{ fontWeight: 800 }}>
           Powercalc profile library
         </Typography>
@@ -45,31 +54,31 @@ export const ProfileCategory = ({
         <Typography color="text.secondary" sx={{ maxWidth: "90ch" }}>
           {config.introduction(value)}
         </Typography>
-        <Typography color="text.secondary" sx={{ mt: 1, maxWidth: "90ch" }}>
-          {categoryProfileCountDescription(profiles.length)}
-        </Typography>
-        <Chip
-          label={`${numberFormat.format(profiles.length)} ${profiles.length === 1 ? "profile" : "profiles"}`}
-          size="small"
-          color="primary"
-          variant="outlined"
-          sx={{ mt: 2 }}
-        />
+        {groups && (
+          <Stack
+            component="nav"
+            aria-label="Compare power consumption"
+            direction="row"
+            sx={{ mt: 1, flexWrap: "wrap", columnGap: 2, rowGap: 1 }}
+          >
+            <Typography component="span" sx={{ fontWeight: 600 }}>
+              Compare power use
+            </Typography>
+            {groups.map((group) => (
+              <Link component={RouterLink} key={group} to={`/compare/${group}`}>
+                {comparisons[group].label} →
+              </Link>
+            ))}
+            {value === DeviceType.SMART_SWITCH && (
+              <Link component={RouterLink} to={STUDY_PATH}>
+                Read the smart plug study →
+              </Link>
+            )}
+          </Stack>
+        )}
       </Box>
 
-      <Box component="section" aria-labelledby="category-profiles-heading">
-        <Stack direction="row" sx={{ alignItems: "baseline", gap: 1, mb: 2 }}>
-          <Typography
-            id="category-profiles-heading"
-            variant="h5"
-            component="h2"
-            sx={{ fontWeight: 800 }}
-          >
-            Profiles
-          </Typography>
-        </Stack>
-        <ProfileCardGrid profiles={profiles} data-testid="category-profile-list" />
-      </Box>
+      <CategoryProfiles profiles={profiles} />
     </>
   );
 };

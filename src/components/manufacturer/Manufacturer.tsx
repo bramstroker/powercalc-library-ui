@@ -3,6 +3,7 @@ import { Link as RouterLink } from "react-router";
 
 import type { BreadcrumbItem } from "../../seo/breadcrumbs";
 import type { Manufacturer as ManufacturerDetails, ProfileSummary } from "../../types/PowerProfile";
+import type { ManufacturerHighlights } from "../../utils/manufacturerHighlights";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
 
 import { ManufacturerHero } from "./detail/ManufacturerHero";
@@ -12,9 +13,10 @@ import { useManufacturerViewModel } from "./detail/useManufacturerViewModel";
 export type ManufacturerProps = {
   manufacturer?: ManufacturerDetails;
   profiles?: ProfileSummary[];
+  highlights?: ManufacturerHighlights;
 };
 
-export const Manufacturer = ({ manufacturer, profiles = [] }: ManufacturerProps) => {
+export const Manufacturer = ({ manufacturer, profiles = [], highlights }: ManufacturerProps) => {
   const viewModel = useManufacturerViewModel({ manufacturer, profiles });
 
   if (!manufacturer) {
@@ -40,6 +42,7 @@ export const Manufacturer = ({ manufacturer, profiles = [] }: ManufacturerProps)
       <ManufacturerHero
         deviceTypeCount={viewModel.deviceTypeCounts.length}
         introduction={viewModel.introduction}
+        highlights={highlights}
         knownProfileInstallations={viewModel.knownProfileInstallations}
         manufacturer={manufacturer}
         profileCount={viewModel.profileCount}

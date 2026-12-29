@@ -106,6 +106,8 @@ test("collection allowances still enforce compressed size and preserve detail bu
     ],
     dataFiles: [
       { file: "compare/philips-hue.data", bytes: 50 * 1024, gzipBytes: 15 * 1024 },
+      { file: "compare/zigbee-bulbs.data", bytes: 50 * 1024, gzipBytes: 15 * 1024 },
+      { file: "compare/wifi-vs-zigbee-bulbs.data", bytes: 60 * 1024, gzipBytes: 16 * 1024 },
       { file: "device-types/light.data", bytes: 150 * 1024, gzipBytes: 46 * 1024 },
     ],
   };
