@@ -10,6 +10,10 @@ import type { Reading, Sample } from "./powerStates";
 
 type Tariff = ReturnType<typeof useElectricityPrice>;
 const watts = (w: number) => w + " W";
+const energyPerPeriod = (average: number) => [
+  { label: "Per day", value: (average * 24).toFixed(2) + " Wh" },
+  { label: "Per month", value: (annualKwh(average) / 12).toFixed(2) + " kWh" },
+];
 
 export const EnergyEstimate = ({
   profile,
@@ -29,8 +33,11 @@ export const EnergyEstimate = ({
   const constant = states.length === 1 && states[0].label === "On" ? states[0].watts : undefined;
   const idle =
     type === DeviceType.PRINTER ? states.find((s) => s.label === "Idle")?.watts : undefined;
-  const baseline = standby ?? constant ?? idle;
-  if (standby != null)
+  const typical = profile.typicalPower;
+  const baseline = typical ?? standby ?? constant ?? idle;
+  if (typical != null)
+    facts.push({ label: "Typical power", value: watts(typical) }, ...energyPerPeriod(typical));
+  else if (standby != null)
     facts.push({
       label: vacuum ? "Docked standby" : plug ? "Switch off" : "Standby",
       value: watts(standby),
@@ -52,11 +59,7 @@ export const EnergyEstimate = ({
     facts.push({ label: "Power monitoring", value: specs.powerMonitoring ? "Yes" : "No" });
   else if (states.length > 1 && !plug)
     facts.push({ label: "States", value: String(states.length) });
-  else if (constant != null)
-    facts.push(
-      { label: "Per day", value: (constant * 24).toFixed(2) + " Wh" },
-      { label: "Per month", value: (constant * 0.73).toFixed(2) + " kWh" },
-    );
+  else if (constant != null) facts.push(...energyPerPeriod(constant));
   else if (points.length > 1)
     facts.push({ label: "Measured settings", value: String(points.length) });
   else if (profile.subProfileCount)
@@ -64,7 +67,7 @@ export const EnergyEstimate = ({
   if (!facts.length && !states.length) return null;
   const annual = baseline != null ? annualKwh(baseline) : null;
   return (
-    <section className="pc-facts" aria-label="Energy use">
+    <section className="pc-facts" aria-label="Energy use" aria-busy={!tariff.ready}>
       {facts.slice(0, 3).map(({ label, value, note }) => (
         <div key={label}>
           <small>{label}</small>
@@ -75,13 +78,15 @@ export const EnergyEstimate = ({
       {annual != null && (
         <div className="pc-year">
           <small>
-            {plug
-              ? "Year switched off"
-              : standby == null
-                ? "Year at this draw"
-                : vacuum
-                  ? "Year on idle dock"
-                  : "Year in standby"}
+            {typical != null
+              ? "Typical annual use"
+              : plug
+                ? "Year switched off"
+                : standby == null
+                  ? "Year at this draw"
+                  : vacuum
+                    ? "Year on idle dock"
+                    : "Year in standby"}
           </small>
           <strong>
             {annual.toFixed(2)} kWh <span>{tariff.annualCost(annual)}</span>
@@ -90,6 +95,11 @@ export const EnergyEstimate = ({
       )}
       {(annual != null || states.length > 0) && (
         <PriceField value={tariff.price} onChange={tariff.updatePrice} />
+      )}
+      {typical != null && (
+        <p className="pc-assumption">
+          <b>Estimated 24-hour average.</b> {profile.typicalPowerDescription}
+        </p>
       )}
     </section>
   );

@@ -128,6 +128,15 @@ export const profileStructuredData = (profile: PowerProfile): StructuredData[] =
         additionalType: humanizeIdentifier(profile.deviceType),
       },
       variableMeasured: [
+        profile.typicalPower == null
+          ? null
+          : {
+              "@type": "PropertyValue",
+              name: "Typical power (estimated 24-hour average)",
+              value: profile.typicalPower,
+              description: profile.typicalPowerDescription,
+              unitText: "W",
+            },
         profile.standbyPower == null
           ? null
           : {

@@ -104,6 +104,17 @@
   gap: 16px 0;
   font-variant-numeric: tabular-nums;
 }
+.pc-facts:has(.pc-assumption) {
+  flex-wrap: wrap;
+}
+.pc-assumption {
+  flex-basis: 100%;
+  grid-column: 1 / -1;
+  margin: 0;
+  border-top: var(--line);
+  padding: 10px clamp(12px, 1.8vw, 26px) 0;
+  font-size: 0.82rem;
+}
 .pc-facts > div,
 .pc-facts > label {
   padding-inline: clamp(12px, 1.8vw, 26px);
@@ -133,7 +144,14 @@
 .pc-facts .pc-year {
   flex: 1.4;
 }
+/* Keep the energy figures in place while the browser restores the local tariff. */
+.pc-facts[aria-busy="true"] .pc-year span,
+.pc-facts[aria-busy="true"] > label {
+  visibility: hidden;
+}
 .pc-year span {
+  display: inline-block;
+  min-width: 7ch;
   color: var(--accent);
   font-size: 1rem;
   white-space: nowrap;
@@ -243,6 +261,17 @@
   border-radius: 6px;
   padding: 7px;
   min-width: 0;
+}
+.pc-power-context {
+  margin-bottom: 16px;
+}
+.pc-power-context h3 {
+  font-size: 0.9rem;
+  margin: 16px 0 6px;
+}
+.pc-power-context ul {
+  margin: 0;
+  padding-left: 1.25rem;
 }
 .pc-bar {
   display: grid;

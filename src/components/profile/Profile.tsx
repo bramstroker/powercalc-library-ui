@@ -14,6 +14,7 @@ import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
 import { comparisonGroup, hasSwitchStates, type DeviceLink } from "../../utils/energy";
 import { mainsVoltageBand } from "../../utils/libraryFiltering";
+import { typicalPowerFields } from "../../utils/profileMappers";
 import {
   profileHeading,
   humanizeIdentifier,
@@ -78,8 +79,10 @@ const useProfileData = (profile: PowerProfile, requested: string | null) => {
     },
   });
   const config = { ...base.data, ...sub.data };
+  const typicalSource = sub.data?.typical_power != null ? sub.data : base.data;
   const effective = {
     ...profile,
+    ...typicalPowerFields(typicalSource?.typical_power, typicalSource?.typical_power_description),
     standbyPower: power(config.standby_power) ?? profile.standbyPower,
     standbyPowerOn: power(config.standby_power_on) ?? profile.standbyPowerOn,
   };
@@ -116,7 +119,7 @@ const ProfilePage = ({ profile, summary, related, resources }: Props) => {
   const tabs = [
     { key: "power", label: "Power" },
     ...(graphs ? [{ key: "graphs", label: "Graphs" }] : []),
-    { key: "attributes", label: "Measurement" },
+    { key: "attributes", label: "Measurement details" },
     { key: "json", label: "JSON" },
   ];
   const tab = searchParams.get("tab");
@@ -236,7 +239,7 @@ const ProfilePage = ({ profile, summary, related, resources }: Props) => {
                 <ProfileAttributesTab profile={effective} />
               ) : key === "power" ? (
                 <>
-                  {profile.description && (
+                  {states.length > 0 && profile.description && (
                     <p className="pc-device-description">{profile.description}</p>
                   )}
                   {states.length ? (
@@ -319,7 +322,8 @@ const PowerOverview = ({
   return (
     <section className="pc-overview">
       <h2>Power consumption</h2>
-      {levels.length > 0 && (
+      {profile.description && <p>{profile.description}</p>}
+      {levels.length > 0 ? (
         <div>
           {levels.map((r) => (
             <div className="pc-bar" key={r.label}>
@@ -331,12 +335,31 @@ const PowerOverview = ({
             </div>
           ))}
         </div>
+      ) : (
+        <div className="pc-power-context">
+          {!profile.description?.trim() && (
+            <p>
+              Powercalc estimates consumption from the current device state in Home Assistant.
+              {profile.typicalPower == null && " This profile has no single power reading."}
+            </p>
+          )}
+          {!!profile.inputLabels?.length && (
+            <>
+              <h3>Settings used by Powercalc</h3>
+              <ul>
+                {profile.inputLabels.map((label) => (
+                  <li key={label}>{label}</li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
       )}
       {profile.deviceType === DeviceType.VACUUM_ROBOT && (
         <p>Standby covers the fully charged robot resting on its idle dock.</p>
       )}
       {profile.onlySelfUsage && <p>Power figures exclude connected appliances.</p>}
-      {profile.standbyPower != null && (
+      {profile.standbyPower != null && profile.typicalPower == null && (
         <p>Annual standby consumption assumes 24 hours a day in standby and excludes active use.</p>
       )}
       {graphs ? (

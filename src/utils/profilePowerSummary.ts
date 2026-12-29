@@ -5,6 +5,15 @@ import { isPlug } from "./energy";
 /** Keep estimates and self-consumption explicit when these sentences are quoted on their own. */
 export const profilePowerSummary = (profile: PowerProfile): string => {
   const device = `${profile.manufacturer.fullName} ${profile.modelId}`;
+  if (profile.typicalPower != null) {
+    return [
+      `${device} has an estimated 24-hour average power of ${profile.typicalPower} W.`,
+      profile.typicalPowerDescription ??
+        (profile.onlySelfUsage || isPlug(profile) ? "Connected appliances are excluded." : null),
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
   const values: string[] = [];
   if (profile.standbyPower != null) {
     values.push(
@@ -16,6 +25,10 @@ export const profilePowerSummary = (profile: PowerProfile): string => {
   }
   if (!isPlug(profile) && profile.maxPower != null && profile.maxPower !== profile.standbyPowerOn) {
     values.push(`a maximum of ${profile.maxPower} W`);
+  }
+
+  if (!values.length && profile.description?.trim()) {
+    return `${device} power consumption. ${profile.description.trim()}`;
   }
 
   const sentences = [

@@ -90,10 +90,14 @@ export type PowerProfile = {
   measureDevice: string;
   measureMethod: string;
   measureDescription: string | null;
+  inputLabels?: string[];
   calculationStrategy: CalculationStrategy;
   standbyPower: number | null;
   standbyPowerOn?: number;
   maxPower?: number | null;
+  /** Average watts over a representative 24-hour day, including inactive periods. */
+  typicalPower?: number;
+  typicalPowerDescription?: string;
   authors: Author[];
   subProfileCount: number;
   minVersion?: string | null;

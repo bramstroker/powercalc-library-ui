@@ -46,6 +46,27 @@ describe("profile titles", () => {
 });
 
 describe("profileStructuredData", () => {
+  it("distinguishes an estimated daily average from measured power values", () => {
+    const [, dataset] = profileStructuredData({
+      ...profile,
+      typicalPower: 2.345,
+      typicalPowerDescription: "12 hours in each mode.",
+    });
+    expect(dataset.description).toContain("estimated 24-hour average power of 2.345 W");
+    expect(dataset.variableMeasured).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: "Typical power (estimated 24-hour average)",
+          value: 2.345,
+          description: "12 hours in each mode.",
+          unitText: "W",
+        }),
+        expect.objectContaining({ name: "Standby power", value: 0.4 }),
+        expect.objectContaining({ name: "Maximum power", value: 9 }),
+      ]),
+    );
+  });
+
   it("emits one complete downloadable Dataset and references its parent by URL", () => {
     const graph = profileStructuredData(profile);
     const datasets = graph.filter((item) => item["@type"] === "Dataset");
