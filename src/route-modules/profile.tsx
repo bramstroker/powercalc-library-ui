@@ -16,12 +16,13 @@ import {
   LIBRARY_DATASET_ID,
   POWERCALC_PUBLISHER,
 } from "../seo/dataset";
+import { profileMeasurements } from "../seo/measurements";
 import { createPageMeta, type StructuredData } from "../seo/meta";
 import { StructuredData as StructuredDataScript } from "../seo/StructuredData";
 import type { PowerProfile } from "../types/PowerProfile";
 import { hasSwitchStates, isPlug, type DeviceLink } from "../utils/energy";
 import { profilePowerSummary } from "../utils/profilePowerSummary";
-import { humanizeIdentifier, profilePageTitle } from "../utils/profilePresentation";
+import { humanizeIdentifier, profileHeading, profilePageTitle } from "../utils/profilePresentation";
 import { profileResources, type ResourceLink } from "../utils/profileResources";
 import {
   authorPath,
@@ -88,12 +89,36 @@ const profileBreadcrumbs = ({ manufacturer, modelId }: PowerProfile) => [
   { label: modelId },
 ];
 
-export const profileStructuredData = (profile: PowerProfile): StructuredData[] => {
+export const profileStructuredData = (
+  profile: PowerProfile,
+  resources: ResourceLink[] = [],
+): StructuredData[] => {
   const { fullName: manufacturerName, dirName } = profile.manufacturer;
   const canonicalPath = profilePath(dirName, profile.modelId);
   const profileUrl = `${SITE_URL}${canonicalPath}`;
   const title = `${manufacturerName} ${profile.modelId}`;
   const description = pageDescription(profile);
+  const measurementDate = isoDate(profile.measurementUpdatedAt);
+  const barcodes = new Set(profile.gtin);
+  const aliases = new Set([
+    profileHeading(profile).product,
+    ...(profile.aliases ?? []),
+    ...(profile.legacyIds ?? []),
+  ]);
+  aliases.delete(profile.modelId);
+  const deviceName = `${manufacturerName} ${profile.name || profile.modelId}`;
+  aliases.delete(deviceName);
+  for (const code of barcodes) aliases.delete(code);
+
+  // Device pages describe the hardware. Only the GitHub source and linked profiles supply data.
+  const references = resources.filter((resource) => resource.name !== "GitHub");
+  const sources = resources
+    .filter((resource) => resource.name === "GitHub")
+    .map(({ href }) => href);
+  if (profile.linkedProfile) {
+    const [brand, ...model] = profile.linkedProfile.split("/");
+    if (brand && model.length) sources.push(SITE_URL + profilePath(brand, model.join("/")));
+  }
   const creators = profile.authors.map((author) => ({
     "@type": "Person",
     name: author.name,
@@ -115,7 +140,14 @@ export const profileStructuredData = (profile: PowerProfile): StructuredData[] =
       license: DATASET_LICENSE_URL,
       isAccessibleForFree: true,
       publisher: POWERCALC_PUBLISHER,
-      measurementTechnique: [profile.calculationStrategy, profile.measureMethod].filter(Boolean),
+      isBasedOn: sources.length ? sources : undefined,
+      hasPart: measurementDate
+        ? { "@type": "CreativeWork", name: "Power measurements", dateModified: measurementDate }
+        : undefined,
+      measurementTechnique: [
+        profile.measureMethod,
+        profile.measureDevice && `Power meter: ${profile.measureDevice}`,
+      ].filter(Boolean),
       keywords: ["Powercalc", profile.deviceType, profile.calculationStrategy, manufacturerName],
       creator: creators.length > 0 ? creators : POWERCALC_PUBLISHER,
       about: {
@@ -123,44 +155,24 @@ export const profileStructuredData = (profile: PowerProfile): StructuredData[] =
         // Google treat the nested entity as a product snippet and require offers or reviews that
         // the measurement library neither has nor should invent.
         "@type": "Thing",
-        name: `${manufacturerName} ${profile.name || profile.modelId}`,
-        identifier: profile.modelId,
-        additionalType: humanizeIdentifier(profile.deviceType),
-      },
-      variableMeasured: [
-        profile.typicalPower == null
-          ? null
-          : {
-              "@type": "PropertyValue",
-              name: "Typical power (estimated 24-hour average)",
-              value: profile.typicalPower,
-              description: profile.typicalPowerDescription,
-              unitText: "W",
-            },
-        profile.standbyPower == null
-          ? null
-          : {
-              "@type": "PropertyValue",
-              name: "Standby power",
-              value: profile.standbyPower,
-              unitText: "W",
-            },
-        hasSwitchStates(profile)
-          ? {
-              "@type": "PropertyValue",
-              name: "Own power with switch on",
-              value: profile.standbyPowerOn,
-              unitText: "W",
-            }
-          : profile.maxPower == null || isPlug(profile)
-            ? null
-            : {
+        name: deviceName,
+        alternateName: aliases.size ? [...aliases] : undefined,
+        identifier: barcodes.size
+          ? [
+              profile.modelId,
+              ...[...barcodes].map((value) => ({
                 "@type": "PropertyValue",
-                name: "Maximum power",
-                value: profile.maxPower,
-                unitText: "W",
-              },
-      ].filter(Boolean),
+                propertyID: "GTIN",
+                value,
+              })),
+            ]
+          : profile.modelId,
+        additionalType: humanizeIdentifier(profile.deviceType),
+        subjectOf: references.length
+          ? references.map(({ name, href }) => ({ "@type": "WebPage", name, url: href }))
+          : undefined,
+      },
+      variableMeasured: profileMeasurements(profile),
       includedInDataCatalog: DATA_CATALOG_ID,
       isPartOf: LIBRARY_DATASET_ID,
       distribution: {
@@ -203,7 +215,7 @@ const ProfileRoute = () => {
 
   return (
     <>
-      <StructuredDataScript graph={profileStructuredData(profile)} />
+      <StructuredDataScript graph={profileStructuredData(profile, resources)} />
       <PageBreadcrumbs items={profileBreadcrumbs(profile)} includeStructuredData={false} />
       <Profile profile={profile} summary={summary} related={related} resources={resources} />
     </>
