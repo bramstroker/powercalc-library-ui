@@ -1,4 +1,5 @@
 import { Box, Skeleton, Stack, Typography } from "@mui/material";
+import { Link, useLocation } from "react-router";
 
 import { useLibraryPagination } from "../../../hooks/useLibraryPagination";
 import type { PowerProfile } from "../../../types/PowerProfile";
@@ -85,6 +86,7 @@ export const DesktopFilterPanelSkeleton = () => (
  * DataGrid imports so its contents are available on first paint and without JavaScript.
  */
 export const DesktopProfilePreview = ({ rows }: { rows: PowerProfile[] }) => {
+  const { pathname, search } = useLocation();
   const { page, pageSize } = useLibraryPagination(rows.length);
   const start = page * pageSize;
   const profiles = rows.slice(start, start + Math.min(pageSize, 25));
@@ -137,9 +139,12 @@ export const DesktopProfilePreview = ({ rows }: { rows: PowerProfile[] }) => {
               <td>{humanizeIdentifier(profile.deviceType)}</td>
               <td>{profile.manufacturer.fullName}</td>
               <td>
-                <a href={profilePath(profile.manufacturer.dirName, profile.modelId)}>
+                <Link
+                  to={profilePath(profile.manufacturer.dirName, profile.modelId)}
+                  state={{ libraryPath: pathname + search }}
+                >
                   {profile.modelId}
-                </a>
+                </Link>
               </td>
               <td>{profile.name}</td>
               <td>{profile.aliases.join(", ")}</td>
