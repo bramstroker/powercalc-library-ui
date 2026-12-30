@@ -12,6 +12,7 @@ import {
   applyFiltersExcept,
   computeFacetCounts,
   computeRanges,
+  findFilterRecovery,
   matchesSearch,
   searchProfiles,
 } from "./libraryFiltering";
@@ -558,4 +559,59 @@ it("keeps cached fuzzy candidates independent for each word and query", () => {
   expect(searchProfiles(profiles, "tradfry philps")).toEqual([profiles[0], profiles[3]]);
   expect(searchProfiles(profiles, "philps")).toEqual([profiles[0], profiles[1], profiles[3]]);
   expect(searchProfiles(profiles, "tradfry")).toEqual([profiles[0], profiles[2], profiles[3]]);
+});
+
+describe("findFilterRecovery", () => {
+  it("keeps the query and all compatible filters, even for an alias", () => {
+    const filters = withFilters({
+      search: "LWB010",
+      facets: { manufacturer: ["IKEA", "Sonoff"], deviceType: ["light"] },
+    });
+    expect(findFilterRecovery(profiles, filters)).toEqual({
+      kind: "facet",
+      key: "manufacturer",
+      count: 1,
+    });
+    expect(filters.facets.manufacturer).toEqual(["IKEA", "Sonoff"]);
+  });
+
+  it("selects the smallest nonempty result set", () => {
+    const filters = withFilters({ facets: { manufacturer: ["Sonoff"], deviceType: ["light"] } });
+    expect(findFilterRecovery(profiles, filters)).toEqual({
+      kind: "facet",
+      key: "deviceType",
+      count: 1,
+    });
+  });
+
+  it("checks date and range filters using the same rules as the grid", () => {
+    expect(
+      findFilterRecovery(profiles, withFilters({ search: "LCA001", createdAfter: "2025-01-01" })),
+    ).toEqual({ kind: "date", count: 1 });
+    expect(
+      findFilterRecovery(
+        profiles,
+        withFilters({ search: "LCA001", ranges: { standbyPower: [1, 2] } }),
+      ),
+    ).toEqual({ kind: "range", key: "standbyPower", count: 1 });
+  });
+
+  it("clears just the query when filters still yield results, and never offers a dead end", () => {
+    expect(
+      findFilterRecovery(
+        profiles,
+        withFilters({ search: "missing123", facets: { manufacturer: ["IKEA"] } }),
+      ),
+    ).toEqual({ kind: "search", count: 1 });
+    expect(
+      findFilterRecovery(
+        profiles,
+        withFilters({
+          search: "missing123",
+          facets: { manufacturer: ["IKEA"], deviceType: ["fan"] },
+        }),
+      ),
+    ).toBeNull();
+    expect(findFilterRecovery(profiles, withFilters({ search: "missing123" }))).toBeNull();
+  });
 });

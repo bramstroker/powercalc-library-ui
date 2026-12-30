@@ -91,6 +91,7 @@ const ADVANCED_FACETS = new Set<FacetKey>([
 export type FilterPanelProps = LibraryFilterActions & {
   profiles: PowerProfile[];
   filters: LibraryFilters;
+  showClearAll?: boolean;
   /** Renders the desktop collapse control. */
   onCollapse?: () => void;
   /** Renders an explicit close control in the mobile drawer. */
@@ -105,6 +106,7 @@ export const FilterPanel = ({
   setRange,
   setDate,
   clearAll,
+  showClearAll = true,
   onCollapse,
   onClose,
 }: FilterPanelProps) => {
@@ -259,7 +261,7 @@ export const FilterPanel = ({
           // beside it, so letting it mount on the first tick of a filter grew the header and
           // nudged "Filters" down by a pixel, right under the pointer that had just clicked.
           // Hidden this way it also stays out of the tab order and off the accessibility tree.
-          sx={{ visibility: activeCount > 0 ? "visible" : "hidden" }}
+          sx={{ visibility: showClearAll && activeCount > 0 ? "visible" : "hidden" }}
         >
           Clear all
         </Button>

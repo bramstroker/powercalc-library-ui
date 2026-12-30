@@ -482,6 +482,11 @@ test("renders an error page for an unknown profile", async ({ page }) => {
   await expect(page.getByText("Page not found")).toBeVisible();
   await expect(page.getByText("404 Not Found")).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, follow");
+  await expect(page.getByRole("textbox", { name: "Search all profiles" })).toHaveValue(
+    "does-not-exist",
+  );
+  await page.getByRole("link", { name: /Search for “does-not-exist”/ }).click();
+  await expect(page).toHaveURL("/?q=does-not-exist");
 });
 
 test("shows the device metadata a contributor filled in", async ({ page }) => {

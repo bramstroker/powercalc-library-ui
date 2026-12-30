@@ -1,12 +1,18 @@
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
-import PostAddIcon from "@mui/icons-material/PostAdd";
 import SearchOffIcon from "@mui/icons-material/SearchOff";
-import { Box, Button, Paper, Stack, Typography } from "@mui/material";
+import { Box, Button, Link, Paper, Stack, Typography } from "@mui/material";
 
 import type { LibraryFilterActions } from "../../../hooks/useLibraryFilters";
 import { DeviceType } from "../../../types/DeviceType";
-import type { LibraryFilters } from "../../../types/LibraryFilters";
-import { countActiveFilters } from "../../../types/LibraryFilters";
+import {
+  FACET_LABELS,
+  RANGE_LABELS,
+  type LibraryFilters,
+  countActiveFilters,
+} from "../../../types/LibraryFilters";
+import type { PowerProfile } from "../../../types/PowerProfile";
+import { findFilterRecovery } from "../../../utils/libraryFiltering";
+import { plural } from "../../../utils/plural";
 import { ActiveFilterChips } from "../filters/ActiveFilterChips";
 
 const LIGHT_REQUEST_URL =
@@ -15,122 +21,134 @@ const CONTRIBUTION_GUIDE_URL = "https://docs.powercalc.nl/contributing/";
 
 export type LibraryEmptyStateProps = LibraryFilterActions & {
   filters: LibraryFilters;
+  profiles: PowerProfile[];
 };
 
-/** Recovery paths for a library search that has filtered every profile out. */
-export const LibraryEmptyState = ({ filters, ...actions }: LibraryEmptyStateProps) => {
+const recoveryAction = (
+  profiles: PowerProfile[],
+  filters: LibraryFilters,
+  actions: LibraryFilterActions,
+) => {
+  const recovery = findFilterRecovery(profiles, filters);
+  if (!recovery) return null;
+  const matches = plural(recovery.count, "match", "matches");
+  switch (recovery.kind) {
+    case "facet": {
+      const { key } = recovery;
+      const values = filters.facets[key];
+      const label =
+        key === "manufacturer" && values.length === 1
+          ? `Show ${matches} outside ${values[0]}`
+          : `Show ${matches} without the ${FACET_LABELS[key].toLowerCase()} filter`;
+      return { keepsQuery: true, label, run: () => actions.setFacet(key, []) };
+    }
+    case "range":
+      return {
+        keepsQuery: true,
+        label: `Show ${matches} without the ${RANGE_LABELS[recovery.key].toLowerCase()} filter`,
+        run: () => actions.setRange(recovery.key, undefined),
+      };
+    case "date":
+      return {
+        keepsQuery: true,
+        label: `Show ${matches} from all dates`,
+        run: () => actions.setDate("createdAfter", undefined),
+      };
+    case "search":
+      return {
+        keepsQuery: false,
+        label: `Clear search (${plural(recovery.count, "profile")})`,
+        run: () => actions.setSearch(""),
+      };
+  }
+};
+
+export const LibraryEmptyState = ({ profiles, filters, ...actions }: LibraryEmptyStateProps) => {
   const activeCount = countActiveFilters(filters);
   const { deviceType } = filters.facets;
   const lightsOnly = deviceType.length === 1 && deviceType[0] === DeviceType.LIGHT;
-  const hasManufacturerFilter = filters.facets.manufacturer.length > 0;
-
+  const recovery = recoveryAction(profiles, filters, actions);
+  const keepSearch = filters.search && recovery?.keepsQuery;
+  const { clearAll, ...chipActions } = actions;
   return (
-    <Box
-      data-testid="library-empty-state"
-      sx={{
-        flex: 1,
-        display: "flex",
-        alignItems: "flex-start",
-        justifyContent: "center",
-        overflowY: "auto",
-        p: 3,
-      }}
-    >
+    <Box data-testid="library-empty-state" sx={{ flex: 1, overflowY: "auto", p: { xs: 2, sm: 3 } }}>
       <Paper
         variant="outlined"
-        sx={{ width: "100%", maxWidth: 720, mt: { xs: 1, sm: 4 }, p: { xs: 2.5, sm: 4 } }}
+        sx={{
+          maxWidth: 640,
+          mx: "auto",
+          mt: { sm: 2 },
+          p: { xs: 2, sm: 3 },
+          borderRadius: 3,
+          overflowWrap: "anywhere",
+        }}
       >
-        <Stack direction="row" sx={{ alignItems: "flex-start", gap: 2 }}>
-          <SearchOffIcon color="primary" sx={{ fontSize: 44, flexShrink: 0 }} />
-          <Box>
-            <Typography component="h2" variant="h5" sx={{ fontWeight: 700 }}>
-              No matching profiles
-            </Typography>
-            <Typography color="text.secondary" sx={{ mt: 0.75 }}>
-              {filters.search
-                ? `We could not find a profile matching “${filters.search}” with these filters.`
-                : "No profiles match the current combination of filters."}
-            </Typography>
-          </Box>
+        <Stack direction="row" sx={{ gap: 1, alignItems: "center" }}>
+          <SearchOffIcon color="primary" />
+          <Typography component="h2" variant="h6" sx={{ fontWeight: 750 }}>
+            No matching profiles
+          </Typography>
         </Stack>
-
+        <Typography color="text.secondary" variant="body2" sx={{ mt: 1 }}>
+          {keepSearch
+            ? `The library has results for “${filters.search}”, but a filter is hiding them.`
+            : filters.search
+              ? `No profiles match “${filters.search}”${activeCount > 1 ? " with these filters" : ""}.`
+              : "No profiles match this combination of filters."}
+        </Typography>
         {activeCount > 0 && (
-          <Stack direction={{ xs: "column", sm: "row" }} sx={{ mt: 3, gap: 1.5 }}>
-            <Button variant="contained" onClick={actions.clearAll}>
-              Show all profiles
-            </Button>
-            {filters.search && (
-              <Button variant="outlined" onClick={() => actions.setSearch("")}>
-                Clear search
+          <Stack sx={{ mt: 2, gap: 2 }}>
+            <ActiveFilterChips filters={{ ...filters, search: "" }} {...chipActions} />
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              sx={{ gap: 0.75, alignItems: { sm: "center" }, flexWrap: "wrap" }}
+            >
+              <Button
+                variant="contained"
+                sx={{ textTransform: "none", minHeight: 40 }}
+                onClick={recovery?.run ?? clearAll}
+              >
+                {recovery?.label ?? "Show all profiles"}
               </Button>
-            )}
+              {recovery && activeCount > 1 && (
+                <Button sx={{ textTransform: "none", minHeight: 40 }} onClick={clearAll}>
+                  Clear all
+                </Button>
+              )}
+            </Stack>
           </Stack>
         )}
-
-        {activeCount > 0 && (
-          <Box sx={{ mt: 3 }}>
-            <Typography component="h3" variant="subtitle1" sx={{ mb: 1, fontWeight: 600 }}>
-              Adjust your filters
-            </Typography>
-            <ActiveFilterChips filters={filters} {...actions} />
-          </Box>
-        )}
-
-        <Box sx={{ mt: 3 }}>
-          <Typography component="h3" variant="subtitle1" sx={{ fontWeight: 600 }}>
-            Try another device identifier
+        <Box sx={{ mt: 2.5, pt: 2, borderTop: 1, borderColor: "divider" }}>
+          <Typography component="h3" variant="subtitle2" sx={{ fontWeight: 700 }}>
+            Still looking for your device?
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-            Search for the exact model ID, a model alias, or the barcode printed on the packaging.
+            Try the exact model ID, a model alias, or the barcode on the packaging.
           </Typography>
-        </Box>
-
-        {hasManufacturerFilter && (
-          <Button
-            variant="outlined"
-            sx={{ mt: 3 }}
-            onClick={() => {
-              actions.setFacet("manufacturer", []);
-            }}
-          >
-            Search without manufacturer
-          </Button>
-        )}
-
-        <Box sx={{ mt: 3, pt: 3, borderTop: 1, borderColor: "divider" }}>
-          <Typography component="h3" variant="subtitle1" sx={{ fontWeight: 600 }}>
-            Add this device to the library
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-            Own this device? Measure its real power use and contribute the profile. You will need
-            access to the physical device.
-          </Typography>
-          <Stack direction={{ xs: "column", sm: "row" }} sx={{ mt: 2, gap: 1.5 }}>
-            <Button
-              component="a"
+          <Stack direction="row" sx={{ flexWrap: "wrap", columnGap: 2, mt: 1 }}>
+            <Link
               href={CONTRIBUTION_GUIDE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              variant="outlined"
-              startIcon={<PostAddIcon />}
+              variant="body2"
+              sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, minHeight: 36 }}
             >
-              Measure and contribute
-            </Button>
+              Measure and contribute <OpenInNewIcon sx={{ fontSize: 15 }} />
+            </Link>
             {lightsOnly && (
-              <Button
-                component="a"
+              <Link
                 href={LIGHT_REQUEST_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                variant="text"
-                endIcon={<OpenInNewIcon />}
+                variant="body2"
+                sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, minHeight: 36 }}
               >
-                Request a light profile
-              </Button>
+                Request a light profile <OpenInNewIcon sx={{ fontSize: 15 }} />
+              </Link>
             )}
           </Stack>
           {lightsOnly && (
-            <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.5 }}>
+            <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.5 }}>
               Community requests depend on another owner having the exact same physical model.
             </Typography>
           )}

@@ -244,24 +244,10 @@ test("offers recovery actions when no profiles match", async ({ page }) => {
     emptyState.getByText(/another owner having the exact same physical model/),
   ).toBeVisible();
 
-  await emptyState.getByRole("button", { name: "Show all profiles", exact: true }).click();
-  await expect(page).toHaveURL("/");
-  await expect(page.getByRole("gridcell", { name: "LCA001" })).toBeVisible();
-
-  await page.goto("/?q=not-a-real-device&deviceType=light&manufacturer=Signify");
-  await emptyState.getByRole("button", { name: "Search without manufacturer" }).click();
-  await expect(page).toHaveURL("/?deviceType=light&q=not-a-real-device");
-
-  await emptyState
-    .getByRole("button", { name: "Device type: Light" })
-    .getByTestId("CancelIcon")
-    .click();
-  await expect(page).toHaveURL("/?q=not-a-real-device");
-
-  await emptyState
-    .getByRole("button", { name: "Search: not-a-real-device" })
-    .getByTestId("CancelIcon")
-    .click();
+  await expect(emptyState.getByRole("button", { name: "Search without manufacturer" })).toHaveCount(
+    0,
+  );
+  await emptyState.getByRole("button", { name: "Clear all", exact: true }).click();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("gridcell", { name: "LCA001" })).toBeVisible();
 });
@@ -505,22 +491,33 @@ for (const width of [1280, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/?q=not-a-real-device&manufacturer=Signify");
     const emptyState = page.getByTestId("library-empty-state");
-    const showAll = emptyState.getByRole("button", { name: "Show all profiles", exact: true });
-    const clearSearch = emptyState.getByRole("button", { name: "Clear search", exact: true });
-    await expect(showAll).toBeVisible();
+    const clearSearch = emptyState.getByRole("button", {
+      name: "Clear search (2 profiles)",
+    });
     await expect(clearSearch).toBeVisible();
-    const recoveryBox = await showAll.boundingBox();
-    const contributionBox = await emptyState
-      .getByRole("heading", { name: "Add this device to the library" })
-      .boundingBox();
-    expect(recoveryBox!.y).toBeLessThan(contributionBox!.y);
+    await expect(page.getByRole("button", { name: "Clear all" })).toHaveCount(1);
     await clearSearch.click();
     await expect(page).toHaveURL("/?manufacturer=Signify");
     await expect(emptyState).toBeHidden();
 
+    await page.goto(
+      "/?q=LCA001&manufacturer=IKEA&deviceType=light&sort=modelId&direction=desc&page=2&pageSize=50",
+    );
+    await emptyState.getByRole("button", { name: "Show 1 match outside IKEA" }).click();
+    await expect(page).toHaveURL(
+      "/?deviceType=light&q=LCA001&pageSize=50&sort=modelId&direction=desc",
+    );
+    await expect(emptyState).toBeHidden();
+    await expect(page.getByText("LCA001", { exact: true }).first()).toBeVisible();
+
     await page.goto("/?manufacturer=Signify&deviceType=smart_switch");
     await expect(clearSearch).toHaveCount(0);
-    await showAll.click();
+    await emptyState.getByRole("button", { name: "Clear all" }).click();
+    await expect(page).toHaveURL("/");
+    await expect(emptyState).toBeHidden();
+
+    await page.goto("/?q=not-a-real-device&deviceType=fan&createdAfter=2099-01-01");
+    await emptyState.getByRole("button", { name: "Show all profiles" }).click();
     await expect(page).toHaveURL("/");
     await expect(emptyState).toBeHidden();
   });
