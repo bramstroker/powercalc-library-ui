@@ -40,11 +40,11 @@ export const Header = ({ searchSlot, resultCount, totalCount }: HeaderProps) => 
           display: "grid",
           gridTemplateColumns: {
             xs: "2rem minmax(0, 1fr) 40px 40px 96px",
-            sm: "auto minmax(0, 1fr) auto 40px 96px",
+            sm: "auto minmax(0, 1fr) minmax(9.75rem, auto) 40px 96px",
             md:
               resultCount !== undefined && totalCount !== undefined
-                ? "auto minmax(0, 1fr) auto auto 40px 96px"
-                : "auto minmax(0, 1fr) auto 40px 96px",
+                ? "auto minmax(0, 1fr) auto minmax(9.75rem, auto) 40px 96px"
+                : "auto minmax(0, 1fr) minmax(9.75rem, auto) 40px 96px",
           },
           "@media (max-width: 399px)": {
             gridTemplateColumns: "2rem minmax(0, 1fr) repeat(3, 40px)",
@@ -60,6 +60,7 @@ export const Header = ({ searchSlot, resultCount, totalCount }: HeaderProps) => 
           sx={{
             display: "flex",
             minWidth: 0,
+            minHeight: 40,
             maxWidth: { sm: 280, md: 360 },
             ml: { sm: 2 },
           }}
