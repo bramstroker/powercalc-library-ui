@@ -7,12 +7,13 @@ import type { Summary } from "../../api/analytics.api";
 import { fetchModelFile } from "../../api/profileDetails.api";
 import { comparisons } from "../../config/comparisons.mjs";
 import { useElectricityPrice } from "../../hooks/useElectricityPrice";
-import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
+import { useScenarioParams } from "../../hooks/useScenarioParams";
 import { profileJsonQuery, profileFilesQuery } from "../../queries/profileDetails.query";
 import { CalculationStrategy } from "../../types/CalculationStrategy";
 import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
 import { comparisonGroup, hasSwitchStates, type DeviceLink } from "../../utils/energy";
+import { dailyHours, withPlugHours } from "../../utils/energyScenario";
 import { mainsVoltageBand } from "../../utils/libraryFiltering";
 import { typicalPowerFields } from "../../utils/profileMappers";
 import {
@@ -38,6 +39,7 @@ import {
   selectVariant,
   type ProfilePower,
 } from "./profilePower";
+import { profileScenario } from "./profileScenario";
 import { ProfileSetup } from "./ProfileSetup";
 
 const Json = lazy(() => import("./ProfileDetailTabs").then((m) => ({ default: m.ProfileJsonTab })));
@@ -111,7 +113,8 @@ const useProfileData = (
 };
 
 const ProfilePage = ({ profile, summary, related, resources, powerData }: Props) => {
-  const { searchParams, updateSearchParams } = useUrlSearchParams();
+  const params = useScenarioParams();
+  const { searchParams, updateSearchParams } = params;
   const tariff = useElectricityPrice();
   const location = useLocation();
   const back = location.state?.libraryPath;
@@ -124,7 +127,6 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
   );
   const { manufacturer, modelId, calculationStrategy: strategy, usageStats } = profile;
   const points = calibration(config);
-  const states = operatingStates(effective, config);
   const light = strategy === CalculationStrategy.LUT;
   const graphs =
     light ||
@@ -141,6 +143,19 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
     tabs.find((t) => t.key === (tab === "sub-profiles" ? "json" : tab))?.key ?? "power";
   const group = comparisonGroup(effective);
   const comparisonPath = "/compare/" + group;
+  const catalogue =
+    profile.subProfileCount > 0 &&
+    hasSwitchStates(profile) &&
+    searchParams.get("basis") === "catalogue";
+  const estimateProfile = catalogue ? profile : effective;
+  const states = operatingStates(estimateProfile, catalogue ? {} : config);
+  const scenario = profileScenario(estimateProfile, states, points, searchParams);
+  const comparisonLink = results && back.startsWith(comparisonPath + "?") ? back : comparisonPath;
+  const hours = dailyHours(searchParams);
+  const backToPlugs =
+    results &&
+    /^\/compare\/(smart-plugs|zigbee-vs-wifi)(?:\?|$)/u.test(back) &&
+    group === "smart-plugs";
   const { product, hasModel } = profileHeading(profile);
   const open = (tab: string) => updateSearchParams({ tab: tab === "power" ? null : tab });
   const brandPath = manufacturerPath(manufacturer.dirName);
@@ -151,12 +166,12 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
       <noscript>
         <style>
           {
-            "#pc-panel-attributes[hidden]{display:block}.pc-panels .MuiTabs-root,.pc-variant{display:none}"
+            "#pc-panel-attributes[hidden]{display:block}.pc-panels .MuiTabs-root,.pc-variant,.pc-settings{display:none}"
           }
         </style>
       </noscript>
       {results && (
-        <Link className="pc-results" to={back}>
+        <Link className="pc-results" to={backToPlugs ? withPlugHours(back, hours) : back}>
           <span aria-hidden="true">←</span> Back to results
         </Link>
       )}
@@ -212,7 +227,39 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
           error={error && !names.length}
         />
       </div>
-      <EnergyEstimate profile={effective} states={states} points={points} tariff={tariff} />
+      {/* The catalogue knows the count before the file list and preferred variant arrive. */}
+      {profile.subProfileCount > 0 && (
+        <label className="pc-variant">
+          Subprofile{" "}
+          <select
+            disabled={!selected}
+            value={selected ?? ""}
+            onChange={(e) =>
+              updateSearchParams({ variant: e.target.value, basis: null, mode: null })
+            }
+          >
+            {!selected && <option value="">{loading ? "Loading…" : "Unavailable"}</option>}
+            {names.map((name) => (
+              <option key={name} value={name}>
+                {humanizeIdentifier(name)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {error && <p role="status">Some profile details could not be loaded.</p>}
+      <EnergyEstimate
+        profile={estimateProfile}
+        states={states}
+        scenario={scenario}
+        points={points}
+        tariff={tariff}
+        variant={selected}
+        params={params}
+        catalogue={catalogue}
+        loading={loading}
+        error={error}
+      />
       <div className="pc-columns">
         <div className="pc-panels">
           <Tabs
@@ -234,25 +281,6 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
               />
             ))}
           </Tabs>
-          {/* The catalogue knows the count before the file list and preferred variant arrive. */}
-          {profile.subProfileCount > 0 && (
-            <label className="pc-variant">
-              Subprofile{" "}
-              <select
-                disabled={!selected}
-                value={selected ?? ""}
-                onChange={(e) => updateSearchParams({ variant: e.target.value })}
-              >
-                {!selected && <option value="">{loading ? "Loading…" : "Unavailable"}</option>}
-                {names.map((name) => (
-                  <option key={name} value={name}>
-                    {humanizeIdentifier(name)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {error && <p role="status">Some profile details could not be loaded.</p>}
           {tabs.map(({ key }) => (
             <div
               role="tabpanel"
@@ -271,8 +299,9 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
                   {states.length ? (
                     <OperatingCosts
                       key={selected}
-                      profile={effective}
+                      profile={estimateProfile}
                       states={states}
+                      scenario={scenario}
                       tariff={tariff}
                     />
                   ) : (
@@ -302,9 +331,19 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
           {group && (
             <Link
               className="pc-compare"
-              to={results && back.startsWith(comparisonPath + "?") ? back : comparisonPath}
+              to={group === "smart-plugs" ? withPlugHours(comparisonLink, hours) : comparisonLink}
             >
-              Compare {group === "smart-plugs" ? "smart plugs" : comparisons[group].label} →
+              Compare {group === "smart-plugs" ? "smart plugs" : comparisons[group].label}
+              {group === "smart-plugs"
+                ? profile.subProfileCount > 0
+                  ? " · base readings"
+                  : ""
+                : group === "network-devices"
+                  ? ""
+                  : group === "shelly"
+                    ? " · switched off"
+                    : " · standby only"}{" "}
+              →
             </Link>
           )}
         </div>
@@ -388,9 +427,6 @@ const PowerOverview = ({
         <p>Standby covers the fully charged robot resting on its idle dock.</p>
       )}
       {profile.onlySelfUsage && <p>Power figures exclude connected appliances.</p>}
-      {profile.standbyPower != null && profile.typicalPower == null && (
-        <p>Annual standby consumption assumes 24 hours a day in standby and excludes active use.</p>
-      )}
       {graphs ? (
         <button type="button" className="pc-invite" onClick={() => open("graphs")}>
           Explore power graphs →

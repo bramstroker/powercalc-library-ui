@@ -24,6 +24,7 @@ const strategies = (config: Config): Config[] => {
 };
 
 export const calibration = (config: Config): Sample[] => {
+  if (record(config.composite_config).mode === "sum_all") return [];
   const linear = config.linear_config ?? strategies(config).find((row) => row.linear)?.linear;
   const points = record(linear).calibrate;
   if (!Array.isArray(points)) return [];

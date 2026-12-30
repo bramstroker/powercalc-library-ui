@@ -11,6 +11,7 @@ import { profileJsonQuery, graphFilesQuery } from "../../queries/profileDetails.
 import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
 
+import { variantFiles } from "./lightCurves";
 import { Plot } from "./Plot";
 import { PowerChart, LightChart } from "./PowerChart";
 import type { Sample } from "./powerStates";
@@ -96,10 +97,7 @@ export const ProfilePlotsTab = ({
 }) => {
   const { data = [], isPending, isError } = useQuery(graphFilesQuery(profile));
   const [expanded, setExpanded] = useState(false);
-  const prefix = subProfile ? subProfile + "/" : "";
-  const files = data
-    .filter((f) => f.path.startsWith(prefix))
-    .map((f) => ({ ...f, path: f.path.slice(prefix.length) }));
+  const files = variantFiles(data, subProfile);
   const plots = plotsFromDownloadLinks(files);
   const type = profile.deviceType;
   const axis =

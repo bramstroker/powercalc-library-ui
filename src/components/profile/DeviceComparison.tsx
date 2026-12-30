@@ -1,16 +1,23 @@
 import { Box, Link, Stack, TextField, Typography } from "@mui/material";
-import { useState } from "react";
 import { Link as RouterLink, useLocation } from "react-router";
 
 import { comparisons } from "../../config/comparisons.mjs";
 import { studies } from "../../config/research.mjs";
 import { useElectricityPrice } from "../../hooks/useElectricityPrice";
-import { useHydratedSearchParams } from "../../hooks/useHydratedSearchParams";
+import { useScenarioParams } from "../../hooks/useScenarioParams";
 import type { ComparisonData } from "../../route-modules/comparison";
 import { annualKwh, median, type ComparisonGroup } from "../../utils/energy";
+import {
+  dailyHours,
+  dailySchedule,
+  formatEnergy,
+  hasPlugSchedule,
+  withPlugHours,
+} from "../../utils/energyScenario";
 import { createProfileMatcher } from "../../utils/libraryFiltering";
 import { connectivityLabel, humanizeIdentifier } from "../../utils/profilePresentation";
 import { deviceTypePath } from "../../utils/urlSlugs.mjs";
+import { DailyHours } from "../shared/DailyHours";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
 import { PriceField } from "../shared/PriceField";
 
@@ -43,25 +50,6 @@ const relatedComparisons: Record<ComparisonGroup, ComparisonGroup[]> = {
   "robot-vacuums": [],
 };
 
-// A router navigation can commit after the next keystroke or slider event. Keep the
-// controls on the latest selection until the URL catches up, then follow it again.
-const useComparisonParams = () => {
-  const [urlParams, setUrlParams] = useHydratedSearchParams();
-  const [pending, setPending] = useState<URLSearchParams>();
-  if (pending && pending.toString() === urlParams.toString()) setPending(undefined);
-  const searchParams = pending ?? urlParams;
-
-  const change = (key: string, value: string, defaultValue = "") => {
-    const next = new URLSearchParams(searchParams);
-    if (value === defaultValue) next.delete(key);
-    else next.set(key, value);
-    setPending(next);
-    setUrlParams(next, { replace: true, preventScrollReset: true });
-  };
-
-  return { searchParams, change };
-};
-
 export const DeviceComparison = ({
   devices,
   group,
@@ -72,7 +60,7 @@ export const DeviceComparison = ({
   summary,
   showPeak,
 }: ComparisonData) => {
-  const plugs = group === "smart-plugs" || group === "zigbee-vs-wifi";
+  const plugs = hasPlugSchedule(group);
   const vacuums = group === "robot-vacuums";
   const network = group === "network-devices";
   const switches = group === "shelly";
@@ -89,9 +77,9 @@ export const DeviceComparison = ({
         ? "the robot is always docked and idle"
         : "continuous standby";
   const { pathname } = useLocation();
-  const { searchParams, change } = useComparisonParams();
+  const { searchParams, change } = useScenarioParams();
   const libraryPath = searchParams.size ? pathname + "?" + searchParams : pathname;
-  const { price, annualCost, updatePrice } = useElectricityPrice();
+  const tariff = useElectricityPrice();
   const sockets = [...new Set(devices.flatMap((d) => d.deviceSpecs?.socket ?? []))].sort();
   const forms = [
     ...new Set(devices.map((d) => d.deviceSpecs?.formFactor).filter((f) => f != null)),
@@ -120,8 +108,7 @@ export const DeviceComparison = ({
   const order =
     selected("sort", plugs ? ["descending", "device", "off"] : ["descending", "device"]) ||
     "energy";
-  const hoursParam = searchParams.get("hours") ?? "";
-  const hours = plugs && /^(?:[0-9]|1[0-9]|2[0-4])$/.test(hoursParam) ? Number(hoursParam) : 24;
+  const hours = plugs ? dailyHours(searchParams) : 0;
   const matches = createProfileMatcher(query);
   const rows = devices
     .filter((device) => {
@@ -134,13 +121,12 @@ export const DeviceComparison = ({
         matches(device)
       );
     })
-    .map((device) => ({
-      ...device,
-      energy:
-        plugs && device.on != null
-          ? annualKwh(device.on, hours) + annualKwh(device.watts, 24 - hours)
-          : annualKwh(device.watts),
-    }));
+    .flatMap((device) => {
+      const energy = plugs
+        ? dailySchedule(device.watts, device.on, hours)?.total
+        : annualKwh(device.watts);
+      return energy == null ? [] : [{ ...device, energy }];
+    });
   rows.sort((a, b) => {
     if (order === "device")
       return `${a.manufacturer.fullName} ${a.name}`.localeCompare(
@@ -198,7 +184,15 @@ export const DeviceComparison = ({
           </Link>
         )}
         {relatedComparisons[group].map((related) => (
-          <Link key={related} component={RouterLink} to={`/compare/${related}`}>
+          <Link
+            key={related}
+            component={RouterLink}
+            to={
+              plugs && hasPlugSchedule(related)
+                ? withPlugHours("/compare/" + related, hours)
+                : "/compare/" + related
+            }
+          >
             {related === "smart-bulbs"
               ? "All smart bulbs"
               : related === "smart-plugs"
@@ -224,14 +218,14 @@ export const DeviceComparison = ({
           borderRadius: 2,
         }}
       >
-        <Stack direction="row" sx={{ gap: 2, alignItems: "end", flexWrap: "wrap" }}>
+        <Stack direction="row" sx={{ gap: 2, alignItems: "start", flexWrap: "wrap" }}>
           <TextField
             type="search"
             label="Find a model or brand"
             size="small"
             value={query}
             onChange={(event) => change("q", event.target.value)}
-            sx={{ flex: "1 1 200px", minWidth: 0 }}
+            sx={{ flex: "1 1 200px", minWidth: 0, mt: { xs: 0, sm: 2.5 } }}
           />
           {showVoltage && (
             <label className="comparison-control">
@@ -283,19 +277,9 @@ export const DeviceComparison = ({
               </select>
             </label>
           )}
-          <PriceField value={price} onChange={updatePrice} />
+          <PriceField tariff={tariff} />
           {plugs && (
-            <label className="comparison-control comparison-hours">
-              Switch on · {hours} h/day
-              <input
-                type="range"
-                min="0"
-                max="24"
-                step="1"
-                value={hours}
-                onChange={(event) => change("hours", event.target.value, "24")}
-              />
-            </label>
+            <DailyHours presets hours={hours} change={(n) => change("hours", String(n), "24")} />
           )}
         </Stack>
       </Box>
@@ -321,13 +305,13 @@ export const DeviceComparison = ({
                 ) : (
                   <>
                     <Typography variant="h5" component="p" sx={{ fontWeight: 700 }}>
-                      {kwh.toFixed(2)} kWh{" "}
+                      {formatEnergy(kwh)}{" "}
                       <Typography component="span" color="text.secondary">
                         / year
                       </Typography>
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      Median for this selection · {annualCost(kwh)} per year
+                      Median for this selection · {tariff.cost(kwh)} per year
                     </Typography>
                   </>
                 )}
@@ -360,7 +344,9 @@ export const DeviceComparison = ({
         </label>
       </Stack>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-        {plugs ? "Annual use includes both switch states." : `Annual use assumes ${assumption}.`}{" "}
+        {plugs
+          ? `Daily schedule per plug · ${hours} h on · ${24 - hours} h off. Uses the base profile for models with variants.`
+          : `Annual use assumes ${assumption}.`}{" "}
         {note}
       </Typography>
       <table className="comparison-table" aria-label={title}>
@@ -380,7 +366,11 @@ export const DeviceComparison = ({
               <th scope="row">
                 <Link
                   component={RouterLink}
-                  to={row.path}
+                  to={
+                    plugs || switches
+                      ? withPlugHours(row.path + (row.hasVariants ? "?basis=catalogue" : ""), hours)
+                      : row.path
+                  }
                   state={{ libraryPath }}
                   underline="hover"
                 >
@@ -410,11 +400,11 @@ export const DeviceComparison = ({
                   <div className="comparison-track" aria-hidden="true">
                     <div style={{ width: `${maxEnergy ? (100 * row.energy) / maxEnergy : 0}%` }} />
                   </div>
-                  {row.energy.toFixed(2)} kWh
+                  {formatEnergy(row.energy)}
                 </div>
               </td>
               <td data-label="Cost / year">
-                <strong>{annualCost(row.energy)}</strong>
+                <strong>{tariff.cost(row.energy)}</strong>
               </td>
             </tr>
           ))}

@@ -1,5 +1,10 @@
 import type { Sample } from "./powerStates";
 
+export const ordered = (values: number[]) => [...new Set(values)].sort((a, b) => a - b);
+export const nearest = (values: number[], value: number) => {
+  return values.reduce((best, n) => (Math.abs(n - value) < Math.abs(best - value) ? n : best));
+};
+
 export type Curve = {
   name: string;
   samples: Sample[];
@@ -51,4 +56,14 @@ export const envelope = (curves: Curve[]) => {
       range.set(level, item);
     }
   return [...range.values()].sort((a, b) => a.level - b.level);
+};
+
+export const curveAxes = (curves: Curve[], temperature: number, color: number, sat: number) => {
+  const temperatures = ordered(curves.flatMap((c) => c.kelvin ?? []));
+  const hues = ordered(curves.flatMap((c) => c.hue ?? []));
+  const kelvin = temperatures.length ? nearest(temperatures, temperature) : undefined;
+  const hue = hues.length ? nearest(hues, color) : undefined;
+  const saturations = ordered(curves.flatMap((c) => (c.hue === hue ? (c.saturation ?? []) : [])));
+  const saturation = saturations.length ? nearest(saturations, sat) : undefined;
+  return { temperatures, kelvin, hues, hue, saturations, saturation };
 };

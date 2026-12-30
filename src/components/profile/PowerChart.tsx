@@ -1,50 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
 import type { DownloadLink } from "../../api/profileDetails.api";
 import { colorModeLabel } from "../../utils/profilePresentation";
 
-import { envelope, parseCurves, type Curve } from "./curves";
-
-const ordered = (values: number[]) => [...new Set(values)].sort((a, b) => a - b);
-const nearest = (values: number[], value: number) => {
-  return values.reduce((best, n) => (Math.abs(n - value) < Math.abs(best - value) ? n : best));
-};
-
-const Axis = ({
-  name,
-  values,
-  value,
-  unit,
-  change,
-}: {
-  name: string;
-  values: number[];
-  value: number;
-  unit: string;
-  change: (point: number) => void;
-}) => {
-  if (values.length < 2) return null;
-  const index = values.indexOf(value);
-  return (
-    <label>
-      {name}
-      <output>
-        {Math.round(value)}
-        {unit}
-      </output>
-      <input
-        aria-label={name}
-        type="range"
-        min={0}
-        max={values.length - 1}
-        value={index}
-        aria-valuetext={Math.round(value) + unit}
-        onChange={(e) => change(values[e.target.valueAsNumber])}
-      />
-    </label>
-  );
-};
+import { Axis } from "./Axis";
+import { curveAxes, envelope, nearest, type Curve } from "./curves";
+import { lightModes, useCurves } from "./lightCurves";
 
 export const PowerChart = ({
   curves,
@@ -61,12 +22,12 @@ export const PowerChart = ({
   const [sat, setSat] = useState(100);
   const [effect, setEffect] = useState(0);
   const range = useMemo(() => envelope(curves), [curves]);
-  const temperatures = ordered(curves.flatMap((c) => c.kelvin ?? []));
-  const hues = ordered(curves.flatMap((c) => c.hue ?? []));
-  const kelvin = temperatures.length ? nearest(temperatures, temperature) : undefined;
-  const hue = hues.length ? nearest(hues, color) : undefined;
-  const saturations = ordered(curves.flatMap((c) => (c.hue === hue ? (c.saturation ?? []) : [])));
-  const saturation = saturations.length ? nearest(saturations, sat) : undefined;
+  const { temperatures, kelvin, hues, hue, saturations, saturation } = curveAxes(
+    curves,
+    temperature,
+    color,
+    sat,
+  );
   const effects = curves.length > 1 && kelvin == null && hue == null;
   const curve = effects
     ? curves[effect]
@@ -186,33 +147,11 @@ export const PowerChart = ({
   );
 };
 
-const loadCurves = async (file: DownloadLink, signal: AbortSignal) => {
-  const response = await fetch(file.url, { signal });
-  if (!response.ok) throw new Error("Unable to load power measurements");
-  const text =
-    file.path.endsWith(".gz") && response.body
-      ? await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).text()
-      : await response.text();
-  return parseCurves(text);
-};
-
 export const LightChart = ({ files }: { files: DownloadLink[] }) => {
-  const modes = ["color_temp", "hs", "brightness", "effect"].flatMap((mode) => {
-    const file =
-      (typeof DecompressionStream === "function"
-        ? files.find((f) => f.path === mode + ".csv.gz")
-        : undefined) ?? files.find((f) => f.path === mode + ".csv");
-    return file ? [{ mode, file }] : [];
-  });
+  const modes = lightModes(files);
   const [selected, setSelected] = useState("");
   const current = modes.find((m) => m.mode === selected) ?? modes[0];
-  const { data, isLoading } = useQuery({
-    queryKey: ["profile-curve", current?.file.url],
-    enabled: !!current,
-    queryFn: ({ signal }) => loadCurves(current.file, signal),
-    retry: false,
-    staleTime: Infinity,
-  });
+  const { data, isLoading } = useCurves(current?.file);
   if (!current) return null;
   const picker = modes.length > 1 && (
     <div className="pc-modes">

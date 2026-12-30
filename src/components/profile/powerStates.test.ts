@@ -28,6 +28,7 @@ describe("power measurements", () => {
     ]);
   });
   it("does not present additive branches as standalone totals", () => {
+    expect(calibration({ composite_config: { mode: "sum_all", strategies } })).toEqual([]);
     expect(operatingStates(vacuum, { composite_config: { mode: "sum_all", strategies } })).toEqual(
       [],
     );

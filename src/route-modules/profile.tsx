@@ -6,7 +6,7 @@ import { Profile } from "../components/profile/Profile";
 import type { ProfilePower } from "../components/profile/profilePower";
 import { PageBreadcrumbs } from "../components/shared/PageBreadcrumbs";
 import { SITE_URL } from "../config/site";
-import { prerenderedOrLiveClientLoader } from "../loaders/clientLoader";
+import { prerenderedOrLiveClientLoader, revalidateCollection } from "../loaders/clientLoader";
 import { powerProfileLoader } from "../loaders/powerProfileLoader";
 import { prerenderPower } from "../loaders/profilePower.server";
 import { dailySummaryQuery } from "../queries/analytics.query";
@@ -57,6 +57,7 @@ export const loader = async (args: LoaderFunctionArgs): Promise<ProfileLoaderDat
   const data = await loadProfile(args);
   return { ...data, powerData: await prerenderPower(data.profile) };
 };
+export const shouldRevalidate = revalidateCollection;
 export const clientLoader = prerenderedOrLiveClientLoader(loadProfile);
 
 // Loader data reaches this module as live `Date` objects during prerendering and as revived values
