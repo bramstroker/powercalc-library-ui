@@ -4,7 +4,8 @@
     "initialHomepageGzipKiB": 300,
     "routeSpecificGzipKiB": 150,
     "runtimeMobileTransferKiB": 330,
-    "runtimeDesktopTransferKiB": 470
+    "runtimeDesktopTransferKiB": 470,
+    "runtimeDesktopHomepageTransferKiB": 480
   },
   "prerender": {
     "htmlKiB": 220,
