@@ -17,19 +17,31 @@ export const deviceJsonUrl = (profile: PowerProfile) =>
 export const profileJsonUrl = (profile: PowerProfile) =>
   `${API_ENDPOINTS.PROFILE}/${encodedProfilePath(profile)}`;
 
-const fetchJson = async <T>(url: string, errorMessage: string): Promise<T> => {
-  const response = await fetch(url);
+const fetchJson = async <T>(
+  url: string,
+  errorMessage: string,
+  signal?: AbortSignal,
+): Promise<T> => {
+  const response = await fetch(url, { signal, redirect: "error" });
   if (!response.ok) {
     throw new Error(`${errorMessage} (HTTP ${response.status})`);
   }
   return response.json() as Promise<T>;
 };
 
-export const fetchProfileJson = (profile: PowerProfile) =>
+export const fetchProfileJson = (profile: PowerProfile, signal?: AbortSignal) =>
   fetchJson<Record<string, unknown>>(
     profileJsonUrl(profile),
     `Failed to fetch profile JSON for ${profile.manufacturer.dirName}/${profile.modelId}`,
+    signal,
   );
+
+export const fetchModelFile = (url: string, signal: AbortSignal) => {
+  const safe = safeProfileResourceUrl(url);
+  if (!safe || new URL(safe).port || !safe.endsWith("/model.json"))
+    throw new Error("Invalid profile URL");
+  return fetchJson<Record<string, unknown>>(safe, "Failed to fetch model file", signal);
+};
 
 const safeDownloadLinks = (downloadLinks: unknown): DownloadLink[] =>
   Array.isArray(downloadLinks)
@@ -42,11 +54,16 @@ const safeDownloadLinks = (downloadLinks: unknown): DownloadLink[] =>
       })
     : [];
 
-export const fetchDownloadLinks = async (profile: PowerProfile, includePlots = false) =>
+export const fetchDownloadLinks = async (
+  profile: PowerProfile,
+  includePlots = false,
+  signal?: AbortSignal,
+) =>
   safeDownloadLinks(
     await fetchJson<DownloadLink[]>(
       `${API_ENDPOINTS.DOWNLOAD}/${encodedProfilePath(profile)}${includePlots ? "?includePlots=1" : ""}`,
       `Failed to fetch profile files for ${profile.manufacturer.dirName}/${profile.modelId}`,
+      signal,
     ),
   );
 

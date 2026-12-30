@@ -4,7 +4,7 @@ import { lazy, Suspense } from "react";
 import { Link, useLocation } from "react-router";
 
 import type { Summary } from "../../api/analytics.api";
-import { subProfileLinks } from "../../api/profileDetails.api";
+import { fetchModelFile } from "../../api/profileDetails.api";
 import { comparisons } from "../../config/comparisons.mjs";
 import { useElectricityPrice } from "../../hooks/useElectricityPrice";
 import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
@@ -28,10 +28,16 @@ import { FilterLink } from "./attributes/ProfileAttributeGrid";
 import attributeStyles from "./attributes/ProfileAttributeGrid.css?inline";
 import { EnergyEstimate, OperatingCosts } from "./EnergyEstimate";
 import { ExternalResources } from "./ExternalResources";
-import { calibration, operatingStates, power, record } from "./powerStates";
+import { calibration, operatingStates, power } from "./powerStates";
 import styles from "./Profile.css?inline";
 import { DeviceDetails, ProfileAttributesTab } from "./ProfileAttributesTab";
 import { ProfileMetrics } from "./ProfileMetrics";
+import {
+  needsProfileConfig,
+  profileVariants,
+  selectVariant,
+  type ProfilePower,
+} from "./profilePower";
 import { ProfileSetup } from "./ProfileSetup";
 
 const Json = lazy(() => import("./ProfileDetailTabs").then((m) => ({ default: m.ProfileJsonTab })));
@@ -42,6 +48,7 @@ const Graphs = lazy(() =>
 type Props = {
   profile: PowerProfile;
   summary: Summary;
+  powerData?: ProfilePower;
   related: DeviceLink[];
   resources: ResourceLink[];
 };
@@ -49,55 +56,61 @@ export const Profile = (props: Props) => (
   <ProfilePage key={props.profile.manufacturer.dirName + "/" + props.profile.modelId} {...props} />
 );
 
-const useProfileData = (profile: PowerProfile, requested: string | null) => {
-  const hasSubs = profile.subProfileCount > 0;
+const useProfileData = (
+  profile: PowerProfile,
+  requested: string | null,
+  snapshot?: ProfilePower,
+) => {
+  // A new route or a failed build-time lookup can still use the live APIs.
   const base = useQuery({
     ...profileJsonQuery(profile),
-    enabled:
-      hasSubs ||
-      (!hasSwitchStates(profile) && profile.calculationStrategy !== CalculationStrategy.LUT),
+    enabled: !snapshot && needsProfileConfig(profile),
     retry: false,
   });
-  const files = useQuery({ ...profileFilesQuery(profile), enabled: hasSubs, retry: false });
-  const links = subProfileLinks(files.data ?? []);
-  const names = links.map((link) => link.path.split("/")[0]);
-  const preferred = record(base.data?.sub_profile_select).default;
-  const selected =
-    names.find((name) => name === requested) ??
-    names.find((name) => name === preferred) ??
-    (base.isLoading ? undefined : names[0]);
-  const url = links.find((link) => link.path === selected + "/model.json")?.url;
+  const files = useQuery({
+    ...profileFilesQuery(profile),
+    enabled: !snapshot && profile.subProfileCount > 0,
+    retry: false,
+  });
+  const config = snapshot?.base ?? base.data;
+  const variants = snapshot?.variants ?? profileVariants(files.data ?? []);
+  const choice =
+    !snapshot && base.isLoading && !variants.some((v) => v.name === requested)
+      ? undefined
+      : selectVariant(variants, config, requested);
+  const initial = snapshot?.initial;
+  const cached = initial && initial.name === choice?.name ? initial.config : undefined;
+  const url = choice?.url;
   const sub = useQuery({
     queryKey: ["profile-variant", url],
-    enabled: !!url,
+    enabled: !!url && !cached,
     retry: false,
-    queryFn: async ({ signal }) => {
+    queryFn: ({ signal }) => {
       if (!url) throw new Error("Missing subprofile");
-      const response = await fetch(url, { signal });
-      if (!response.ok) throw new Error("Failed to load subprofile");
-      return record(await response.json());
+      return fetchModelFile(url, signal);
     },
   });
-  const config = { ...base.data, ...sub.data };
-  const typicalSource = sub.data?.typical_power != null ? sub.data : base.data;
+  const variant = cached ?? sub.data;
+  const merged = { ...config, ...variant };
+  const typicalSource = variant?.typical_power != null ? variant : config;
   const effective = {
     ...profile,
     ...typicalPowerFields(typicalSource?.typical_power, typicalSource?.typical_power_description),
-    standbyPower: power(config.standby_power) ?? profile.standbyPower,
-    standbyPowerOn: power(config.standby_power_on) ?? profile.standbyPowerOn,
+    standbyPower: power(merged.standby_power) ?? profile.standbyPower,
+    standbyPowerOn: power(merged.standby_power_on) ?? profile.standbyPowerOn,
   };
   return {
-    names,
-    selected,
-    config,
-    variant: sub.data,
+    names: variants.map((v) => v.name),
+    selected: choice?.name,
+    config: merged,
+    variant,
     effective,
-    loading: base.isLoading || files.isLoading || sub.isLoading,
-    error: base.isError || files.isError || sub.isError,
+    loading: (!snapshot && (base.isLoading || files.isLoading)) || sub.isLoading,
+    error: (!snapshot && (base.isError || files.isError)) || (!cached && sub.isError),
   };
 };
 
-const ProfilePage = ({ profile, summary, related, resources }: Props) => {
+const ProfilePage = ({ profile, summary, related, resources, powerData }: Props) => {
   const { searchParams, updateSearchParams } = useUrlSearchParams();
   const tariff = useElectricityPrice();
   const location = useLocation();
@@ -107,6 +120,7 @@ const ProfilePage = ({ profile, summary, related, resources }: Props) => {
   const { names, selected, config, variant, effective, error, loading } = useProfileData(
     profile,
     searchParams.get("variant"),
+    powerData,
   );
   const { manufacturer, modelId, calculationStrategy: strategy, usageStats } = profile;
   const points = calibration(config);
@@ -189,7 +203,13 @@ const ProfilePage = ({ profile, summary, related, resources }: Props) => {
             Community usage ↓
           </a>
         </div>
-        <ProfileSetup profile={profile} selected={selected} />
+        <ProfileSetup
+          profile={profile}
+          selected={selected}
+          names={names}
+          loading={loading && !names.length}
+          error={error && !names.length}
+        />
       </div>
       <EnergyEstimate profile={effective} states={states} points={points} tariff={tariff} />
       <div className="pc-columns">

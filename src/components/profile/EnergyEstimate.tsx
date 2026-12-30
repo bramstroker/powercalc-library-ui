@@ -184,7 +184,7 @@ export const OperatingCosts = ({
                       {constant ? " kWh" : ""}
                     </td>
                   )}
-                  <td>{tariff.operatingCost(kwh)}</td>
+                  <td>{tariff.ready && tariff.operatingCost(kwh)}</td>
                 </tr>
               );
             })}
@@ -205,7 +205,8 @@ export const OperatingCosts = ({
             />
           </label>
           <div>
-            {schedule.toFixed(2)} kWh per year <b>{tariff.annualCost(schedule)} / year</b>
+            {schedule.toFixed(2)} kWh per year{" "}
+            <b>{tariff.ready && tariff.annualCost(schedule) + " / year"}</b>
           </div>
         </div>
       )}

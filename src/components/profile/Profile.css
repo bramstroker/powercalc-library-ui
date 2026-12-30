@@ -151,7 +151,7 @@
 }
 .pc-year span {
   display: inline-block;
-  min-width: 7ch;
+  min-width: 8ch;
   color: var(--accent);
   font-size: 1rem;
   white-space: nowrap;
@@ -298,6 +298,8 @@
   text-align: right;
 }
 .pc-costs table {
+  /* The tariff comes from local storage after hydration. It must not resize the columns. */
+  table-layout: fixed;
   border-collapse: collapse;
   width: 100%;
   text-align: right;
@@ -339,6 +341,7 @@
 }
 .pc-schedule div b {
   display: block;
+  min-height: 1lh;
   font-size: 1.1rem;
 }
 .pc-controls output,

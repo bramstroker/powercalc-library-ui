@@ -128,6 +128,12 @@ generates entity-specific social cards, `sitemap.xml`, plus legacy Nginx redirec
 - `SITE_URL` — canonical origin used by the sitemap generator
 - `AVATARS_OUTPUT_DIR` and `AVATAR_SIZE` — avatar generation settings
 
+Profile pages include the power readings, available variants and default selection in the HTML
+and route data. The build and hourly refresh share a pool of six workers to read missing details
+from the profile API and the original model files. A failed lookup falls back to the live API for
+that profile. Other variants, graphs and the full JSON document load on demand. Electricity costs
+use the visitor’s own currency and tariff after hydration.
+
 ## Refreshing content without rebuilding
 
 The pages are prerendered from library and analytics data that changes through the day, while
