@@ -20,7 +20,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { DEFAULT_LIBRARY_API_URL, collectSitemapEntries } from "./generate-sitemap.mjs";
+import { DEFAULT_LIBRARY_API_URL, collectDocumentPaths } from "./generate-sitemap.mjs";
 import { generateProfileSocialImages } from "./generate-profile-social-images.mjs";
 
 // Must be set before anything React-adjacent is loaded, which is why `react-router` is imported
@@ -41,8 +41,7 @@ const PRERENDER_DATA_HEADER_LIMIT = 8 * 1024;
  * entity. This is the same list `react-router.config.ts` hands the build, so a refresh replaces
  * exactly the set of documents a build would have produced.
  */
-export const collectPrerenderPaths = (library) =>
-  collectSitemapEntries(library).map(({ path }) => decodeURI(path));
+export const collectPrerenderPaths = collectDocumentPaths;
 
 /**
  * Lets an existing `ssr:false` server build render entities added after the image was built.

@@ -1,6 +1,6 @@
 import ClearIcon from "@mui/icons-material/Clear";
 import SearchIcon from "@mui/icons-material/Search";
-import { Box, IconButton, InputAdornment, TextField, alpha } from "@mui/material";
+import { Box, IconButton, InputAdornment, TextField, alpha, useMediaQuery } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 
 const DEBOUNCE_MS = 200;
@@ -24,6 +24,7 @@ export type LibrarySearchFieldProps = {
 
 /** Keeps typing snappy by holding a local draft and pushing to the URL on a short debounce. */
 export const LibrarySearchField = ({ value, onChange, onSubmit }: LibrarySearchFieldProps) => {
+  const narrow = useMediaQuery("(max-width: 599px)");
   const [draft, setDraft] = useState(value);
   const [focused, setFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -83,7 +84,7 @@ export const LibrarySearchField = ({ value, onChange, onSubmit }: LibrarySearchF
       size="small"
       fullWidth
       aria-label="Search all profiles"
-      placeholder="Search brand or model"
+      placeholder={narrow ? "Search" : "Search brand or model"}
       value={draft}
       inputRef={inputRef}
       onChange={(event) => {

@@ -1,4 +1,4 @@
-import BarChartIcon from "@mui/icons-material/BarChart";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import {
   Typography,
@@ -10,7 +10,7 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-import { mangoFusionPalette } from "@mui/x-charts";
+import { blue } from "@mui/material/colors";
 import { BarChart } from "@mui/x-charts/BarChart";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -87,40 +87,21 @@ export const SensorDimensions = () => {
   return (
     <>
       <AnalyticsHeader
-        title={"Sensor Statistics"}
-        description={"Overview of Powercalc usage across different dimensions."}
+        title="Sensor usage"
+        description="Compare the most common categories or open Details for all results."
         breadcrumbItems={[
           { label: "Home", to: "/" },
           { label: "Analytics", to: "/analytics" },
-          { label: "Sensor statistics" },
+          { label: "Sensor usage" },
         ]}
-        children={
-          <Box
-            component="ul"
-            sx={{
-              pl: 2,
-              mt: 1,
-              mb: 1,
-              color: "text.secondary",
-              "& li": { mb: 0.5 },
-            }}
-          >
-            <li>
-              <strong>Installation Count</strong> – unique Home Assistant installations
-            </li>
-            <li>
-              <strong>Total Count</strong> – total PowerCalc sensor instances
-            </li>
-            <li>
-              <strong>Percentage</strong> – percentage of installations using specific type
-            </li>
-          </Box>
-        }
         filterSection={<MetricsSelect value={selectedMetric} onChange={handleMetricChange} />}
       />
 
       <SensorMetricContext metric={selectedMetric} />
-      <Grid container spacing={4}>
+      {!dimensions.length && (
+        <Typography color="text.secondary">No sensor usage data available.</Typography>
+      )}
+      <Grid container spacing={2}>
         {dimensions.map((dimension) => {
           const dimensionData = groupedData[dimension] ?? [];
 
@@ -144,7 +125,10 @@ export const SensorDimensions = () => {
 
           return (
             <Grid size={{ xs: 12, md: 6 }} key={dimension}>
-              <Paper sx={{ p: { xs: 1.5, sm: 3 }, height: "100%" }}>
+              <Paper
+                variant="outlined"
+                sx={{ borderRadius: 2, p: { xs: 1.5, sm: 2 }, height: "100%" }}
+              >
                 <Box
                   sx={{
                     display: "flex",
@@ -156,7 +140,7 @@ export const SensorDimensions = () => {
                   }}
                 >
                   <Box sx={{ display: "flex", alignItems: "center" }}>
-                    <Typography variant="h6" component="h2">
+                    <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
                       {title}
                     </Typography>
                     {dimensionInfo?.description && (
@@ -174,9 +158,9 @@ export const SensorDimensions = () => {
                     )}
                   </Box>
                   <Button
-                    variant="outlined"
                     size="small"
-                    startIcon={<BarChartIcon />}
+                    sx={{ textTransform: "none" }}
+                    endIcon={<ChevronRightIcon />}
                     onClick={() => handleShowDetails(dimension)}
                   >
                     Details
@@ -189,13 +173,14 @@ export const SensorDimensions = () => {
                   <>
                     {chartData.length > 8 && (
                       <Typography variant="body2" color="text.secondary">
-                        Top 8 of {chartData.length} categories. Open Details for the full list.
+                        Top 8 of {chartData.length} categories.
                       </Typography>
                     )}
                     <BarChart
                       dataset={visibleData}
                       layout="horizontal"
-                      height={visibleData.length * 42 + 50}
+                      height={visibleData.length * 36 + 40}
+                      margin={{ left: 0, right: 22, top: 8, bottom: 0 }}
                       yAxis={[{ scaleType: "band", dataKey: "label", width: isMobile ? 100 : 140 }]}
                       xAxis={[
                         {
@@ -214,16 +199,24 @@ export const SensorDimensions = () => {
                               : `${(value ?? 0).toLocaleString()} ${selectedMetric === "count" ? "sensors" : "installations"}`,
                         },
                       ]}
-                      colors={mangoFusionPalette}
+                      colors={[blue[600]]}
                       grid={{ vertical: true }}
                     />
-                    <Box component="ul" sx={{ pl: 2, my: 1, overflowWrap: "anywhere" }}>
+                    <Box
+                      component="ul"
+                      sx={{
+                        pl: 2,
+                        my: 1,
+                        overflowWrap: "anywhere",
+                        fontVariantNumeric: "tabular-nums",
+                      }}
+                    >
                       {visibleData.map((item) => (
                         <Typography component="li" variant="body2" key={item.id} sx={{ mb: 0.5 }}>
                           {item.label}:{" "}
                           {selectedMetric === "count"
                             ? `${item.value.toLocaleString()} sensors`
-                            : `${item.installations.toLocaleString()} installations · ${item.percentage}% of reporting installations`}
+                            : `${item.installations.toLocaleString()} installations · ${item.percentage}%`}
                         </Typography>
                       ))}
                     </Box>

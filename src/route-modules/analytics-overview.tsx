@@ -9,9 +9,9 @@ export const links: LinksFunction = () => apiPreconnectLinks;
 export const meta: MetaFunction = () =>
   createPageMeta({
     path: "/analytics",
-    title: "Analytics Dashboards",
+    title: "Usage analytics",
     description:
-      "Overview of Powercalc analytics dashboards providing insights into usage patterns and statistics.",
+      "Explore profiles, sensors and software versions in Home Assistant installations that share Powercalc analytics.",
   });
 
 export default AnalyticsOverview;

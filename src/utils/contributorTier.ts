@@ -49,7 +49,7 @@ export const CONTRIBUTOR_TIER_COLORS: Record<
   ContributorTierDefinition["medal"],
   { light: string; dark: string }
 > = {
-  bronze: { light: "#A05A2C", dark: "#D08B54" },
-  silver: { light: "#6E7A86", dark: "#C5CDD6" },
-  gold: { light: "#B8860B", dark: "#F0C14B" },
+  bronze: { light: "#8F4923", dark: "#D08B54" },
+  silver: { light: "#506171", dark: "#C5CDD6" },
+  gold: { light: "#845D00", dark: "#F0C14B" },
 };

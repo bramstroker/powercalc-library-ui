@@ -27,7 +27,7 @@ export const profilePageTitle = (profile: PowerProfile) => {
  * Words that have a settled spelling of their own. Without them `lut` becomes "Lut", which sits
  * badly next to the "LUT quality" label right beside it on the profile page.
  */
-const ACRONYMS: Record<string, string> = { IOT: "IoT", LUT: "LUT" };
+const ACRONYMS: Record<string, string> = { IOT: "IoT", LUT: "LUT", UPS: "UPS" };
 
 export const humanizeIdentifier = (value: string) =>
   value

@@ -46,6 +46,7 @@ export const Contributors = ({ now = new Date() }: { now?: Date }) => {
 
   const showActiveContributors = () => {
     viewModel.showActiveContributors();
+    directoryRef.current?.focus({ preventScroll: true });
     // Optional call: jsdom and older engines do not implement it.
     directoryRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
   };
@@ -62,13 +63,13 @@ export const Contributors = ({ now = new Date() }: { now?: Date }) => {
         contributorCount={viewModel.contributorSummaries.length}
         contributedProfileCount={viewModel.contributedProfileCount}
       />
+      <ContributorDirectory {...viewModel} directoryRef={directoryRef} />
       <ContributorActivity
         recentProfileCount={viewModel.recentProfileCount}
         recentContributorCount={viewModel.recentContributorCount}
         recentContributors={viewModel.recentContributors}
         onShowActiveContributors={showActiveContributors}
       />
-      <ContributorDirectory {...viewModel} directoryRef={directoryRef} />
     </>
   );
 };

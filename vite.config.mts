@@ -134,8 +134,18 @@ export default defineConfig({
               test: /node_modules[\\/](?:react|react-dom|scheduler|react-router)[\\/]/,
               priority: 20,
             },
-            // The small, shared glyphs compress better together than as individual requests.
-            { name: "icons", test: /node_modules[\\/]@mui[\\/]icons-material[\\/]/ },
+            // The homepage needs the query client and its React hooks on first render.
+            // Serve them together to keep shared UI components within the request budget.
+            {
+              name: "query-runtime",
+              test: /node_modules[\\/]@tanstack[\\/](?:react-query|query-core)[\\/]/,
+            },
+            // Bundle shared icons together, but leave page-specific icons with their routes.
+            {
+              name: "icons",
+              test: /node_modules[\\/]@mui[\\/]icons-material[\\/]/,
+              minShareCount: 2,
+            },
           ],
         },
       },

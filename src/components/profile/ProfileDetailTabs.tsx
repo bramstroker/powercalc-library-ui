@@ -1,10 +1,11 @@
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
-import { Alert, CircularProgress, IconButton, Paper, Stack, Tooltip } from "@mui/material";
+import { Alert, CircularProgress, IconButton, Link, Paper, Stack, Tooltip } from "@mui/material";
 import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
 import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { Link as RouterLink } from "react-router";
 
 import { plotsFromDownloadLinks } from "../../api/profileDetails.api";
 import { profileJsonQuery, graphFilesQuery } from "../../queries/profileDetails.query";
@@ -44,6 +45,13 @@ export const ProfileJsonTab = ({
 
   return (
     <Stack spacing={2}>
+      <Typography variant="body2" color="text.secondary">
+        These are the raw profile settings.{" "}
+        <Link component={RouterLink} to="/developers#api-examples">
+          Try a device API request
+        </Link>{" "}
+        to see how to retrieve model details and power readings.
+      </Typography>
       {variant && (
         <>
           <h2>{name}</h2>

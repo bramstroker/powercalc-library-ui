@@ -7,9 +7,8 @@ import { PageBreadcrumbs } from "../../shared/PageBreadcrumbs";
 
 import { AuthorBreakdowns } from "./AuthorBreakdowns";
 import { AuthorHero } from "./AuthorHero";
-import { AuthorImpact } from "./AuthorImpact";
+import { AuthorOverview } from "./AuthorOverview";
 import { AuthorProfiles } from "./AuthorProfiles";
-import { LazyAuthorContributionsChart } from "./LazyAuthorContributionsChart";
 import { useAuthorViewModel } from "./useAuthorViewModel";
 
 export type AuthorProps = {
@@ -25,7 +24,7 @@ export const Author = ({ authorDetails, authorProfiles = [], authorRank = null }
     return (
       <Paper variant="outlined" sx={{ p: 4, textAlign: "center" }}>
         <Typography variant="h5" component="h1">
-          Author not found
+          Contributor not found
         </Typography>
         <Typography color="text.secondary" sx={{ mt: 1 }}>
           This contributor does not exist in the current Powercalc library.
@@ -42,7 +41,6 @@ export const Author = ({ authorDetails, authorProfiles = [], authorRank = null }
     { label: "Contributors", to: "/contributors" },
     { label: author.displayName },
   ];
-  const authorName = authorDetails.name || author.githubUsername;
 
   return (
     <>
@@ -50,7 +48,7 @@ export const Author = ({ authorDetails, authorProfiles = [], authorRank = null }
       <Stack sx={{ gap: { xs: 2, sm: 3 } }}>
         <AuthorHero
           achievements={author.achievements}
-          authorName={authorName}
+          authorName={author.displayName}
           authorRank={authorRank}
           contributionCount={author.contributionCount}
           contributorSince={author.contributorSince}
@@ -59,28 +57,21 @@ export const Author = ({ authorDetails, authorProfiles = [], authorRank = null }
           hasContributorTier={author.hasContributorTier}
           manufacturerCount={author.manufacturers.length}
         />
-        <AuthorImpact
+        <AuthorOverview
+          dates={authorProfiles.map((profile) => profile.createdAt)}
+          deviceTypes={author.deviceTypes}
           usageAvailable={authorProfiles.every((profile) => profile.usageStats.available !== false)}
-          authorName={authorName}
-          knownDevices={author.knownDevices}
+          reportedSensors={author.reportedSensors}
           knownProfileInstallations={author.knownProfileInstallations}
-        />
-        {author.showBreakdowns && (
+        >
           <AuthorBreakdowns
             contributionCount={author.contributionCount}
             deviceTypes={author.deviceTypes}
             githubUsername={author.githubUsername}
             manufacturers={author.manufacturers}
           />
-        )}
-        <LazyAuthorContributionsChart profiles={authorProfiles} />
-        <AuthorProfiles
-          contributionCount={author.contributionCount}
-          manufacturerCount={author.manufacturers.length}
-          onSortChange={author.setProfileSort}
-          profileSort={author.profileSort}
-          profiles={author.sortedProfiles}
-        />
+        </AuthorOverview>
+        <AuthorProfiles profiles={authorProfiles} githubUsername={author.githubUsername} />
       </Stack>
     </>
   );

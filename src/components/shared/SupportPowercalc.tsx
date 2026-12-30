@@ -28,6 +28,7 @@ export const SupportPowercalcButton = ({
       subtle
         ? {
             color: "text.primary",
+            textTransform: "none",
             borderColor: "divider",
             fontWeight: 700,
             "&:hover": { borderColor: "text.secondary", bgcolor: "action.hover" },

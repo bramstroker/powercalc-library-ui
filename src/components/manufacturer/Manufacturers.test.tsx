@@ -83,7 +83,8 @@ describe("Manufacturers", () => {
   it("switches to alphabetical order", () => {
     renderPage();
 
-    fireEvent.click(screen.getByRole("button", { name: "Name" }));
+    fireEvent.mouseDown(screen.getByLabelText("Sort by"));
+    fireEvent.click(screen.getByRole("option", { name: "Name A–Z" }));
 
     expect(cardNames()).toEqual([
       expect.stringContaining("IKEA"),
@@ -149,14 +150,15 @@ describe("Manufacturers", () => {
     search("ikea");
     expect(currentSearch).toContain("q=ikea");
 
-    fireEvent.click(screen.getByRole("button", { name: "Name" }));
+    fireEvent.mouseDown(screen.getByLabelText("Sort by"));
+    fireEvent.click(screen.getByRole("option", { name: "Name A–Z" }));
     expect(currentSearch).toContain("sort=name");
   });
 
   it("restores a list rendered from URL state", () => {
     renderPage("/manufacturers?sort=name");
 
-    expect(screen.getByRole("button", { name: "Name" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByLabelText("Sort by")).toHaveTextContent("Name A–Z");
     expect(cardNames()).toEqual([
       expect.stringContaining("IKEA"),
       expect.stringContaining("Linkind"),

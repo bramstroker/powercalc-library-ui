@@ -3,11 +3,12 @@ import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import { Link as RouterLink, useLocation } from "react-router";
 
 import type { ColorMode } from "../../../types/ColorMode";
-import type { Author, Connectivity, PowerProfile } from "../../../types/PowerProfile";
+import type { Connectivity, PowerProfile } from "../../../types/PowerProfile";
 import { isRecentlyAdded } from "../../../utils/recency";
 import { authorPath, profilePath } from "../../../utils/urlSlugs.mjs";
 import { AliasChips } from "../../profile/AliasChips";
 import { DeviceTypeIcon } from "../../profile/DeviceTypeIcon";
+import { librarySortColumns } from "../librarySort";
 import { ColorModeIcons } from "../presentation/ColorModeIcons";
 import { ConnectivityIcons } from "../presentation/ConnectivityIcons";
 import { NewBadge } from "../presentation/NewBadge";
@@ -34,7 +35,7 @@ const ProfileModelLink = ({ profile }: { profile: PowerProfile }) => {
 export const LIBRARY_DATA_GRID_COLUMNS: GridColDef<PowerProfile>[] = [
   {
     field: "deviceType",
-    headerName: "Device type",
+    headerName: librarySortColumns.deviceType.label,
     width: 110,
     align: "center",
     headerAlign: "center",
@@ -45,13 +46,15 @@ export const LIBRARY_DATA_GRID_COLUMNS: GridColDef<PowerProfile>[] = [
   },
   {
     field: "manufacturer",
-    headerName: "Manufacturer",
-    width: 180,
-    valueGetter: (_value, row) => row.manufacturer.fullName,
+    headerName: librarySortColumns.manufacturer.label,
+    flex: 1,
+    minWidth: 128,
+    maxWidth: 180,
+    valueGetter: (_value, row) => librarySortColumns.manufacturer.value(row),
   },
   {
     field: "modelId",
-    headerName: "Model",
+    headerName: librarySortColumns.modelId.label,
     flex: 1,
     minWidth: 140,
     renderCell: ({ row }: GridRenderCellParams<PowerProfile, string>) => (
@@ -63,7 +66,7 @@ export const LIBRARY_DATA_GRID_COLUMNS: GridColDef<PowerProfile>[] = [
   },
   {
     field: "name",
-    headerName: "Name",
+    headerName: librarySortColumns.name.label,
     flex: 1.5,
     minWidth: 180,
   },
@@ -101,9 +104,9 @@ export const LIBRARY_DATA_GRID_COLUMNS: GridColDef<PowerProfile>[] = [
   },
   {
     field: "authors",
-    headerName: "Contributors",
+    headerName: librarySortColumns.authors.label,
     width: 160,
-    valueGetter: (value: Author[]) => value?.map((author) => author.name).join(", ") ?? "",
+    valueGetter: (_value, row) => librarySortColumns.authors.value(row),
     renderCell: ({ row }: GridRenderCellParams<PowerProfile>) => (
       <Stack
         direction="row"
@@ -128,72 +131,71 @@ export const LIBRARY_DATA_GRID_COLUMNS: GridColDef<PowerProfile>[] = [
   },
   {
     field: "measureMethod",
-    headerName: "Measure method",
+    headerName: librarySortColumns.measureMethod.label,
     width: 150,
   },
   {
     field: "measureDevice",
-    headerName: "Measure device",
+    headerName: librarySortColumns.measureDevice.label,
     width: 180,
   },
   {
     field: "standbyPower",
-    headerName: "Standby power",
+    headerName: librarySortColumns.standbyPower.label,
     type: "number",
     width: 140,
   },
   {
     field: "standbyPowerOn",
-    headerName: "Standby power on",
+    headerName: librarySortColumns.standbyPowerOn.label,
     type: "number",
     width: 150,
   },
   {
     field: "maxPower",
-    headerName: "Max power",
+    headerName: librarySortColumns.maxPower.label,
     type: "number",
     width: 120,
   },
   {
     field: "updatedAt",
-    headerName: "Updated",
+    headerName: librarySortColumns.updatedAt.label,
     type: "dateTime",
     width: 180,
   },
   {
     field: "createdAt",
-    headerName: "Created",
+    headerName: librarySortColumns.createdAt.label,
     type: "dateTime",
     width: 180,
   },
   {
     field: "calculationStrategy",
-    headerName: "Calculation strategy",
+    headerName: librarySortColumns.calculationStrategy.label,
     width: 160,
   },
   {
     field: "subProfileCount",
-    headerName: "Sub profiles",
+    headerName: librarySortColumns.subProfileCount.label,
     type: "number",
     width: 120,
   },
   {
     field: "installationCount",
-    headerName: "Installations",
+    headerName: librarySortColumns.installationCount.label,
     type: "number",
     width: 130,
-    valueGetter: (_value, row) =>
-      row.usageStats?.available === false ? null : row.usageStats?.installationCount,
+    valueGetter: (_value, row) => librarySortColumns.installationCount.value(row),
   },
   {
     field: "lutQualityScore",
-    headerName: "LUT quality",
+    headerName: librarySortColumns.lutQualityScore.label,
     type: "number",
     width: 130,
     align: "center",
     headerAlign: "center",
     // Numeric so sorting ranks the rough profiles together; the chip only colours the readout.
-    valueGetter: (_value, row) => row.lutQuality?.score,
+    valueGetter: (_value, row) => librarySortColumns.lutQualityScore.value(row),
     renderCell: ({ value }: GridRenderCellParams<PowerProfile, number>) => (
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%" }}>
         <QualityBadge score={value} />

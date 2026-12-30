@@ -159,10 +159,13 @@ for (const route of [
       scriptTransferBytes,
       "actual JavaScript transfer including lazy chunks and headers",
     ).toBeGreaterThan(0);
+    // The desktop catalogue also loads the interactive grid and its filters.
+    const desktopBudget =
+      route.path === "/"
+        ? budgets.javascript.runtimeDesktopHomepageTransferKiB
+        : budgets.javascript.runtimeDesktopTransferKiB;
     expect(scriptTransferBytes / 1024).toBeLessThanOrEqual(
-      isMobile
-        ? budgets.javascript.runtimeMobileTransferKiB
-        : budgets.javascript.runtimeDesktopTransferKiB,
+      isMobile ? budgets.javascript.runtimeMobileTransferKiB : desktopBudget,
     );
 
     expect(metrics.cls, `${isMobile ? "mobile" : "desktop"} CLS`).toBeLessThanOrEqual(

@@ -3,13 +3,7 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
+  Box,
   IconButton,
   Typography,
   Avatar,
@@ -22,6 +16,7 @@ import { ReactCountryFlag } from "react-country-flag";
 import type { CountryStats } from "../../../api/analytics.api";
 import { FLAG_URL } from "../../../config/site";
 import { formatCountryName, numberFormat } from "../../../utils/formatters";
+import { RankingTable } from "../../shared/RankingTable";
 
 interface CountryListPopupProps {
   open: boolean;
@@ -47,8 +42,11 @@ export const CountryListPopup = ({ open, onClose, data }: CountryListPopupProps)
       fullScreen={fullScreen}
       aria-labelledby="country-list-dialog-title"
     >
-      <DialogTitle id="country-list-dialog-title">
-        All Countries ({data.length} unique)
+      <DialogTitle
+        id="country-list-dialog-title"
+        sx={{ pr: 7, pl: { xs: 1.5, sm: 3 }, fontSize: { xs: "1.1rem", sm: "1.25rem" } }}
+      >
+        Installations by country ({data.length})
         <IconButton
           aria-label="close"
           onClick={onClose}
@@ -61,58 +59,45 @@ export const CountryListPopup = ({ open, onClose, data }: CountryListPopupProps)
           <CloseIcon />
         </IconButton>
       </DialogTitle>
-      <DialogContent dividers>
-        <TableContainer component={Paper}>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>Rank</TableCell>
-                <TableCell>Country</TableCell>
-                <TableCell align="right">Installation Count</TableCell>
-                <TableCell align="right">Percentage</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {sortedData.map((country, index) => (
-                <TableRow key={country.country_code}>
-                  <TableCell>{index + 1}</TableCell>
-                  <TableCell sx={{ display: "flex", alignItems: "center" }}>
-                    <Avatar
-                      sx={{
-                        width: 24,
-                        height: 24,
-                        bgcolor: "transparent",
-                        mr: 2,
-                      }}
-                    >
-                      <ReactCountryFlag
-                        cdnUrl={FLAG_URL}
-                        svg
-                        countryCode={country.country_code.toUpperCase()}
-                        loading="lazy"
-                        decoding="async"
-                        fetchPriority="low"
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          borderRadius: "50%",
-                          objectFit: "cover",
-                        }}
-                      />
-                    </Avatar>
-                    <Typography variant="body2">
-                      {formatCountryName(country.country_code)}
-                    </Typography>
-                  </TableCell>
-                  <TableCell align="right">
-                    {numberFormat.format(country.installation_count)}
-                  </TableCell>
-                  <TableCell align="right">{country.percentage.toFixed(2)}%</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
+      <DialogContent dividers sx={{ p: { xs: 1, sm: 2 } }}>
+        <RankingTable
+          title="Installations by country"
+          nameLabel="Country"
+          countLabel="Installations"
+          shareLabel="Share of installations"
+          rows={sortedData.map((country) => ({
+            id: country.country_code,
+            name: (
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <Avatar
+                  sx={{
+                    width: 24,
+                    height: 24,
+                    bgcolor: "transparent",
+                  }}
+                >
+                  <ReactCountryFlag
+                    cdnUrl={FLAG_URL}
+                    svg
+                    countryCode={country.country_code.toUpperCase()}
+                    loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      borderRadius: "50%",
+                      objectFit: "cover",
+                    }}
+                  />
+                </Avatar>
+                <Typography variant="body2">{formatCountryName(country.country_code)}</Typography>
+              </Box>
+            ),
+            count: numberFormat.format(country.installation_count),
+            share: `${country.percentage.toFixed(2)}%`,
+          }))}
+        />
       </DialogContent>
     </Dialog>
   );

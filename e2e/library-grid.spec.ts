@@ -216,6 +216,16 @@ test("removes a single filter through its chip", async ({ page }) => {
   await expect(page.getByRole("gridcell", { name: "LCA001" })).toBeVisible();
 });
 
+test("does not offer light requests for other or mixed device types", async ({ page }) => {
+  for (const types of ["fan", "light,fan"]) {
+    await page.goto(`/?q=not-a-real-device&deviceType=${types}`);
+    const emptyState = page.getByTestId("library-empty-state");
+    await expect(emptyState.getByRole("link", { name: "Measure and contribute" })).toBeVisible();
+    await expect(emptyState.locator('a[href*="request-light-models"]')).toHaveCount(0);
+    await expect(emptyState.getByText(/Community requests/)).toHaveCount(0);
+  }
+});
+
 test("offers recovery actions when no profiles match", async ({ page }) => {
   await page.goto("/?q=not-a-real-device&deviceType=light&manufacturer=Signify");
 
@@ -226,7 +236,7 @@ test("offers recovery actions when no profiles match", async ({ page }) => {
     "href",
     "https://docs.powercalc.nl/contributing/",
   );
-  await expect(emptyState.getByRole("link", { name: "Ask the community instead" })).toHaveAttribute(
+  await expect(emptyState.getByRole("link", { name: "Request a light profile" })).toHaveAttribute(
     "href",
     "https://github.com/bramstroker/homeassistant-powercalc/discussions/categories/request-light-models",
   );
@@ -234,24 +244,10 @@ test("offers recovery actions when no profiles match", async ({ page }) => {
     emptyState.getByText(/another owner having the exact same physical model/),
   ).toBeVisible();
 
-  await emptyState.getByRole("button", { name: "Show all profiles", exact: true }).click();
-  await expect(page).toHaveURL("/");
-  await expect(page.getByRole("gridcell", { name: "LCA001" })).toBeVisible();
-
-  await page.goto("/?q=not-a-real-device&deviceType=light&manufacturer=Signify");
-  await emptyState.getByRole("button", { name: "Search without manufacturer" }).click();
-  await expect(page).toHaveURL("/?deviceType=light&q=not-a-real-device");
-
-  await emptyState
-    .getByRole("button", { name: "Device type: Light" })
-    .getByTestId("CancelIcon")
-    .click();
-  await expect(page).toHaveURL("/?q=not-a-real-device");
-
-  await emptyState
-    .getByRole("button", { name: "Search: not-a-real-device" })
-    .getByTestId("CancelIcon")
-    .click();
+  await expect(emptyState.getByRole("button", { name: "Search without manufacturer" })).toHaveCount(
+    0,
+  );
+  await emptyState.getByRole("button", { name: "Clear all", exact: true }).click();
   await expect(page).toHaveURL("/");
   await expect(page.getByRole("gridcell", { name: "LCA001" })).toBeVisible();
 });
@@ -378,6 +374,28 @@ test("keeps the filter panel header still when a filter is picked", async ({ pag
   expect((await title.boundingBox())?.y).toBe(before?.y);
 });
 
+test("keeps the title and Research in place as desktop filter chips appear and disappear", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const brands = page.getByTestId("facet-manufacturer");
+  await expect(brands).toBeVisible();
+  const title = page.getByRole("heading", { name: "Find a power profile", level: 1 });
+  const research = page.getByRole("button", { name: "Research", exact: true });
+  const positions = () => Promise.all([title.boundingBox(), research.boundingBox()]);
+  const initial = await positions();
+  for (const brand of ["Signify", "IKEA"]) {
+    const checkbox = brands.getByRole("checkbox", { name: new RegExp("^" + brand) });
+    await checkbox.click();
+    await expect(checkbox).toBeChecked();
+    await expect(page.getByTestId("active-filter-chips")).toContainText(brand);
+    expect(await positions()).toEqual(initial);
+  }
+  await page.getByTestId("active-filter-chips").getByRole("button", { name: "Clear all" }).click();
+  await expect(page.getByTestId("active-filter-chips")).toHaveCount(0);
+  expect(await positions()).toEqual(initial);
+});
+
 test("collapses the contributor picker, a slider and the date field too", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Advanced filters", exact: true }).click();
@@ -495,23 +513,110 @@ for (const width of [1280, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/?q=not-a-real-device&manufacturer=Signify");
     const emptyState = page.getByTestId("library-empty-state");
-    const showAll = emptyState.getByRole("button", { name: "Show all profiles", exact: true });
-    const clearSearch = emptyState.getByRole("button", { name: "Clear search", exact: true });
-    await expect(showAll).toBeVisible();
+    const clearSearch = emptyState.getByRole("button", {
+      name: "Clear search (2 profiles)",
+    });
     await expect(clearSearch).toBeVisible();
-    const recoveryBox = await showAll.boundingBox();
-    const contributionBox = await emptyState
-      .getByRole("heading", { name: "Add this device to the library" })
-      .boundingBox();
-    expect(recoveryBox!.y).toBeLessThan(contributionBox!.y);
+    await expect(page.getByRole("button", { name: "Clear all" })).toHaveCount(1);
     await clearSearch.click();
     await expect(page).toHaveURL("/?manufacturer=Signify");
     await expect(emptyState).toBeHidden();
 
+    await page.goto(
+      "/?q=LCA001&manufacturer=IKEA&deviceType=light&sort=modelId&direction=desc&page=2&pageSize=50",
+    );
+    await emptyState.getByRole("button", { name: "Show 1 match outside IKEA" }).click();
+    await expect(page).toHaveURL(
+      "/?deviceType=light&q=LCA001&pageSize=50&sort=modelId&direction=desc",
+    );
+    await expect(emptyState).toBeHidden();
+    await expect(page.getByText("LCA001", { exact: true }).first()).toBeVisible();
+
     await page.goto("/?manufacturer=Signify&deviceType=smart_switch");
     await expect(clearSearch).toHaveCount(0);
-    await showAll.click();
+    await emptyState.getByRole("button", { name: "Clear all" }).click();
     await expect(page).toHaveURL("/");
     await expect(emptyState).toBeHidden();
+
+    await page.goto("/?q=not-a-real-device&deviceType=fan&createdAfter=2099-01-01");
+    await emptyState.getByRole("button", { name: "Show all profiles" }).click();
+    await expect(page).toHaveURL("/");
+    await expect(emptyState).toBeHidden();
+  });
+}
+
+test("fits the main columns beside the filters and preserves an explicit column choice", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/");
+  const grid = page.getByRole("grid");
+  const aliases = grid.getByRole("columnheader", { name: "Aliases" });
+  const deviceType = grid.getByRole("columnheader", { name: "Device type" });
+  const connectivity = grid.getByRole("columnheader", { name: "Connectivity" });
+  await expect(connectivity).toBeInViewport({ ratio: 1 });
+  await expect(deviceType).toBeVisible();
+  await expect(aliases).toBeHidden();
+  await page.getByRole("button", { name: "Hide filters" }).click();
+  await expect(aliases).toBeVisible();
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await expect(aliases).toBeHidden();
+  await page.getByRole("button", { name: "Show/hide columns" }).click();
+  await page.getByRole("checkbox", { name: "Aliases" }).check();
+  await page.keyboard.press("Escape");
+  await expect(aliases).toBeVisible();
+  await page.reload();
+  await expect(aliases).toBeVisible();
+});
+
+test("restores automatic columns when more space becomes available", async ({ page }) => {
+  await page.goto("/");
+  const grid = page.getByRole("grid");
+  for (const width of [900, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 768 });
+    await expect(grid.getByRole("columnheader", { name: "Connectivity" })).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(grid.getByRole("columnheader", { name: "Aliases" })).toHaveCount(
+      width === 1280 ? 1 : 0,
+    );
+    await expect(grid.getByRole("columnheader", { name: "Device type" })).toHaveCount(
+      width === 900 ? 0 : 1,
+    );
+    expect(
+      await page.getByRole("contentinfo").evaluate((el) => el.getBoundingClientRect().height),
+    ).toBeLessThanOrEqual(56);
+  }
+});
+
+for (const width of [320, 1024]) {
+  test(`keeps a single result free of duplicate controls at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 768 });
+    await page.goto("/?q=LCA001");
+    await expect(page.getByRole("status").filter({ hasText: /1 of 4/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /LCA001/ }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Go to next page" })).toHaveCount(0);
+    await expect(page.getByTestId("active-filter-chips")).toHaveCount(0);
+    await expect(page.getByRole("combobox", { name: "Sort profiles by" })).toHaveCount(0);
+  });
+
+  test(`keeps all footer destinations accessible by keyboard at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 768 });
+    await page.goto("/");
+    const footer = page.getByRole("navigation", { name: "Footer navigation" });
+    const more = footer.getByRole("button", { name: "More links" });
+    const browse = footer.getByRole("link", { name: "Browse profiles" });
+    await expect(footer.getByRole("link")).toHaveCount(5);
+    await more.press("Enter");
+    await expect(footer.getByRole("link")).toHaveCount(13);
+    await expect(browse).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Tab");
+    await expect(browse).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(more).toBeFocused();
+    await more.press("Enter");
+    await footer.getByRole("link", { name: "Developers" }).press("Enter");
+    await expect(page).toHaveURL("/developers");
+    await expect(browse).toBeHidden();
   });
 }

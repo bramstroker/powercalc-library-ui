@@ -31,6 +31,7 @@ export const ContributorTierChip = ({ profileCount }: ContributorTierChipProps) 
   return (
     <Tooltip title={contributorTierRange(definition.tier)} arrow placement="top">
       <Chip
+        component="span"
         size="small"
         variant="outlined"
         icon={<WorkspacePremiumIcon />}

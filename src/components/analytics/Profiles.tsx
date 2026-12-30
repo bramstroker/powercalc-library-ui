@@ -15,7 +15,7 @@ const ProfileStatsGrid = lazy(() =>
 
 const loading = (
   <Box role="status" sx={{ minHeight: 320 }}>
-    Loading profile statistics…
+    Loading profile usage…
   </Box>
 );
 
@@ -28,19 +28,26 @@ export const Profiles = () => {
   return (
     <>
       <AnalyticsHeader
-        title="Profile statistics"
-        description="Profile usage across opted-in Powercalc installations."
+        title="Profile usage"
+        description="Compare the share of installations using each profile. One installation can use several profiles."
         breadcrumbItems={[
           { label: "Home", to: "/" },
           { label: "Analytics", to: "/analytics" },
           { label: "Profiles" },
         ]}
+        filterSection={
+          viewport === "mobile" && (
+            <Button
+              size="small"
+              variant="outlined"
+              sx={{ textTransform: "none" }}
+              onClick={() => setShowTable((current) => !current)}
+            >
+              {showTable ? "Show compact list" : "Show sortable table"}
+            </Button>
+          )
+        }
       />
-      {viewport === "mobile" && (
-        <Button sx={{ mb: 1 }} onClick={() => setShowTable((current) => !current)}>
-          {showTable ? "Show compact list" : "Show sortable table"}
-        </Button>
-      )}
       <Suspense fallback={loading}>
         {viewport === null ? (
           loading

@@ -161,7 +161,7 @@ const RatingStudy = () => (
       the brightness and colour you actually use.
     </p>
     <Link component={RouterLink} to="/compare/smart-bulbs">
-      Compare smart bulbs →
+      Compare smart bulbs in the live library →
     </Link>
     <h2>How we analysed the profiles</h2>
     <p>

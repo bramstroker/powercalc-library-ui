@@ -1,24 +1,22 @@
-import SearchIcon from "@mui/icons-material/Search";
 import {
   Box,
   Button,
   Chip,
   FormControl,
-  InputAdornment,
   InputLabel,
   MenuItem,
-  Paper,
   Select,
-  Stack,
-  TextField,
   Typography,
 } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import type { RefObject } from "react";
 
+import { visuallyHiddenSx } from "../../../utils/accessibility";
 import { CONTRIBUTOR_TIERS } from "../../../utils/contributorTier";
 import { numberFormat } from "../../../utils/formatters";
 import { plural } from "../../../utils/plural";
+import { DirectoryEmpty } from "../../shared/directory/DirectoryEmpty";
+import { directorySortOptions, DirectoryToolbar } from "../../shared/directory/DirectoryToolbar";
 
 import { ContributorCard } from "./ContributorCards";
 import type { ContributorSort, ContributorsViewModel } from "./useContributorsViewModel";
@@ -27,6 +25,7 @@ import { RECENT_ACTIVITY_DAYS } from "./useContributorsViewModel";
 type ContributorDirectoryProps = Pick<
   ContributorsViewModel,
   | "activeOnly"
+  | "resetFilters"
   | "clearActiveFilter"
   | "loadMore"
   | "search"
@@ -40,8 +39,14 @@ type ContributorDirectoryProps = Pick<
   | "visibleCount"
 > & { directoryRef: RefObject<HTMLDivElement | null> };
 
+const tierLabel = (tier: string) => {
+  if (tier === "all") return "All tiers";
+  return tier === CONTRIBUTOR_TIERS[0].tier ? tier : tier + " and up";
+};
+
 export const ContributorDirectory = ({
   activeOnly,
+  resetFilters,
   clearActiveFilter,
   directoryRef,
   loadMore,
@@ -55,101 +60,81 @@ export const ContributorDirectory = ({
   visibleContributors,
   visibleCount,
 }: ContributorDirectoryProps) => (
-  <Box component="section" aria-labelledby="all-contributors-heading">
-    <Typography id="all-contributors-heading" component="h2" variant="h4" sx={{ fontWeight: 750 }}>
+  <Box
+    ref={directoryRef}
+    tabIndex={-1}
+    component="section"
+    aria-labelledby="all-contributors-heading"
+    sx={{ scrollMarginTop: 80 }}
+  >
+    <Typography id="all-contributors-heading" component="h2" sx={visuallyHiddenSx}>
       All contributors
     </Typography>
-    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 2.5 }}>
-      Search the community, or browse by tier, profile count, recent activity, or name.
-    </Typography>
-
-    <Stack
-      direction={{ xs: "column", sm: "row" }}
-      spacing={2}
-      sx={{ alignItems: { sm: "center" }, mb: 1.5 }}
-    >
-      <TextField
-        value={search}
-        onChange={(event) => setSearch(event.target.value)}
-        aria-label="Search contributors"
-        placeholder="Search contributors"
-        size="small"
-        fullWidth
-        slotProps={{
-          input: {
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon fontSize="small" />
-              </InputAdornment>
-            ),
-          },
-        }}
-        sx={{ maxWidth: { sm: 360 } }}
-      />
-      <FormControl size="small" sx={{ minWidth: { sm: 190 } }}>
-        <InputLabel id="contributor-sort-label">Sort by</InputLabel>
-        <Select
-          labelId="contributor-sort-label"
-          value={sort}
-          label="Sort by"
-          onChange={(event) => setSort(event.target.value as ContributorSort)}
-        >
-          <MenuItem value="profiles">Most profiles</MenuItem>
-          <MenuItem value="recent">Recently active</MenuItem>
-          <MenuItem value="name">Name A–Z</MenuItem>
-        </Select>
-      </FormControl>
-      <FormControl size="small" sx={{ minWidth: { sm: 160 } }}>
-        <InputLabel id="contributor-tier-label">Tier</InputLabel>
-        <Select
-          labelId="contributor-tier-label"
-          value={tier ?? "all"}
-          label="Tier"
-          onChange={(event) => setTier(event.target.value === "all" ? null : event.target.value)}
-        >
-          <MenuItem value="all">All tiers</MenuItem>
-          {CONTRIBUTOR_TIERS.map((definition) => (
-            <MenuItem key={definition.tier} value={definition.tier}>
-              {definition.tier}
-              {definition === CONTRIBUTOR_TIERS[0] ? "" : " and up"}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-    </Stack>
-
-    <Stack
-      direction="row"
-      spacing={1}
-      useFlexGap
-      sx={{ alignItems: "center", flexWrap: "wrap", mb: 2 }}
-    >
-      <Typography variant="body2" color="text.secondary" aria-live="polite">
-        {plural(totalMatches, "contributor")}
-      </Typography>
-      {activeOnly && (
-        <Chip
-          size="small"
-          color="primary"
-          variant="outlined"
-          label={`Active in the last ${RECENT_ACTIVITY_DAYS} days`}
-          onDelete={clearActiveFilter}
-        />
-      )}
-    </Stack>
-
+    <DirectoryToolbar<ContributorSort>
+      searchLabel="Search contributors"
+      search={search}
+      onSearch={setSearch}
+      sort={sort}
+      options={[...directorySortOptions, { value: "recent", label: "Recently active" }]}
+      onSort={setSort}
+      filter={
+        <FormControl size="small" fullWidth>
+          <InputLabel id="contributor-tier-label">Tier</InputLabel>
+          <Select
+            labelId="contributor-tier-label"
+            value={tier ?? "all"}
+            renderValue={tierLabel}
+            label="Tier"
+            onChange={(event) => setTier(event.target.value === "all" ? null : event.target.value)}
+          >
+            <MenuItem value="all">All tiers</MenuItem>
+            {CONTRIBUTOR_TIERS.map((definition) => (
+              <MenuItem key={definition.tier} value={definition.tier}>
+                {tierLabel(definition.tier)}
+                <Typography
+                  component="span"
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ ml: 1.5 }}
+                >
+                  {definition.min}+ profiles
+                </Typography>
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      }
+      status={
+        (search || activeOnly || tier) && (
+          <>
+            <span>{plural(totalMatches, "contributor")}</span>
+            {activeOnly && (
+              <Chip
+                size="small"
+                color="primary"
+                variant="outlined"
+                label={`Active in the last ${RECENT_ACTIVITY_DAYS} days`}
+                onClick={clearActiveFilter}
+                onDelete={clearActiveFilter}
+              />
+            )}
+          </>
+        )
+      }
+    />
     {totalMatches === 0 ? (
-      <Paper variant="outlined" sx={{ p: 4, textAlign: "center" }}>
-        <Typography component="h3" variant="h6">
-          No contributors found
-        </Typography>
-        <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-          No names or GitHub handles match &quot;{search}&quot;.
-        </Typography>
-      </Paper>
+      <DirectoryEmpty
+        title="No contributors found"
+        description={
+          search
+            ? `No contributors match "${search}" with these filters.`
+            : "Try another tier or clear the activity filter."
+        }
+        onReset={resetFilters}
+      />
     ) : (
       <>
-        <Grid container spacing={2} ref={directoryRef} data-testid="contributor-directory">
+        <Grid container spacing={2} data-testid="contributor-directory">
           {visibleContributors.map((summary) => (
             <Grid key={summary.author.githubUsername} size={{ xs: 12, sm: 6, md: 4, lg: 3 }}>
               <ContributorCard summary={summary} />
@@ -159,7 +144,7 @@ export const ContributorDirectory = ({
 
         {visibleCount < totalMatches && (
           <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
-            <Button variant="outlined" onClick={loadMore}>
+            <Button variant="outlined" sx={{ textTransform: "none" }} onClick={loadMore}>
               Load more ({numberFormat.format(totalMatches - visibleCount)} to go)
             </Button>
           </Box>

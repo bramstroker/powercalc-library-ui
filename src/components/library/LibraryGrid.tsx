@@ -1,9 +1,10 @@
 import FilterListIcon from "@mui/icons-material/FilterList";
 import ViewColumnIcon from "@mui/icons-material/ViewColumn";
-import { Badge, Box, Button, Drawer, IconButton, Stack, Tooltip, Typography } from "@mui/material";
+import { Badge, Box, Button, Drawer, Stack, Tooltip, Typography } from "@mui/material";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useLibrary } from "../../context/LibraryContext";
+import { useHydratedSearchParams } from "../../hooks/useHydratedSearchParams";
 import { DESKTOP_MEDIA_QUERY, useViewport } from "../../hooks/useIsDesktop";
 import { useLibraryFilters } from "../../hooks/useLibraryFilters";
 import { countActiveFilters } from "../../types/LibraryFilters";
@@ -17,6 +18,8 @@ import {
   DesktopProfilePreview,
   DesktopFilterPanelSkeleton,
 } from "./grid/DesktopLibraryLoadingState";
+import { librarySortModel, sortLibraryRows } from "./librarySort";
+import { MobileLibrarySort } from "./MobileLibrarySort";
 import { LibraryEmptyState } from "./search/LibraryEmptyState";
 import { LibraryIntroduction } from "./search/LibraryIntroduction";
 import { LibrarySearchField } from "./search/LibrarySearchField";
@@ -58,9 +61,23 @@ export const LibraryGrid = () => {
     window.localStorage.setItem(PANEL_COLLAPSED_STORAGE_KEY, String(next));
   }, []);
 
-  const rows = useMemo(() => applyFilters(powerProfiles, filters), [powerProfiles, filters]);
-  // The phone header already contains the query and its clear button.
-  const toolbarFilters = isDesktop ? filters : { ...filters, search: "" };
+  const filtered = useMemo(() => applyFilters(powerProfiles, filters), [powerProfiles, filters]);
+  const [params] = useHydratedSearchParams();
+  const field = params.get("sort");
+  const direction = params.get("direction");
+  // The server can have cached installation counts before the browser has loaded them.
+  // Keep the initial sort options identical until the viewport is known after hydration.
+  const usageAvailable =
+    viewport !== null && filtered.every((row) => row.usageStats.available !== false);
+  // A new model reference resets DataGrid pagination, even if only the page changed.
+  const sortModel = useMemo(
+    () => librarySortModel(field, direction, usageAvailable),
+    [field, direction, usageAvailable],
+  );
+  const rows = useMemo(() => sortLibraryRows(filtered, sortModel), [filtered, sortModel]);
+
+  // The search field already shows the query and has its own clear button.
+  const toolbarFilters = { ...filters, search: "" };
   const activeCount = countActiveFilters(toolbarFilters);
 
   const filterPanel = (
@@ -74,6 +91,7 @@ export const LibraryGrid = () => {
       <FilterPanel
         profiles={powerProfiles}
         filters={filters}
+        showClearAll={!isDesktop || rows.length > 0}
         onCollapse={isDesktop ? () => setCollapsedPersisted(true) : undefined}
         onClose={isDesktop ? undefined : () => setDrawerOpen(false)}
         {...actions}
@@ -126,6 +144,7 @@ export const LibraryGrid = () => {
           >
             <Button
               size="small"
+              sx={{ textTransform: "none", minHeight: 36 }}
               startIcon={<FilterListIcon />}
               onClick={() => {
                 if (isDesktop) {
@@ -138,6 +157,10 @@ export const LibraryGrid = () => {
               Filters
             </Button>
           </Badge>
+
+          {!isDesktop && rows.length > 1 && (
+            <MobileLibrarySort model={sortModel} usageAvailable={usageAvailable} />
+          )}
 
           {rows.length > 0 && activeCount > 0 && (
             <Box
@@ -167,16 +190,23 @@ export const LibraryGrid = () => {
               : `${rows.length} of ${powerProfiles.length} results`}
           </Typography>
 
-          <Tooltip title="Show/hide columns">
-            <IconButton
-              size="small"
-              aria-label="Show/hide columns"
-              onClick={() => showColumnsRef.current?.()}
-              sx={{ display: { xs: "none", md: "inline-flex" } }}
-            >
-              <ViewColumnIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
+          {rows.length > 0 && (
+            <Tooltip title="Show/hide columns">
+              <Button
+                size="small"
+                startIcon={<ViewColumnIcon fontSize="small" />}
+                aria-label="Show/hide columns"
+                onClick={() => showColumnsRef.current?.()}
+                sx={{
+                  display: { xs: "none", md: "inline-flex" },
+                  textTransform: "none",
+                  color: "text.secondary",
+                }}
+              >
+                Columns
+              </Button>
+            </Tooltip>
+          )}
         </Stack>
 
         <Box sx={{ gridColumn: 1, gridRow: "1 / 3", display: "flex", minHeight: 0 }}>
@@ -242,7 +272,7 @@ export const LibraryGrid = () => {
           sx={{ gridColumn: 2, gridRow: 2, minWidth: 0, display: "flex", flexDirection: "column" }}
         >
           {rows.length === 0 ? (
-            <LibraryEmptyState filters={filters} {...actions} />
+            <LibraryEmptyState profiles={powerProfiles} filters={filters} {...actions} />
           ) : (
             <>
               {/* Both viewport slots exist in the prerender and CSS selects the right one
@@ -251,7 +281,13 @@ export const LibraryGrid = () => {
               <Box sx={{ display: { xs: "none", md: "flex" }, flex: 1, minHeight: 0 }}>
                 {isDesktop ? (
                   <Suspense fallback={<DesktopProfilePreview rows={rows} />}>
-                    <DesktopLibraryDataGrid rows={rows} showColumnsRef={showColumnsRef} />
+                    <DesktopLibraryDataGrid
+                      panelOpen={!collapsed}
+                      rows={rows}
+                      sortModel={sortModel}
+                      usageAvailable={usageAvailable}
+                      showColumnsRef={showColumnsRef}
+                    />
                   </Suspense>
                 ) : (
                   viewport === null && <DesktopProfilePreview rows={rows} />

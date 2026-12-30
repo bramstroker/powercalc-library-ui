@@ -3,8 +3,8 @@ import { useNavigate } from "react-router";
 
 import { LibrarySearchField } from "../library/search/LibrarySearchField";
 
-export const GlobalProfileSearch = () => {
-  const [search, setSearch] = useState("");
+export const GlobalProfileSearch = ({ initialSearch = "" }: { initialSearch?: string }) => {
+  const [search, setSearch] = useState(initialSearch);
   const navigate = useNavigate();
 
   return (

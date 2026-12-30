@@ -40,8 +40,9 @@ const timedSearch = async (page: Page, label: string, term: string) => {
   // Measure input-to-painted-results in the browser. Node-side assertion retries and transport
   // latency must not become part of the user's search latency on a busy CI runner.
   await page.evaluate((query) => {
-    const paginationSelector = ".MuiTablePagination-displayedRows";
-    const previous = document.querySelector(paginationSelector)?.textContent;
+    // Single-page searches can remove pagination. The live count still tracks every result set.
+    const countSelector = '#main-content [role="status"][aria-live="polite"]';
+    const previous = document.querySelector(countSelector)?.textContent;
     const input = document.querySelector('input[aria-label="Search all profiles"]');
     const main = document.querySelector("#main-content");
     if (!previous || !input || !main) throw new Error("Catalogue is not ready for search timing");
@@ -52,7 +53,7 @@ const timedSearch = async (page: Page, label: string, term: string) => {
         const started = performance.now();
         let painting = false;
         const observer = new MutationObserver(() => {
-          const current = document.querySelector(paginationSelector)?.textContent;
+          const current = document.querySelector(countSelector)?.textContent;
           if (
             painting ||
             !current ||

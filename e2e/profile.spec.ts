@@ -135,12 +135,26 @@ test("shares the graph file list and loads JSON only on demand", async ({ page }
 
   await page.getByRole("tab", { name: "JSON" }).click();
   await expect(page.getByRole("tabpanel").getByText(/"calculation_strategy": "lut"/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Try a device API request" })).toHaveAttribute(
+    "href",
+    "/developers#api-examples",
+  );
   expect(profileJsonRequests).toBe(1);
   await expect.poll(() => downloadRequests).toBe(1);
 
   await page.getByRole("tab", { name: "Graphs" }).click();
   await expect(page.getByText("No graphs are available for this profile.")).toBeVisible();
   expect(downloadRequests).toBe(1);
+});
+
+test("takes a mobile reader from the raw profile to the interactive API examples", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto("/profiles/signify/lca001?tab=json");
+  await page.getByRole("link", { name: "Try a device API request" }).click();
+  await expect(page).toHaveURL("/developers#api-examples");
+  await expect(page.getByRole("heading", { name: "Try a request" })).toBeInViewport();
 });
 
 test("shows the usage stats loaded from the analytics endpoint", async ({ page }) => {
@@ -471,6 +485,11 @@ test("renders an error page for an unknown profile", async ({ page }) => {
   await expect(page.getByText("Page not found")).toBeVisible();
   await expect(page.getByText("404 Not Found")).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, follow");
+  await expect(page.getByRole("textbox", { name: "Search all profiles" })).toHaveValue(
+    "does-not-exist",
+  );
+  await page.getByRole("link", { name: /Search for “does-not-exist”/ }).click();
+  await expect(page).toHaveURL("/?q=does-not-exist");
 });
 
 test("shows the device metadata a contributor filled in", async ({ page }) => {

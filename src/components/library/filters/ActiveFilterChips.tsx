@@ -13,9 +13,10 @@ import { facetValueLabel } from "../../../utils/facetValueLabel";
 
 export type ActiveFilterChipsProps = Pick<
   LibraryFilterActions,
-  "removeFacetValue" | "setRange" | "setDate" | "setSearch" | "clearAll"
+  "removeFacetValue" | "setRange" | "setDate" | "setSearch"
 > & {
   filters: LibraryFilters;
+  clearAll?: LibraryFilterActions["clearAll"];
 };
 
 export const ActiveFilterChips = ({
@@ -34,7 +35,13 @@ export const ActiveFilterChips = ({
   return (
     <Box
       data-testid="active-filter-chips"
-      sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1 }}
+      sx={{
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        gap: 1,
+        "& .MuiChip-root": { maxWidth: "100%" },
+      }}
     >
       {filters.search && (
         <Chip
@@ -86,7 +93,7 @@ export const ActiveFilterChips = ({
         />
       )}
 
-      {activeCount > 1 && (
+      {activeCount > 1 && clearAll && (
         <Button size="small" color="inherit" onClick={clearAll}>
           Clear all
         </Button>

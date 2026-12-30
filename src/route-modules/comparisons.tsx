@@ -1,9 +1,8 @@
-import { Box, Link, Typography } from "@mui/material";
+import { Box, Link, Stack, Typography } from "@mui/material";
 import { Link as RouterLink, type MetaFunction } from "react-router";
 
 import { PageBreadcrumbs } from "../components/shared/PageBreadcrumbs";
 import { comparisons } from "../config/comparisons.mjs";
-import { studies, studyDate } from "../config/research.mjs";
 import { SITE_URL } from "../config/site";
 import { breadcrumbStructuredData } from "../seo/breadcrumbs";
 import { createPageMeta } from "../seo/meta";
@@ -14,13 +13,34 @@ const description =
   "Compare annual electricity use and cost for smart plugs, lighting, speakers, soundbars, relays, network devices and robot vacuums using Powercalc community measurements.";
 const breadcrumbs = [{ label: "Home", to: "/" }, { label: "Comparisons" }];
 const entries = Object.entries(comparisons);
-const sections = new Set(entries.map(([, item]) => item.section));
+const sections = [
+  {
+    id: "switches",
+    label: "Plugs & switches",
+    section: comparisons["smart-plugs"].section,
+  },
+  {
+    id: "lighting",
+    label: "Lighting",
+    section: comparisons["smart-bulbs"].section,
+  },
+  {
+    id: "audio",
+    label: "Speakers",
+    section: comparisons.soundbars.section,
+  },
+  { id: "other", label: "Network & appliances", section: comparisons["network-devices"].section },
+];
 
 export const meta: MetaFunction = () =>
   createPageMeta({ path: "/compare", title, titleSuffix: "Powercalc", description });
 
 const Comparisons = () => {
-  const grid = { display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2 };
+  const grid = {
+    display: "grid",
+    gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+    gap: { xs: 1, md: 2 },
+  };
   return (
     <>
       <StructuredData
@@ -47,32 +67,39 @@ const Comparisons = () => {
       >
         {title}
       </Typography>
-      <Typography sx={{ mt: 1, mb: 3 }} color="text.secondary">
-        Choose a comparison and enter your electricity price to see annual costs for each model.
+      <Typography sx={{ mt: 1 }} color="text.secondary">
+        Compare models in the current library. Enter your electricity price to see annual costs.
       </Typography>
-      <Box sx={grid}>
-        {[studies.bulbs, studies.plugs].map(({ path, title: heading, description, published }) => (
+      <Stack
+        component="nav"
+        aria-label="Device groups"
+        direction="row"
+        sx={{ mt: 1.5, flexWrap: "wrap", gap: 1 }}
+      >
+        {sections.map(({ id, label }) => (
           <Link
-            key={path}
-            component={RouterLink}
-            to={path}
+            key={id}
+            href={`#${id}`}
+            variant="body2"
             underline="hover"
-            sx={{ p: 3, bgcolor: "#364793", color: "#fff", borderRadius: 2 }}
+            sx={{ px: 1.5, py: 1, bgcolor: "action.hover", borderRadius: 5, fontWeight: 600 }}
           >
-            <Typography variant="overline">Research · {studyDate(published)}</Typography>
-            <Typography component="h2" variant="h5" sx={{ fontWeight: 700 }}>
-              {heading}
-            </Typography>
-            <Typography sx={{ mt: 1 }}>{description} →</Typography>
+            {label}
           </Link>
         ))}
-      </Box>
-      <Link component={RouterLink} to="/research" sx={{ display: "inline-block", mt: 2 }}>
-        All research and datasets →
-      </Link>
-      {[...sections].map((section) => (
-        <Box component="section" key={section} sx={{ mt: 4 }}>
-          <Typography component="h2" variant="h5" sx={{ fontWeight: 700, mb: 2 }}>
+      </Stack>
+      {sections.map(({ id, section }) => (
+        <Box
+          component="section"
+          id={id}
+          key={section}
+          sx={{ mt: { xs: 2.5, md: 4 }, scrollMarginTop: "80px" }}
+        >
+          <Typography
+            component="h2"
+            variant="h5"
+            sx={{ fontWeight: 700, fontSize: { xs: "1.25rem", md: "1.5rem" }, mb: 1.5 }}
+          >
             {section}
           </Typography>
           <Box sx={grid}>
@@ -85,7 +112,7 @@ const Comparisons = () => {
                   to={"/compare/" + group}
                   underline="none"
                   sx={{
-                    p: 3,
+                    p: { xs: 1.5, md: 2.5 },
                     border: 1,
                     borderRadius: 2,
                     color: "text.primary",
@@ -93,10 +120,16 @@ const Comparisons = () => {
                     "&:hover": { borderColor: "primary.main", bgcolor: "action.hover" },
                   }}
                 >
-                  <Typography component="h3" variant="h6" sx={{ fontWeight: 700 }}>
-                    {item.title} →
+                  <Typography
+                    component="h3"
+                    variant="h6"
+                    sx={{ fontWeight: 700, fontSize: { xs: "1rem", md: "1.25rem" } }}
+                  >
+                    {item.title}&nbsp;→
                   </Typography>
-                  <Typography sx={{ mt: 1, color: "text.secondary" }}>
+                  <Typography
+                    sx={{ mt: 1, color: "text.secondary", display: { xs: "none", md: "block" } }}
+                  >
                     {item.description}
                   </Typography>
                 </Link>

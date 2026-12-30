@@ -9,7 +9,7 @@ export const links: LinksFunction = () => libraryPreloadLinks;
 export const meta: MetaFunction = () =>
   createPageMeta({
     path: "/statistics/top-device-types",
-    title: "Top Most Common Device Types",
+    title: "Top device types",
     description: "Which device types are best covered by the Powercalc profile library.",
   });
 

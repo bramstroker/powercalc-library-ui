@@ -40,6 +40,11 @@ const renderCard = (profile: PowerProfile) =>
   );
 
 describe("ProfileCard", () => {
+  it("only shows the model once when it is also the profile name", () => {
+    renderCard(createProfile({ name: "T8410" }));
+    expect(screen.getAllByText("T8410")).toHaveLength(1);
+  });
+
   it("omits the power chip when no power figure is known", () => {
     renderCard(createProfile());
 

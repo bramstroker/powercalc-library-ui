@@ -115,13 +115,13 @@ describe("Contributors", () => {
 
   afterEach(cleanup);
 
-  it("leads with deduplicated recent activity and community actions", () => {
+  it("shows deduplicated recent activity and community actions", () => {
     renderPage();
 
     expect(screen.getByText("profiles added")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "2 active contributors" }),
-    ).toHaveAccessibleDescription("show them all in the directory");
+      screen.getByRole("button", { name: "2 active contributors Show all" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Contribute a profile" })).toHaveAttribute(
       "href",
       "/contribute",
@@ -148,7 +148,7 @@ describe("Contributors", () => {
     renderPage();
 
     // Recent activity already answers "who contributed lately"; repeating that order here made
-    // the first directory cards a copy of the section above them.
+    // the first directory cards a copy of the activity section.
     expect(directoryNames()).toEqual([
       expect.stringContaining("Ada Lovelace"),
       expect.stringContaining("Bob Builder"),
@@ -160,7 +160,7 @@ describe("Contributors", () => {
     renderPage();
 
     fireEvent.change(screen.getByPlaceholderText("Search contributors"), {
-      target: { value: "charlie-handle" },
+      target: { value: "@charlie-handle" },
     });
 
     expect(screen.getByText("1 contributor")).toBeInTheDocument();
@@ -247,9 +247,11 @@ describe("Contributors", () => {
   });
 
   it("opens the directory on the active contributors behind the metric tile", () => {
-    renderPage();
+    renderPage("/contributors?q=ada&tier=Watt");
 
-    fireEvent.click(screen.getByRole("button", { name: "2 active contributors" }));
+    fireEvent.click(screen.getByRole("button", { name: "2 active contributors Show all" }));
+    expect(currentSearch).not.toContain("tier=");
+    expect(currentSearch).not.toContain("q=");
 
     expect(currentSearch).toContain("active=1");
     expect(screen.getByText("2 contributors")).toBeInTheDocument();
@@ -259,7 +261,8 @@ describe("Contributors", () => {
     ]);
 
     fireEvent.click(screen.getByRole("button", { name: /Active in the last 90 days/ }));
-    expect(screen.getByText("3 contributors")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(directoryNames()).toHaveLength(3);
   });
 
   it("filters the directory by tier", () => {
@@ -279,7 +282,7 @@ describe("Contributors", () => {
     renderPage();
 
     fireEvent.mouseDown(screen.getByLabelText("Tier"));
-    fireEvent.click(screen.getByRole("option", { name: "Watt and up" }));
+    fireEvent.click(screen.getByRole("option", { name: /Watt and up.*3\+ profiles/ }));
 
     expect(currentSearch).toContain("tier=Watt");
     expect(directoryNames()).toEqual([expect.stringContaining("Dana")]);

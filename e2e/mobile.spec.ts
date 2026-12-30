@@ -15,10 +15,41 @@ test("renders the results as cards instead of a table", async ({ page }) => {
 
   await expect(page.getByTestId("library-card-list")).toBeVisible();
   await expect(page.getByRole("grid")).toBeHidden();
+  await expect(page.getByRole("textbox", { name: "Search all profiles" })).toHaveAttribute(
+    "placeholder",
+    "Search",
+  );
 
   await expect(page.getByRole("heading", { name: "LCA001", level: 2 })).toBeVisible();
   await expect(page.getByText("Hue White and Color Ambiance A60")).toBeVisible();
   await expect(page.getByTestId("library-card-list").locator("ul > :not(li)")).toHaveCount(0);
+});
+
+test("restores installation sorting without rebuilding the page on reload", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const sort = page.getByRole("combobox", { name: "Sort profiles by" });
+  await page.goto("/?sort=installationCount&direction=desc");
+  await expect(sort).toHaveValue("installationCount");
+  const response = await page.reload();
+  await expect(sort).toHaveValue("installationCount");
+  expect(await response?.text()).not.toContain('value="installationCount"');
+  expect(errors).toEqual([]);
+});
+
+test("changes a shared sort without losing filters on a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/?deviceType=light&sort=modelId&direction=desc");
+  const sort = page.getByRole("combobox", { name: "Sort profiles by" });
+  await expect(sort).toHaveValue("modelId");
+  const cards = page.getByTestId("library-card-list").getByRole("heading", { level: 2 });
+  await expect(cards).toHaveText(["LED1836G9", "LCT010", "LCA001"]);
+  await sort.selectOption("calculationStrategy");
+  await expect(page).toHaveURL("/?deviceType=light&sort=calculationStrategy&direction=asc");
+  await expect(page.getByText("3 of 4 results", { exact: true })).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await sort.selectOption("");
+  await expect(page).toHaveURL("/?deviceType=light");
 });
 
 test("keeps the result count visible alongside a long search and two filters", async ({ page }) => {
@@ -68,11 +99,9 @@ test("keeps zero-result recovery actions usable", async ({ page }) => {
 
   const emptyState = page.getByTestId("library-empty-state");
   await expect(emptyState.getByRole("heading", { name: "No matching profiles" })).toBeVisible();
-  await expect(
-    emptyState.getByRole("button", { name: "Search without manufacturer" }),
-  ).toBeVisible();
+  await expect(emptyState.getByRole("button", { name: "Clear search (2 profiles)" })).toBeVisible();
   await expect(emptyState.getByRole("link", { name: "Measure and contribute" })).toBeVisible();
-  await expect(emptyState.getByRole("link", { name: "Ask the community instead" })).toBeVisible();
+  await expect(emptyState.locator('a[href*="request-light-models"]')).toHaveCount(0);
 
   const { scrollWidth, clientWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -111,7 +140,9 @@ test("does not scroll sideways", async ({ page }) => {
 
 test("keeps time-series controls and charts within the phone viewport", async ({ page }) => {
   await page.goto("/analytics/time-series");
-  await expect(page.getByRole("heading", { name: "Install Date", level: 1 })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "New installations over time", level: 1 }),
+  ).toBeVisible();
 
   const layout = await page.evaluate(() => {
     const clientWidth = document.documentElement.clientWidth;

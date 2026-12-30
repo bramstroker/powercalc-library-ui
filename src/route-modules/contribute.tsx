@@ -6,9 +6,9 @@ import { createPageMeta } from "../seo/meta";
 export const meta: MetaFunction = () =>
   createPageMeta({
     path: "/contribute",
-    title: "Contribute or request a device",
+    title: "Contribute a device profile",
     description:
-      "Measure a device you own and contribute its power profile to Powercalc, or ask the community for help with an exact model.",
+      "Measure a device you own and contribute its power profile to Powercalc, or request a light profile for your exact model.",
   });
 
 export default Contribute;

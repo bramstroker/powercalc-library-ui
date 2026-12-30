@@ -8,6 +8,13 @@ import { TopCountriesList } from "./TopCountriesList";
 afterEach(cleanup);
 
 describe("TopCountriesList", () => {
+  it("does not attribute missing data to other countries", () => {
+    render(<TopCountriesList data={[]} limit={10} />);
+    expect(screen.getByText("No country data available.")).toBeVisible();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "View all" })).not.toBeInTheDocument();
+  });
+
   it("loads country flags lazily at low priority", () => {
     const data: CountryStats[] = [
       {
@@ -25,6 +32,9 @@ describe("TopCountriesList", () => {
     const { container } = render(<TopCountriesList data={data} limit={2} />);
     const flags = container.querySelectorAll("img");
 
+    expect(
+      screen.getByRole("progressbar", { name: "Netherlands share of installations" }),
+    ).toHaveAttribute("aria-valuenow", "60");
     expect(flags).toHaveLength(2);
     for (const flag of flags) {
       expect(flag).toHaveAttribute("loading", "lazy");

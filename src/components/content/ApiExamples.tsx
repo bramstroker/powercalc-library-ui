@@ -97,6 +97,7 @@ export const ApiExamples = () => {
   return (
     <Box
       component="section"
+      id="api-examples"
       aria-label="API examples"
       sx={{
         display: "grid",

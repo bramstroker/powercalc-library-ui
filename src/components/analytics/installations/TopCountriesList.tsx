@@ -40,29 +40,35 @@ export const TopCountriesList = ({ data, limit }: Props) => {
 
   return (
     <>
-      <Card
-        variant="elevation"
-        sx={{ display: "flex", flexDirection: "column", gap: "8px", flexGrow: 1 }}
-      >
-        <CardContent>
+      <Card variant="outlined" sx={{ borderRadius: 2, height: "100%" }}>
+        <CardContent sx={{ "&:last-child": { pb: 1 } }}>
           <Stack
             direction="row"
-            sx={{ justifyContent: "space-between", alignItems: "center", mb: 1 }}
+            sx={{ justifyContent: "space-between", alignItems: "center", gap: 1, mb: 1 }}
           >
-            <Typography variant="h6" gutterBottom>
-              Users by country
+            <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>
+              Installations by country
             </Typography>
-            <Button
-              variant="text"
-              size="small"
-              onClick={handleOpenPopup}
-              sx={{ textTransform: "none" }}
-            >
-              View all
-            </Button>
+            {data.length > 0 && (
+              <Button
+                variant="text"
+                size="small"
+                onClick={handleOpenPopup}
+                sx={{ textTransform: "none", flexShrink: 0 }}
+              >
+                View all
+              </Button>
+            )}
           </Stack>
-          {topX.map((country, index) => (
-            <Stack key={index} direction="row" sx={{ alignItems: "center", gap: 2, pb: 2 }}>
+          {!data.length && (
+            <Typography color="text.secondary">No country data available.</Typography>
+          )}
+          {topX.map((country) => (
+            <Stack
+              key={country.country_code}
+              direction="row"
+              sx={{ alignItems: "center", gap: 1.5, pb: 1.25 }}
+            >
               <Avatar
                 sx={{
                   width: 24,
@@ -85,7 +91,7 @@ export const TopCountriesList = ({ data, limit }: Props) => {
                   }}
                 />
               </Avatar>
-              <Stack sx={{ gap: 1, flexGrow: 1 }}>
+              <Stack sx={{ gap: 0.5, flexGrow: 1 }}>
                 <Stack
                   direction="row"
                   sx={{
@@ -103,7 +109,7 @@ export const TopCountriesList = ({ data, limit }: Props) => {
                 </Stack>
                 <LinearProgress
                   variant="determinate"
-                  aria-label="Number of users by country"
+                  aria-label={`${formatCountryName(country.country_code)} share of installations`}
                   value={country.percentage}
                 />
               </Stack>
@@ -111,10 +117,10 @@ export const TopCountriesList = ({ data, limit }: Props) => {
           ))}
 
           {/* Other entry for remaining percentage */}
-          {remainingPercentage > 0 && (
-            <Stack direction="row" sx={{ alignItems: "center", gap: 2, pb: 2 }}>
-              <div style={{ width: "1.25em", height: "1.25em" }} />
-              <Stack sx={{ gap: 1, flexGrow: 1 }}>
+          {data.length > 0 && remainingPercentage >= 0.005 && (
+            <Stack direction="row" sx={{ alignItems: "center", gap: 1.5, pb: 1.25 }}>
+              <div style={{ width: 24, height: 24 }} />
+              <Stack sx={{ gap: 0.5, flexGrow: 1 }}>
                 <Stack
                   direction="row"
                   sx={{
@@ -132,7 +138,7 @@ export const TopCountriesList = ({ data, limit }: Props) => {
                 </Stack>
                 <LinearProgress
                   variant="determinate"
-                  aria-label="Number of users from other countries"
+                  aria-label="Share of installations in other countries"
                   value={remainingPercentage}
                 />
               </Stack>

@@ -17,7 +17,7 @@ export const ProfileStatsList = ({ rows, manufacturers }: Props) => {
   const ranked = useMemo(() => rows.toSorted((a, b) => b.percentage - a.percentage), [rows]);
   const start = page * pageSize;
 
-  if (!rows.length) return <Typography>No profile statistics available.</Typography>;
+  if (!rows.length) return <Typography>No profile usage data available.</Typography>;
 
   return (
     <>
@@ -39,17 +39,19 @@ export const ProfileStatsList = ({ rows, manufacturers }: Props) => {
           </ListItem>
         ))}
       </List>
-      <TablePagination
-        component="div"
-        count={rows.length}
-        page={page}
-        rowsPerPage={pageSize}
-        rowsPerPageOptions={[pageSize]}
-        onPageChange={(_, next) => {
-          setPagination({ page: next, pageSize });
-          window.scrollTo({ top: 0 });
-        }}
-      />
+      {rows.length > pageSize && (
+        <TablePagination
+          component="div"
+          count={rows.length}
+          page={page}
+          rowsPerPage={pageSize}
+          rowsPerPageOptions={[pageSize]}
+          onPageChange={(_, next) => {
+            setPagination({ page: next, pageSize });
+            window.scrollTo({ top: 0 });
+          }}
+        />
+      )}
     </>
   );
 };

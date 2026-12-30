@@ -1,5 +1,5 @@
 import { Box, Container } from "@mui/material";
-import { Outlet } from "react-router";
+import { Outlet, useMatch } from "react-router";
 
 import { AppBoundary } from "../components/app/AppBoundary";
 import { Footer } from "../components/app/Footer";
@@ -13,12 +13,14 @@ export const DefaultPageLayout = () => {
   // fallback inline with the real page in a trailing `<div hidden>` for a `$RC` script to swap in —
   // so anything that does not run JavaScript sees only this spinner.
   const isChangingPage = useIsChangingPage();
+  const profile = useMatch("/profiles/:manufacturer/:model");
+  const comparison = useMatch("/compare/:group");
 
   return (
     <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <ScrollToTop />
 
-      <Header />
+      <Header showCurrency={Boolean(profile || comparison)} />
 
       <Container id="main-content" component="main" maxWidth="lg" sx={{ mt: 4, mb: 4, flex: 1 }}>
         <AppBoundary>{isChangingPage ? <PageSpinner /> : <Outlet />}</AppBoundary>

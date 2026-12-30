@@ -5,7 +5,6 @@ import {
   Box,
   Button,
   ButtonGroup,
-  Divider,
   FormControl,
   InputLabel,
   MenuItem,
@@ -46,12 +45,29 @@ interface MetricOption {
 const METRIC_OPTIONS: MetricOption[] = [
   {
     value: "optin_date",
-    label: "Opt-in Date",
-    description: "Number of installations that have opted in to analytics.",
+    label: "New opt-ins",
+    description: "Grouped by the date each installation first reported to Powercalc (UTC).",
   },
-  { value: "install_date", label: "Install Date", description: "Number of new installations." },
-  { value: "sensors", label: "Sensors", description: "Number of sensors created." },
+  {
+    value: "install_date",
+    label: "New installations",
+    description: "Grouped by the date Powercalc was installed (UTC).",
+  },
+  {
+    value: "sensors",
+    label: "Net sensor change",
+    description:
+      "Change in the reported sensor total per period (UTC). A negative value means fewer sensors were reported.",
+  },
 ];
+
+const dateFieldSx = {
+  "& input": {
+    px: { xs: 0.75, sm: 1.75 },
+    fontSize: { xs: "0.875rem", sm: "1rem" },
+    height: "23px",
+  },
+};
 
 export const TimeSeries = () => {
   const [selectedGrouping, setSelectedGrouping] = useState<Grouping>(Grouping.Day);
@@ -71,10 +87,6 @@ export const TimeSeries = () => {
 
   const handleMetricChange = (event: SelectChangeEvent) => {
     setSelectedMetric(event.target.value);
-  };
-
-  const handleChartTypeChange = (newChartType: ChartType) => {
-    setChartType(newChartType);
   };
 
   const handleStartDateChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -109,16 +121,14 @@ export const TimeSeries = () => {
       sx={{
         display: "grid",
         gridTemplateColumns: {
-          xs: "minmax(0, 1fr)",
-          sm: "repeat(2, minmax(0, 1fr))",
-          lg: "150px 110px 150px 150px auto",
+          xs: "repeat(2,minmax(0,1fr))",
+          md: "minmax(205px, 1.5fr) minmax(114px, 1fr) auto repeat(2, minmax(154px, 1fr))",
         },
-        gap: 2,
-        width: { xs: "100%", lg: "auto" },
-        alignItems: "start",
+        gap: 1.5,
+        alignItems: "stretch",
       }}
     >
-      <FormControl sx={{ minWidth: 0 }}>
+      <FormControl size="small" sx={{ minWidth: 0, gridColumn: { xs: "1 / -1", md: "auto" } }}>
         <InputLabel id="metric-select-label">Metric</InputLabel>
         <Select
           labelId="metric-select-label"
@@ -134,7 +144,7 @@ export const TimeSeries = () => {
         </Select>
       </FormControl>
 
-      <FormControl sx={{ minWidth: 0 }}>
+      <FormControl size="small" sx={{ minWidth: 0 }}>
         <InputLabel id="grouping-select-label">Grouping</InputLabel>
         <Select
           labelId="grouping-select-label"
@@ -150,9 +160,34 @@ export const TimeSeries = () => {
         </Select>
       </FormControl>
 
+      <ButtonGroup
+        variant="outlined"
+        aria-label="Chart type selection"
+        sx={{ minHeight: 40, "& .MuiButton-root": { flex: 1 } }}
+      >
+        <Button
+          aria-pressed={chartType === "line"}
+          onClick={() => setChartType("line")}
+          variant={chartType === "line" ? "contained" : "outlined"}
+          aria-label="Line chart"
+        >
+          <ShowChartIcon />
+        </Button>
+        <Button
+          aria-pressed={chartType === "bar"}
+          onClick={() => setChartType("bar")}
+          variant={chartType === "bar" ? "contained" : "outlined"}
+          aria-label="Bar chart"
+        >
+          <BarChartIcon />
+        </Button>
+      </ButtonGroup>
+
       <TextField
+        size="small"
         label="From"
         type="date"
+        sx={dateFieldSx}
         value={startDate.toISOString().split("T")[0]}
         onChange={handleStartDateChange}
         slotProps={{
@@ -162,8 +197,10 @@ export const TimeSeries = () => {
       />
 
       <TextField
+        size="small"
         label="To"
         type="date"
+        sx={dateFieldSx}
         value={endDate.toISOString().split("T")[0]}
         onChange={handleEndDateChange}
         slotProps={{
@@ -171,28 +208,6 @@ export const TimeSeries = () => {
           inputLabel: { shrink: true },
         }}
       />
-
-      <ButtonGroup
-        variant="outlined"
-        aria-label="Chart type selection"
-        sx={{ width: { xs: "100%", lg: "auto" }, "& .MuiButton-root": { flex: 1 } }}
-      >
-        <Button
-          onClick={() => handleChartTypeChange("line")}
-          variant={chartType === "line" ? "contained" : "outlined"}
-          aria-label="Line chart"
-        >
-          <ShowChartIcon />
-        </Button>
-        <Divider orientation="vertical" flexItem />
-        <Button
-          onClick={() => handleChartTypeChange("bar")}
-          variant={chartType === "bar" ? "contained" : "outlined"}
-          aria-label="Bar chart"
-        >
-          <BarChartIcon />
-        </Button>
-      </ButtonGroup>
     </Box>
   );
 
@@ -204,17 +219,17 @@ export const TimeSeries = () => {
   return (
     <>
       <AnalyticsHeader
-        title={metricOption.label}
+        title={`${metricOption.label} over time`}
         description={metricOption.description ?? ""}
         breadcrumbItems={[
           { label: "Home", to: "/" },
           { label: "Analytics", to: "/analytics" },
           { label: "Usage over time" },
         ]}
-        filterSection={filterControls}
       />
+      {filterControls}
 
-      <Box sx={{ mt: 4, mb: 4 }}>
+      <Box sx={{ mt: 2, mb: 2 }}>
         {chartData.length > 0 ? (
           <TimeSeriesChart
             series={chartData}
@@ -223,7 +238,9 @@ export const TimeSeries = () => {
             grouping={selectedGrouping}
           />
         ) : (
-          <Box sx={{ textAlign: "center", p: 4 }}>Loading data...</Box>
+          <Box sx={{ textAlign: "center", p: 4 }}>
+            No data for this period. Try a different date range.
+          </Box>
         )}
       </Box>
     </>

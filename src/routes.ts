@@ -30,6 +30,7 @@ export default [
     route("contributors", "./route-modules/contributors.tsx"),
     route("contributors/:authorName", "./route-modules/author.tsx"),
     route("contribute", "./route-modules/contribute.tsx"),
+    route("style-guide", "./route-modules/style-guide.tsx"),
     route("developers", "./route-modules/developers.tsx"),
     route("about", "./route-modules/about.tsx"),
     route("measurement-quality", "./route-modules/measurement-quality.tsx"),

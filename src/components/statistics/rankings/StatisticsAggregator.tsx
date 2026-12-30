@@ -12,6 +12,7 @@ type StatItem = {
 
 type StatisticsAggregatorProps = {
   title: string;
+  note?: string;
   breadcrumbLabel: string;
   nameColumnLabel: string;
   propertyPath: string | string[];
@@ -21,6 +22,7 @@ type StatisticsAggregatorProps = {
 
 export const StatisticsAggregator = ({
   title,
+  note,
   breadcrumbLabel,
   nameColumnLabel,
   propertyPath,
@@ -72,7 +74,8 @@ export const StatisticsAggregator = ({
 
   return (
     <StatisticsDisplay
-      title={title.replace(/Top \d+/, `Top ${resultsCount}`)}
+      title={title}
+      note={note}
       breadcrumbLabel={breadcrumbLabel}
       items={items.slice(0, resultsCount)}
       totalItems={totalProfiles}

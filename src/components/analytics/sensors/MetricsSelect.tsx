@@ -9,9 +9,9 @@ export interface MetricOption {
 }
 
 export const DEFAULT_METRIC_OPTIONS: ReadonlyArray<MetricOption> = [
-  { label: "Total Count", value: "count" },
-  { label: "Installation Count", value: "installation_count" },
-  { label: "Percentage", value: "percentage" },
+  { label: "Sensors", value: "count" },
+  { label: "Installations", value: "installation_count" },
+  { label: "Share of installations", value: "percentage" },
 ];
 
 export interface MetricsSelectProps {
@@ -27,7 +27,7 @@ export const MetricsSelect = ({
   value,
   onChange,
   options = DEFAULT_METRIC_OPTIONS,
-  formControlProps = { sx: { minWidth: 200 } },
+  formControlProps = { size: "small", sx: { minWidth: 220 } },
   selectProps,
   label = "Metric",
 }: MetricsSelectProps) => {

@@ -3,9 +3,10 @@ import { StatisticsAggregator } from "./StatisticsAggregator";
 export const TopMeasureDevices = () => {
   return (
     <StatisticsAggregator
-      title="Top 10 Most Used Measure Devices"
-      breadcrumbLabel="Measurement devices"
-      nameColumnLabel="Measure Device"
+      title="Most-used power meters"
+      note="Profiles without a recorded meter still count towards the library total."
+      breadcrumbLabel="Power meters"
+      nameColumnLabel="Power meter"
       propertyPath="measureDevice"
     />
   );

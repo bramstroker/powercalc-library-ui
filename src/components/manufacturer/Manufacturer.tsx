@@ -40,12 +40,10 @@ export const Manufacturer = ({ manufacturer, profiles = [], highlights }: Manufa
     <>
       <PageBreadcrumbs items={breadcrumbItems} includeStructuredData={false} />
       <ManufacturerHero
-        deviceTypeCount={viewModel.deviceTypeCounts.length}
         introduction={viewModel.introduction}
         highlights={highlights}
         knownProfileInstallations={viewModel.knownProfileInstallations}
         manufacturer={manufacturer}
-        profileCount={viewModel.profileCount}
       />
       <ManufacturerProfiles
         manufacturerName={manufacturer.fullName}

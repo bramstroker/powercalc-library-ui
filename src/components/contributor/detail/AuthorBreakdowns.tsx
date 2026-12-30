@@ -69,7 +69,7 @@ export const AuthorBreakdowns = ({
       <Stack direction="row" sx={{ alignItems: "center", gap: 1, mb: 2 }}>
         <DevicesOtherIcon color="primary" />
         <Typography variant="h6" component="h2" sx={{ fontWeight: 800 }}>
-          Device mix
+          All device types
         </Typography>
       </Stack>
       <Stack sx={{ gap: 2 }}>

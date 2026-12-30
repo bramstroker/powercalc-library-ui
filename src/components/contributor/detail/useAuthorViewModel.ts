@@ -1,16 +1,9 @@
 import { useMemo } from "react";
 
-import { useUrlSearchParams } from "../../../hooks/useUrlSearchParams";
 import { CalculationStrategy } from "../../../types/CalculationStrategy";
 import type { Author, Manufacturer, ProfileSummary } from "../../../types/PowerProfile";
 import { getContributorTier } from "../../../utils/contributorTier";
 import { humanizeIdentifier } from "../../../utils/profilePresentation";
-import {
-  DEFAULT_PROFILE_SORT,
-  parseProfileSort,
-  type ProfileSort,
-  sortProfiles,
-} from "../../../utils/profileSort";
 
 export type DeviceTypeCount = {
   key: string;
@@ -41,8 +34,6 @@ export const useAuthorViewModel = ({
   authorDetails,
   authorProfiles,
 }: UseAuthorViewModelOptions) => {
-  const { searchParams, updateSearchParams } = useUrlSearchParams();
-  const profileSort = parseProfileSort(searchParams.get("sort"));
   const githubUsername = authorDetails?.githubUsername;
   const contributionCount = authorProfiles.length;
 
@@ -64,7 +55,7 @@ export const useAuthorViewModel = ({
 
   const contributorSince = useMemo(() => {
     if (authorProfiles.length === 0) return null;
-    return Math.min(...authorProfiles.map((profile) => profile.createdAt.getFullYear()));
+    return Math.min(...authorProfiles.map((profile) => profile.createdAt.getUTCFullYear()));
   }, [authorProfiles]);
 
   const achievements = useMemo(() => {
@@ -82,42 +73,28 @@ export const useAuthorViewModel = ({
     return labels.slice(0, 2);
   }, [authorProfiles, contributionCount, deviceTypes]);
 
-  const sortedProfiles = useMemo(
-    () => sortProfiles(authorProfiles, profileSort),
-    [authorProfiles, profileSort],
-  );
-
   const impact = useMemo(
     () =>
       authorProfiles.reduce(
         (totals, profile) => ({
-          knownDevices: totals.knownDevices + profile.usageStats.deviceCount,
+          reportedSensors: totals.reportedSensors + profile.usageStats.deviceCount,
           knownProfileInstallations:
             totals.knownProfileInstallations + profile.usageStats.installationCount,
         }),
-        { knownDevices: 0, knownProfileInstallations: 0 },
+        { reportedSensors: 0, knownProfileInstallations: 0 },
       ),
     [authorProfiles],
   );
-
-  const setProfileSort = (next: ProfileSort) =>
-    updateSearchParams({
-      sort: next === DEFAULT_PROFILE_SORT ? null : next,
-    });
 
   return {
     achievements,
     contributionCount,
     contributorSince,
     deviceTypes,
-    displayName: authorDetails?.name || githubUsername || "Contributor",
+    displayName: authorDetails?.name.trim() || githubUsername || "Contributor",
     githubUsername,
     hasContributorTier: Boolean(getContributorTier(contributionCount)),
     ...impact,
     manufacturers,
-    profileSort,
-    setProfileSort,
-    showBreakdowns: contributionCount >= 3,
-    sortedProfiles,
   };
 };
