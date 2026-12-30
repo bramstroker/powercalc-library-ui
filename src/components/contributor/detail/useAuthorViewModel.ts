@@ -96,6 +96,5 @@ export const useAuthorViewModel = ({
     hasContributorTier: Boolean(getContributorTier(contributionCount)),
     ...impact,
     manufacturers,
-    showBreakdowns: contributionCount >= 3,
   };
 };

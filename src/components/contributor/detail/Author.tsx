@@ -7,9 +7,8 @@ import { PageBreadcrumbs } from "../../shared/PageBreadcrumbs";
 
 import { AuthorBreakdowns } from "./AuthorBreakdowns";
 import { AuthorHero } from "./AuthorHero";
-import { AuthorImpact } from "./AuthorImpact";
+import { AuthorOverview } from "./AuthorOverview";
 import { AuthorProfiles } from "./AuthorProfiles";
-import { LazyAuthorContributionsChart } from "./LazyAuthorContributionsChart";
 import { useAuthorViewModel } from "./useAuthorViewModel";
 
 export type AuthorProps = {
@@ -58,22 +57,21 @@ export const Author = ({ authorDetails, authorProfiles = [], authorRank = null }
           hasContributorTier={author.hasContributorTier}
           manufacturerCount={author.manufacturers.length}
         />
-        <AuthorProfiles profiles={authorProfiles} />
-        <AuthorImpact
-          singleProfile={author.contributionCount === 1}
+        <AuthorOverview
+          dates={authorProfiles.map((profile) => profile.createdAt)}
+          deviceTypes={author.deviceTypes}
           usageAvailable={authorProfiles.every((profile) => profile.usageStats.available !== false)}
           reportedSensors={author.reportedSensors}
           knownProfileInstallations={author.knownProfileInstallations}
-        />
-        {author.showBreakdowns && (
+        >
           <AuthorBreakdowns
             contributionCount={author.contributionCount}
             deviceTypes={author.deviceTypes}
             githubUsername={author.githubUsername}
             manufacturers={author.manufacturers}
           />
-        )}
-        {author.contributionCount > 1 && <LazyAuthorContributionsChart profiles={authorProfiles} />}
+        </AuthorOverview>
+        <AuthorProfiles profiles={authorProfiles} githubUsername={author.githubUsername} />
       </Stack>
     </>
   );

@@ -4,6 +4,7 @@ import { type ReactNode, useState } from "react";
 import { Link as RouterLink, type MetaFunction, useNavigate } from "react-router";
 
 import { ContributorTierChip } from "../components/contributor/ContributorTierBadge";
+import { AuthorOverview } from "../components/contributor/detail/AuthorOverview";
 import { ContributorCard } from "../components/contributor/directory/ContributorCards";
 import { ContributorMetrics } from "../components/contributor/directory/ContributorMetrics";
 import { NewBadge } from "../components/library/presentation/NewBadge";
@@ -213,14 +214,31 @@ const swatches = [
   "action.hover",
 ];
 
+const exampleDates = [0, 0, 1, 3, 7, 9, 10, 10, 13, 16, 16, 16, 16, 19, 22, 24, 28, 30].map(
+  (month) => new Date(Date.UTC(2024, month, 1)),
+);
+
 const MetricExamples = () => {
   const navigate = useNavigate();
   return (
-    <ContributorMetrics
-      recentProfileCount={18}
-      recentContributorCount={9}
-      onShowActiveContributors={() => void navigate("/contributors?active=1&sort=recent")}
-    />
+    <Stack sx={{ gap: 2 }}>
+      <AuthorOverview
+        dates={exampleDates}
+        usageAvailable
+        reportedSensors={12483}
+        knownProfileInstallations={6890}
+        deviceTypes={[
+          { key: DeviceType.LIGHT, count: 10 },
+          { key: DeviceType.SMART_SWITCH, count: 6 },
+          { key: DeviceType.FAN, count: 2 },
+        ]}
+      />
+      <ContributorMetrics
+        recentProfileCount={18}
+        recentContributorCount={9}
+        onShowActiveContributors={() => void navigate("/contributors?active=1&sort=recent")}
+      />
+    </Stack>
   );
 };
 
@@ -287,7 +305,7 @@ const StyleGuide = () => (
         </Section>
         <Section
           id="metrics"
-          description="Use SectionHeader to introduce a group of metrics. Each MetricCard pairs a number with its unit. These example counts show how a visible action distinguishes a button from a static card."
+          description="AuthorOverview combines usage, device types and monthly contributions. The heatmap shows the exact number of profiles added each month. Below, MetricCard pairs a count with its unit and an optional action. All figures are examples."
         >
           <MetricExamples />
         </Section>

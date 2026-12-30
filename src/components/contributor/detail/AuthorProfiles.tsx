@@ -1,5 +1,5 @@
-import { Box } from "@mui/material";
-import { useLocation } from "react-router";
+import { Box, Button } from "@mui/material";
+import { Link as RouterLink, useLocation } from "react-router";
 
 import { useUrlSearchParams } from "../../../hooks/useUrlSearchParams";
 import type { ProfileSummary } from "../../../types/PowerProfile";
@@ -16,7 +16,13 @@ import { DirectoryEmpty } from "../../shared/directory/DirectoryEmpty";
 import { DirectoryToolbar } from "../../shared/directory/DirectoryToolbar";
 import { SectionHeader } from "../../shared/SectionHeader";
 
-export const AuthorProfiles = ({ profiles }: { profiles: ProfileSummary[] }) => {
+export const AuthorProfiles = ({
+  profiles,
+  githubUsername,
+}: {
+  profiles: ProfileSummary[];
+  githubUsername: string;
+}) => {
   const { pathname, search: query } = useLocation();
   const { searchParams, updateSearchParams } = useUrlSearchParams();
   const search = searchParams.get("q") ?? "";
@@ -33,11 +39,23 @@ export const AuthorProfiles = ({ profiles }: { profiles: ProfileSummary[] }) => 
     >
       <SectionHeader
         id="profiles-heading"
-        title={profiles.length === 1 ? "Contributed profile" : "Contributed profiles"}
+        title={profiles.length === 1 ? "Profile" : "Profiles"}
+        actions={
+          <Button
+            variant="outlined"
+            size="small"
+            component={RouterLink}
+            to={`/?author=${encodeURIComponent(githubUsername)}`}
+            sx={{ textTransform: "none", minHeight: 36 }}
+          >
+            Open in library
+          </Button>
+        }
       />
       {(profiles.length > 1 || search) && (
         <DirectoryToolbar
-          searchLabel="Search contributed profiles"
+          searchLabel="Search profiles"
+          compact
           search={search}
           onSearch={(q) => updateSearchParams({ q: q || null })}
           sort={sort}

@@ -135,13 +135,13 @@ describe("Author", () => {
       "https://github.com/alice",
     );
     expect(screen.getByText(/Since 2022/)).toBeInTheDocument();
-    const impact = within(screen.getByRole("region", { name: "Activity & impact" }));
+    const impact = within(screen.getByRole("region", { name: "Community impact" }));
     expect(impact.getByText("73")).toBeInTheDocument();
     expect(impact.getByText("reported sensors")).toBeInTheDocument();
     expect(impact.getByText("75")).toBeInTheDocument();
     expect(impact.getByText("profile installations")).toBeInTheDocument();
     expect(screen.getAllByText("Smart Switch").length).toBeGreaterThan(0);
-    expect(screen.getByText("#1 of 2 contributors")).toBeInTheDocument();
+    expect(screen.getByText("#1 of 2")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "View contributed profiles" })).toHaveAttribute(
       "href",
       "#contributed-profiles",
@@ -157,6 +157,11 @@ describe("Author", () => {
       "/?author=alice",
     );
 
+    fireEvent.click(impact.getByRole("button", { name: "How usage is counted" }));
+    expect(impact.getByText(/once for each contributed profile/)).toBeInTheDocument();
+    const details = screen.getByRole("button", { name: "Details by device type and manufacturer" });
+    expect(details).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(details);
     expect(screen.getByRole("progressbar", { name: "Light contribution share" })).toHaveAttribute(
       "aria-valuetext",
       "2 of 3 contributed profiles",
@@ -166,7 +171,8 @@ describe("Author", () => {
         name: "Signify contribution share",
       }),
     ).toHaveAttribute("aria-valuetext", "2 of 3 contributed profiles");
-    expect(screen.queryByRole("heading", { name: "75" })).not.toBeInTheDocument();
+    fireEvent.click(details);
+    expect(screen.queryByRole("heading", { name: "Top manufacturers" })).not.toBeInTheDocument();
   });
 
   it("sorts profile cards by popularity and newest date", () => {
@@ -214,7 +220,7 @@ describe("Author", () => {
     renderPage("/contributors/alice", [aliceProfiles[0]]);
 
     expect(screen.getByText("1 profile")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Contributed profile" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Profile" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Profile usage" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Back to profiles" })).not.toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
@@ -226,7 +232,7 @@ describe("Author", () => {
     expect(screen.queryByRole("heading", { name: "Top manufacturers" })).not.toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Sort by" })).not.toBeInTheDocument();
     // Rank is a mass tie among everyone holding a single profile.
-    expect(screen.queryByText(/of 2 contributors/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/#1 of 2/)).not.toBeInTheDocument();
   });
 
   it("filters only the list, retaining the contributor totals and sort when clearing", () => {
@@ -234,7 +240,7 @@ describe("Author", () => {
     expect(profileModels()).toEqual([expect.stringContaining("P2")]);
     expect(screen.getByText("3 profiles")).toBeInTheDocument();
     expect(screen.getByText("1 matching profile")).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("textbox", { name: "Search contributed profiles" }), {
+    fireEvent.change(screen.getByRole("textbox", { name: "Search profiles" }), {
       target: { value: "impossibleabc" },
     });
     expect(screen.getByText("No profiles found")).toBeInTheDocument();

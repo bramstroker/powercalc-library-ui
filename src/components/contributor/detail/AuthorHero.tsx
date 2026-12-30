@@ -1,8 +1,7 @@
-import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 import GitHubIcon from "@mui/icons-material/GitHub";
-import { Box, Button, Chip, Link, Stack } from "@mui/material";
-import { Link as RouterLink } from "react-router";
+import { Box, Chip, Link, Stack, Tooltip } from "@mui/material";
 
+import { numberFormat } from "../../../utils/formatters";
 import { plural } from "../../../utils/plural";
 import { DirectoryHeader } from "../../shared/directory/DirectoryHeader";
 import { ContributorCounts } from "../ContributorCounts";
@@ -32,7 +31,7 @@ export const AuthorHero = ({
   hasContributorTier,
   manufacturerCount,
 }: AuthorHeroProps) => (
-  <Box sx={{ borderBottom: 1, borderColor: "divider", pb: 2 }}>
+  <Box>
     <DirectoryHeader
       title={authorName}
       icon={
@@ -64,29 +63,6 @@ export const AuthorHero = ({
           {contributorSince && ` · Since ${contributorSince}`}
         </>
       }
-      actions={
-        <>
-          {contributionCount > 1 && (
-            <Link
-              href="#contributor-activity"
-              variant="body2"
-              underline="hover"
-              sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}
-            >
-              Activity &amp; impact <ArrowDownwardIcon sx={{ fontSize: 16 }} />
-            </Link>
-          )}
-          <Button
-            variant="outlined"
-            size="small"
-            component={RouterLink}
-            to={`/?author=${encodeURIComponent(githubUsername)}`}
-            sx={{ textTransform: "none", minHeight: 36 }}
-          >
-            Open in library
-          </Button>
-        </>
-      }
     />
     <Stack
       direction="row"
@@ -105,11 +81,16 @@ export const AuthorHero = ({
             <Chip key={achievement} size="small" variant="outlined" label={achievement} />
           ))}
           {authorRank && (
-            <Chip
-              size="small"
-              variant="outlined"
-              label={`#${authorRank.rank} of ${plural(authorRank.total, "contributor")}`}
-            />
+            <Tooltip
+              title={`Ranked #${authorRank.rank} of ${plural(authorRank.total, "contributor")} by profile count`}
+              arrow
+            >
+              <Chip
+                size="small"
+                variant="outlined"
+                label={`#${authorRank.rank} of ${numberFormat.format(authorRank.total)}`}
+              />
+            </Tooltip>
           )}
         </Stack>
       )}

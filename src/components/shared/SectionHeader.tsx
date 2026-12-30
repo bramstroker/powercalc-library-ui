@@ -10,8 +10,14 @@ type Props = {
 
 export const SectionHeader = ({ id, title, description, actions }: Props) => (
   <Stack
-    direction={{ xs: "column", md: "row" }}
-    sx={{ alignItems: { md: "center" }, justifyContent: "space-between", gap: 1, mb: 2 }}
+    direction={{ xs: description ? "column" : "row", md: "row" }}
+    sx={{
+      alignItems: { xs: description ? "stretch" : "center", md: "center" },
+      flexWrap: "wrap",
+      justifyContent: "space-between",
+      gap: 1,
+      mb: 2,
+    }}
   >
     <Box>
       <Typography component="h2" variant="h5" id={id} sx={{ fontWeight: 750 }}>
