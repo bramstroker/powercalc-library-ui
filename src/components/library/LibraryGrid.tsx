@@ -4,7 +4,7 @@ import { Badge, Box, Button, Drawer, IconButton, Stack, Tooltip, Typography } fr
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useLibrary } from "../../context/LibraryContext";
-import { DESKTOP_MEDIA_QUERY, useIsDesktop } from "../../hooks/useIsDesktop";
+import { DESKTOP_MEDIA_QUERY, useViewport } from "../../hooks/useIsDesktop";
 import { useLibraryFilters } from "../../hooks/useLibraryFilters";
 import { countActiveFilters } from "../../types/LibraryFilters";
 import { applyFilters } from "../../utils/libraryFiltering";
@@ -14,7 +14,7 @@ import { LibraryCardList } from "./cards/LibraryCardList";
 import { ActiveFilterChips } from "./filters/ActiveFilterChips";
 import { FILTER_PANEL_WIDTH } from "./filters/filterPanelLayout";
 import {
-  DesktopDataGridSkeleton,
+  DesktopProfilePreview,
   DesktopFilterPanelSkeleton,
 } from "./grid/DesktopLibraryLoadingState";
 import { LibraryEmptyState } from "./search/LibraryEmptyState";
@@ -43,7 +43,8 @@ const PANEL_COLLAPSED_STORAGE_KEY = "libraryFilterPanelCollapsed";
 export const LibraryGrid = () => {
   const { powerProfiles } = useLibrary();
   const { filters, ...actions } = useLibraryFilters();
-  const isDesktop = useIsDesktop();
+  const viewport = useViewport();
+  const isDesktop = viewport === "desktop";
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const showColumnsRef = useRef<(() => void) | null>(null);
@@ -249,11 +250,11 @@ export const LibraryGrid = () => {
                   the active width. */}
               <Box sx={{ display: { xs: "none", md: "flex" }, flex: 1, minHeight: 0 }}>
                 {isDesktop ? (
-                  <Suspense fallback={<DesktopDataGridSkeleton />}>
+                  <Suspense fallback={<DesktopProfilePreview rows={rows} />}>
                     <DesktopLibraryDataGrid rows={rows} showColumnsRef={showColumnsRef} />
                   </Suspense>
                 ) : (
-                  <DesktopDataGridSkeleton />
+                  viewport === null && <DesktopProfilePreview rows={rows} />
                 )}
               </Box>
               <Box sx={{ display: { xs: "block", md: "none" } }}>

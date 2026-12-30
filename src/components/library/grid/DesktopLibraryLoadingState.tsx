@@ -1,17 +1,12 @@
 import { Box, Skeleton, Stack, Typography } from "@mui/material";
 
+import { useLibraryPagination } from "../../../hooks/useLibraryPagination";
+import type { PowerProfile } from "../../../types/PowerProfile";
+import { connectivityLabel, humanizeIdentifier } from "../../../utils/profilePresentation";
+import { profilePath } from "../../../utils/urlSlugs.mjs";
 import { FILTER_PANEL_WIDTH } from "../filters/filterPanelLayout";
 
-const TABLE_COLUMNS = [
-  { label: "Device type", width: "110px" },
-  { label: "Manufacturer", width: "180px" },
-  { label: "Model", width: "minmax(180px, 1fr)" },
-  { label: "Name", width: "minmax(220px, 1.5fr)" },
-  { label: "Aliases", width: "minmax(160px, 1fr)" },
-  { label: "Connectivity", width: "140px" },
-] as const;
-
-const TABLE_GRID_TEMPLATE = TABLE_COLUMNS.map(({ width }) => width).join(" ");
+import { profileRowId } from "./profileRowId";
 
 const filterSections = [
   { title: "Device type", rows: 5 },
@@ -85,55 +80,74 @@ export const DesktopFilterPanelSkeleton = () => (
   </Box>
 );
 
-/** A table-shaped Suspense fallback that keeps the desktop result area geometrically stable. */
-export const DesktopDataGridSkeleton = () => (
-  <Box
-    role="status"
-    aria-label="Loading table"
-    data-testid="desktop-grid-loading"
-    sx={{ flex: 1, minWidth: 0, minHeight: 0, overflow: "hidden" }}
-  >
-    <Box sx={{ minWidth: 990 }}>
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: TABLE_GRID_TEMPLATE,
-          height: 40,
-          alignItems: "center",
+/**
+ * Render real profiles while the interactive grid downloads. Keep this table free of
+ * DataGrid imports so its contents are available on first paint and without JavaScript.
+ */
+export const DesktopProfilePreview = ({ rows }: { rows: PowerProfile[] }) => {
+  const { page, pageSize } = useLibraryPagination(rows.length);
+  const start = page * pageSize;
+  const profiles = rows.slice(start, start + Math.min(pageSize, 25));
+
+  return (
+    <Box
+      sx={{
+        flex: 1,
+        minWidth: 0,
+        overflow: "auto",
+        typography: "body2",
+        "& table": {
+          width: "100%",
+          minWidth: 910,
+          tableLayout: "fixed",
+          borderCollapse: "collapse",
+        },
+        "& th, & td": {
+          textAlign: "left",
+          px: 1.25,
           borderBottom: 1,
           borderColor: "divider",
-        }}
-      >
-        {TABLE_COLUMNS.map(({ label }) => (
-          <Typography key={label} variant="body2" noWrap sx={{ px: 1.5, fontWeight: 700 }}>
-            {label}
-          </Typography>
-        ))}
-      </Box>
-
-      {Array.from({ length: 12 }, (_, rowIndex) => (
-        <Box
-          // The position is stable, so it is the meaningful identity for placeholder rows.
-          key={rowIndex}
-          sx={{
-            display: "grid",
-            gridTemplateColumns: TABLE_GRID_TEMPLATE,
-            height: 36,
-            alignItems: "center",
-            borderBottom: 1,
-            borderColor: "divider",
-          }}
-        >
-          {TABLE_COLUMNS.map(({ label }, columnIndex) => (
-            <Box key={label} sx={{ px: 1.5 }}>
-              <Skeleton
-                width={`${48 + ((rowIndex * 13 + columnIndex * 17) % 40)}%`}
-                animation="wave"
-              />
-            </Box>
+          whiteSpace: "nowrap",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+        },
+        "& th": { height: 40 },
+        "& td": { height: 36 },
+        "& a": {
+          color: "inherit",
+          textDecoration: "none",
+          "&:hover": { textDecoration: "underline" },
+        },
+      }}
+    >
+      <table aria-label="Power profiles">
+        <thead>
+          <tr>
+            <th style={{ width: 110 }}>Device type</th>
+            <th style={{ width: 180 }}>Manufacturer</th>
+            <th style={{ width: "16%" }}>Model</th>
+            <th>Name</th>
+            <th style={{ width: "16%" }}>Aliases</th>
+            <th style={{ width: 140 }}>Connectivity</th>
+          </tr>
+        </thead>
+        <tbody>
+          {profiles.map((profile) => (
+            <tr key={profileRowId(profile)}>
+              <td>{humanizeIdentifier(profile.deviceType)}</td>
+              <td>{profile.manufacturer.fullName}</td>
+              <td>
+                <a href={profilePath(profile.manufacturer.dirName, profile.modelId)}>
+                  {profile.modelId}
+                </a>
+              </td>
+              <td>{profile.name}</td>
+              <td>{profile.aliases.join(", ")}</td>
+              <td>{profile.deviceSpecs?.connectivity?.map(connectivityLabel).join(", ")}</td>
+            </tr>
           ))}
-        </Box>
-      ))}
+        </tbody>
+      </table>
     </Box>
-  </Box>
-);
+  );
+};
