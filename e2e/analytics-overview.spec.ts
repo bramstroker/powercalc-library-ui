@@ -10,28 +10,111 @@ test("exposes every usage dashboard from the analytics overview", async ({ page 
   await page.goto("/analytics");
 
   await expect(page.getByRole("heading", { name: "Usage analytics" })).toBeVisible();
-  await expect(page.getByText(/Current sample/)).toHaveText(
-    "Current sample · 3,840 installations reporting on at least two days. Learn how to opt in",
+  await expect(page.getByText(/Reports use Powercalc analytics/)).toHaveText(
+    "Reports use Powercalc analytics from installations reporting on at least two days. Learn how to opt in",
+  );
+  await expect(page.getByText("3,840", { exact: true })).toBeVisible();
+  await expect(page.getByText("128,000", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Learn how to opt in" })).toHaveAttribute(
+    "href",
+    "https://docs.powercalc.nl/misc/analytics/",
   );
   const dashboards = [
-    ["View sensor usage", "/analytics/sensor-dimensions"],
-    ["View installation statistics", "/analytics/installations"],
-    ["View profile usage", "/analytics/profiles"],
-    ["View usage over time", "/analytics/time-series"],
+    ["Sensor usage", "/analytics/sensor-dimensions"],
+    ["Installation statistics", "/analytics/installations"],
+    ["Profile usage", "/analytics/profiles"],
+    ["Usage over time", "/analytics/time-series"],
   ];
   for (const [name, href] of dashboards) {
-    const link = page.getByRole("link", { name, exact: true });
+    const link = page
+      .getByRole("link")
+      .filter({ has: page.getByRole("heading", { name, level: 2, exact: true }) });
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute("href", href);
   }
 
-  await page.getByRole("link", { name: "View usage over time", exact: true }).click();
+  await page.getByRole("link", { name: /Usage over time/ }).click();
 
   await expect(page).toHaveURL("/analytics/time-series");
   await expect(page.getByRole("heading", { name: "New installations over time" })).toBeVisible();
   await page.getByRole("combobox", { name: "Metric" }).click();
   await page.getByRole("option", { name: "Net sensor change" }).click();
   await expect(page.getByText(/A negative value means fewer sensors were reported/)).toBeVisible();
+});
+
+test("distinguishes Powercalc reports from Home Assistant analytics on both dashboards", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  for (const path of ["/analytics", "/analytics/installations"]) {
+    await page.goto(path);
+    await expect(page.getByText("Powercalc opt-ins", { exact: true })).toBeVisible();
+    await expect(page.getByText("3,840", { exact: true })).toBeVisible();
+    await expect(page.getByText("HA Marketplace installs", { exact: true })).toBeVisible();
+    await expect(page.getByText("9,100", { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(
+      page.getByRole("link", { name: "Home Assistant Analytics", exact: true }),
+    ).toHaveAttribute("href", "https://analytics.home-assistant.io/");
+    await expect(page.getByText(/This count only includes Powercalc installs/)).toContainText(
+      "Home Assistant estimates that fewer than 1 in 4 of its users opt in.",
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  }
+  await expect(page.getByText("33 per installation on average")).toBeVisible();
+});
+
+test("uses 30 complete UTC days for both installation trends and the opt-in total", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-03-01T00:15:00Z"));
+  const ranges = new Map<string, string[]>();
+  await page.route("**/analytics/timeseries?*", async (route) => {
+    const query = Object.fromEntries(new URL(route.request().url()).searchParams);
+    ranges.set(query.metric, [query.from, query.to]);
+    await route.fulfill({
+      json: {
+        query,
+        series: [
+          {
+            name: query.metric,
+            points: [
+              { ts: "2026-01-29", value: 100 },
+              { ts: "2026-01-30", value: 2 },
+              { ts: "2026-02-28", value: 5 },
+              { ts: "2026-03-01", value: 1 },
+            ],
+          },
+        ],
+      },
+    });
+  });
+  await page.goto("/analytics");
+  await page.getByRole("link", { name: /Installation statistics/ }).click();
+  await expect(page.getByText("7 new opt-ins in 30 days", { exact: true })).toBeVisible();
+  for (const metric of ["optin_date", "sensors"]) {
+    expect(ranges.get(metric)).toEqual(["2026-01-30", "2026-02-28"]);
+  }
+});
+
+test("keeps the chart and its controls in view on a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/analytics/time-series");
+  await expect(page.getByText(/Current sample/)).toContainText("3,840 installations");
+  const from = page.getByLabel("From", { exact: true });
+  const to = page.getByLabel("To", { exact: true });
+  await expect(from).toBeInViewport({ ratio: 1 });
+  await expect(to).toBeInViewport({ ratio: 1 });
+  expect((await from.boundingBox())!.y).toEqual((await to.boundingBox())!.y);
+  const line = page.getByRole("button", { name: "Line chart" });
+  const bar = page.getByRole("button", { name: "Bar chart" });
+  await expect(line).toHaveAttribute("aria-pressed", "true");
+  await bar.click();
+  await expect(bar).toHaveAttribute("aria-pressed", "true");
+  await expect(line).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".MuiBarChart-element").first()).toBeInViewport({ ratio: 1 });
+  await page.getByRole("combobox", { name: "Grouping" }).click();
+  await page.getByRole("option", { name: "Month" }).click();
+  await expect(page.getByRole("combobox", { name: "Grouping" })).toHaveText("Month");
 });
 
 test("shows the sortable profile grid by default on desktop", async ({ page }) => {
@@ -52,6 +135,12 @@ test("shows the sortable profile grid by default on desktop", async ({ page }) =
 
 test.describe("Mobile profile statistics", () => {
   test.use({ viewport: { width: 390, height: 844 }, locale: "nl-NL" });
+
+  test("omits pagination when all profiles fit on one page", async ({ page }) => {
+    await page.goto("/analytics/profiles");
+    await expect(page.getByRole("list", { name: "Profile usage" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Go to next page" })).toHaveCount(0);
+  });
 
   test("shows localised usage in a compact list with access to the full grid", async ({ page }) => {
     const rows = Array.from({ length: 25 }, (_, index) => ({
@@ -97,7 +186,7 @@ test("keeps country totals and shares visible on narrow phones", async ({ page }
   );
   // The client has a different country sample from the prerender fixture.
   await page.goto("/analytics");
-  await page.getByRole("link", { name: "View installation statistics" }).click();
+  await page.getByRole("link", { name: "Installation statistics" }).click();
   await page.getByRole("button", { name: "View all", exact: true }).click();
   const table = page.getByRole("table", { name: "Installations by country" });
   await expect(table.getByRole("columnheader")).toHaveCount(3);

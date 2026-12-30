@@ -1,7 +1,6 @@
 import CheckIcon from "@mui/icons-material/Check";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import HomeIcon from "@mui/icons-material/Home";
 import {
   Accordion,
   AccordionDetails,
@@ -17,6 +16,8 @@ import {
   Typography,
 } from "@mui/material";
 import { useState } from "react";
+
+import { HomeAssistantIcon } from "../shared/HomeAssistantIcon";
 
 import type { SetupProps } from "./ProfileSetup";
 import { buildSensorYaml, getExampleEntityId, MY_HA_CONFIG_FLOW_URL } from "./profileSetupYaml";
@@ -71,7 +72,7 @@ export const ProfileSetupDetails = ({
 
         <Button
           variant="contained"
-          startIcon={<HomeIcon />}
+          startIcon={<HomeAssistantIcon />}
           href={MY_HA_CONFIG_FLOW_URL}
           target="_blank"
           rel="noopener noreferrer"

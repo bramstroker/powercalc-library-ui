@@ -1,10 +1,10 @@
-import { Typography, Box } from "@mui/material";
-import Link from "@mui/material/Link";
+import { Link, Typography } from "@mui/material";
 import type { ReactNode } from "react";
 
 import { useSummary } from "../../hooks/useSummary";
 import type { BreadcrumbItem } from "../../seo/breadcrumbs";
 import { plural } from "../../utils/plural";
+import { DirectoryHeader } from "../shared/directory/DirectoryHeader";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
 
 interface AnalyticsHeaderProps {
@@ -12,6 +12,7 @@ interface AnalyticsHeaderProps {
   description: string;
   breadcrumbItems: BreadcrumbItem[];
   filterSection?: ReactNode;
+  showSampleSize?: boolean;
 }
 
 export const AnalyticsHeader = ({
@@ -19,50 +20,34 @@ export const AnalyticsHeader = ({
   description,
   breadcrumbItems,
   filterSection,
+  showSampleSize = true,
 }: AnalyticsHeaderProps) => {
   const { data } = useSummary();
-
   return (
     <>
       <PageBreadcrumbs items={breadcrumbItems} />
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: { xs: "column", md: "row" },
-          justifyContent: "space-between",
-          alignItems: { xs: "flex-start", md: "flex-start" },
-          gap: 2,
-          mb: 4,
-        }}
-      >
-        <Box>
-          {title && (
-            <Typography variant="h4" component="h1" gutterBottom>
-              {title}
+      <DirectoryHeader
+        title={title}
+        actions={filterSection}
+        summary={
+          <>
+            {description}
+            <Typography component="span" variant="caption" sx={{ display: "block", mt: 0.5 }}>
+              {showSampleSize
+                ? `Current sample · ${plural(data.sampled_installations, "installation")}`
+                : "Reports use Powercalc analytics from installations"}{" "}
+              reporting on at least two days.{" "}
+              <Link
+                href="https://docs.powercalc.nl/misc/analytics/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Learn how to opt in
+              </Link>
             </Typography>
-          )}
-
-          {description && (
-            <Typography variant="body2" color="text.secondary" gutterBottom>
-              {description}
-            </Typography>
-          )}
-
-          <Typography variant="caption" color="text.secondary">
-            Current sample · {plural(data.sampled_installations, "installation")} reporting on at
-            least two days.{" "}
-            <Link
-              href="https://docs.powercalc.nl/misc/analytics/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learn how to opt in
-            </Link>
-          </Typography>
-        </Box>
-
-        {filterSection}
-      </Box>
+          </>
+        }
+      />
     </>
   );
 };

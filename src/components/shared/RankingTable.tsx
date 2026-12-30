@@ -15,7 +15,15 @@ type RankingTableProps = {
   nameLabel: string;
   countLabel: string;
   shareLabel: string;
-  rows: { id: string; name: ReactNode; count: string | number; share: string }[];
+  showRank?: boolean;
+  secondaryCountLabel?: string;
+  rows: {
+    id: string;
+    name: ReactNode;
+    count: string | number;
+    share: string;
+    secondaryCount?: string | number;
+  }[];
 };
 
 const separateShare = { display: { xs: "none", sm: "table-cell" } };
@@ -31,6 +39,8 @@ export const RankingTable = ({
   nameLabel,
   countLabel,
   shareLabel,
+  showRank = true,
+  secondaryCountLabel,
   rows,
 }: RankingTableProps) => (
   <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2 }}>
@@ -42,7 +52,7 @@ export const RankingTable = ({
           px: { xs: 0.75, sm: 2 },
           py: { xs: 1, sm: 1.5 },
         },
-        "& thead th:first-of-type, & tbody td:first-of-type": {
+        "& .rank": {
           width: "1%",
           textAlign: "center",
           color: "text.secondary",
@@ -56,7 +66,7 @@ export const RankingTable = ({
     >
       <TableHead>
         <TableRow>
-          <TableCell>Rank</TableCell>
+          {showRank && <TableCell className="rank">Rank</TableCell>}
           <TableCell>{nameLabel}</TableCell>
           <TableCell align="right" sx={{ width: { xs: "34%", sm: "auto" } }}>
             {countLabel}
@@ -67,12 +77,13 @@ export const RankingTable = ({
           <TableCell align="right" sx={separateShare}>
             {shareLabel}
           </TableCell>
+          {secondaryCountLabel && <TableCell align="right">{secondaryCountLabel}</TableCell>}
         </TableRow>
       </TableHead>
       <TableBody>
-        {rows.map(({ id, name, count, share }, index) => (
+        {rows.map(({ id, name, count, share, secondaryCount }, index) => (
           <TableRow key={id} hover>
-            <TableCell>{index + 1}</TableCell>
+            {showRank && <TableCell className="rank">{index + 1}</TableCell>}
             <TableCell component="th" scope="row">
               {name}
             </TableCell>
@@ -85,6 +96,7 @@ export const RankingTable = ({
             <TableCell align="right" sx={separateShare}>
               {share}
             </TableCell>
+            {secondaryCountLabel && <TableCell align="right">{secondaryCount}</TableCell>}
           </TableRow>
         ))}
       </TableBody>

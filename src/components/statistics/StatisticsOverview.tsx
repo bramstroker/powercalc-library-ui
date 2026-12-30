@@ -3,75 +3,66 @@ import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import ElectricalServicesOutlinedIcon from "@mui/icons-material/ElectricalServicesOutlined";
 import FactoryOutlinedIcon from "@mui/icons-material/FactoryOutlined";
 import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
-import { Box, Card, CardActionArea, CardContent, Grid, Typography } from "@mui/material";
-import { Link as RouterLink } from "react-router";
+import LibraryBooksOutlinedIcon from "@mui/icons-material/LibraryBooksOutlined";
 
+import { useLibrary } from "../../context/LibraryContext";
+import { DirectoryHeader } from "../shared/directory/DirectoryHeader";
+import { ReportDirectory } from "../shared/directory/ReportDirectory";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
 
 const reports = [
   {
-    title: "Most-used power meters",
-    description: "See how many profiles contributors measured with each meter.",
-    path: "/statistics/top-measure-devices",
-    icon: ElectricalServicesOutlinedIcon,
-  },
-  {
-    title: "Top contributors",
-    description: "See how many profiles credit each contributor.",
-    path: "/statistics/top-contributors",
-    icon: GroupOutlinedIcon,
-  },
-  {
     title: "Top manufacturers",
-    description: "Compare manufacturers by the number of device profiles in the library.",
+    description: "Which brands have the most profiles?",
     path: "/statistics/top-manufacturers",
     icon: FactoryOutlinedIcon,
   },
   {
     title: "Top device types",
-    description: "Find the device types with the most profiles.",
+    description: "Compare profile counts by device type.",
     path: "/statistics/top-device-types",
     icon: CategoryOutlinedIcon,
   },
   {
+    title: "Top contributors",
+    description: "How many profiles credit each contributor?",
+    path: "/statistics/top-contributors",
+    icon: GroupOutlinedIcon,
+  },
+  {
+    title: "Most-used power meters",
+    description: "Compare the meters used to measure profiles.",
+    path: "/statistics/top-measure-devices",
+    icon: ElectricalServicesOutlinedIcon,
+  },
+  {
     title: "Weekly contributions",
-    description: "Follow the number of new profiles added to the library each week.",
+    description: "See how many profiles were added each week.",
     path: "/statistics/weekly-contributions",
     icon: CalendarMonthOutlinedIcon,
   },
 ];
 
-export const StatisticsOverview = () => (
-  <>
-    <PageBreadcrumbs items={[{ label: "Home", to: "/" }, { label: "Statistics" }]} />
-    <Box sx={{ mb: 4 }}>
-      <Typography variant="h4" component="h1" gutterBottom>
-        Library statistics
-      </Typography>
-      <Typography variant="body2" color="text.secondary">
-        Which devices does the library cover? These reports count the profiles in the current
-        library.
-      </Typography>
-    </Box>
-
-    <Grid container spacing={3}>
-      {reports.map(({ title, description, path, icon: Icon }) => (
-        <Grid key={path} size={{ xs: 12, sm: 6, md: 4 }}>
-          <Card variant="outlined" sx={{ height: "100%" }}>
-            <CardActionArea component={RouterLink} to={path} sx={{ height: "100%" }}>
-              <CardContent>
-                <Icon color="primary" sx={{ mb: 1.5 }} />
-                <Typography variant="h6" component="h2" gutterBottom>
-                  {title}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {description}
-                </Typography>
-              </CardContent>
-            </CardActionArea>
-          </Card>
-        </Grid>
-      ))}
-    </Grid>
-  </>
-);
+export const StatisticsOverview = () => {
+  const { total, manufacturers } = useLibrary();
+  return (
+    <>
+      <PageBreadcrumbs items={[{ label: "Home", to: "/" }, { label: "Statistics" }]} />
+      <DirectoryHeader
+        title="Library statistics"
+        summary="Explore the devices in the library and the people who measured them."
+      />
+      <ReportDirectory
+        metrics={[
+          { icon: LibraryBooksOutlinedIcon, value: total, label: "Profiles" },
+          {
+            icon: FactoryOutlinedIcon,
+            value: Object.keys(manufacturers).length,
+            label: "Manufacturers",
+          },
+        ]}
+        reports={reports}
+      />
+    </>
+  );
+};

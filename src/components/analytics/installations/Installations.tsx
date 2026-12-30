@@ -1,4 +1,3 @@
-import { Stack } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import { useSuspenseQueries } from "@tanstack/react-query";
 import React from "react";
@@ -10,10 +9,11 @@ import {
   analyticsTimeSeriesQuery,
   analyticsVersionsQuery,
 } from "../../../queries/analytics.query";
-import { compactNumberFormat } from "../../../utils/formatters";
+import { numberFormat } from "../../../utils/formatters";
 import { AnalyticsHeader } from "../AnalyticsHeader";
+import { InstallationMetrics } from "../InstallationMetrics";
 
-import { StatCard } from "./StatCard";
+import { MetricTrend } from "./MetricTrend";
 import { TopCountriesList } from "./TopCountriesList";
 import { VersionChart } from "./VersionChart";
 
@@ -45,6 +45,7 @@ const buildSparklineData = (
 ): SparkPoint[] => {
   const points = response.series.find((s) => s.name === metric)?.points ?? [];
 
+  if (!points.length) return [];
   const map = new Map<string, number>();
   for (const p of points) {
     map.set(p.ts.slice(0, 10), p.value);
@@ -64,10 +65,9 @@ export const Installations = () => {
   const { data: summaryData } = useSummary();
 
   const { fromUTC, toUTC } = React.useMemo(() => {
-    const now = new Date();
-    const to = startOfUTCDay(now);
-    const from = addUTCDays(to, -29); // last 30 days including today
-    return { fromUTC: from, toUTC: to };
+    // Both endpoints are inclusive. Today's partial bucket would look like a drop.
+    const today = startOfUTCDay(new Date());
+    return { fromUTC: addUTCDays(today, -30), toUTC: addUTCDays(today, -1) };
   }, []);
 
   const [
@@ -101,10 +101,10 @@ export const Installations = () => {
   );
 
   const avgSensorsPerInstallation = React.useMemo(() => {
-    if (!summaryData.sampled_installations || summaryData.sampled_installations === 0) {
+    if (!summaryData.sampled_installations) {
       return 0;
     }
-    return summaryData.total_sensors! / summaryData.sampled_installations;
+    return summaryData.total_sensors / summaryData.sampled_installations;
   }, [summaryData]);
 
   const optinsLastMonth = React.useMemo(() => {
@@ -115,7 +115,8 @@ export const Installations = () => {
     <>
       <AnalyticsHeader
         title="Installation statistics"
-        description="The charts cover up to 10 versions per product. The trend lines track daily opt-ins and net changes in reported sensors over 30 days."
+        description="The lines show daily opt-ins and net sensor changes over the last 30 complete days (UTC). Each version chart shows up to 10 releases."
+        showSampleSize={false}
         breadcrumbItems={[
           { label: "Home", to: "/" },
           { label: "Analytics", to: "/analytics" },
@@ -123,52 +124,34 @@ export const Installations = () => {
         ]}
       />
 
-      <Grid container spacing={4} sx={{ alignItems: "stretch" }}>
-        <Grid size={{ xs: 12, md: 8 }}>
-          <Stack spacing={4}>
-            <VersionChart title="Home Assistant versions" data={haVersions} color="#7986cb" />
-            <VersionChart title="Powercalc versions" data={pcVersions} color="#f50057" />
-          </Stack>
+      <InstallationMetrics
+        summary={summaryData}
+        optInTrend={
+          <MetricTrend
+            detail={
+              optinsSeries.length
+                ? `${numberFormat.format(optinsLastMonth)} new opt-ins in 30 days`
+                : "No opt-in data"
+            }
+            data={optinsSeries}
+          />
+        }
+        sensorTrend={
+          <MetricTrend
+            detail={`${avgSensorsPerInstallation.toFixed(0)} per installation on average`}
+            data={sensorsSeries}
+          />
+        }
+      />
+      <Grid container spacing={{ xs: 1.5, sm: 2 }}>
+        <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
+          <VersionChart title="Home Assistant versions" data={haVersions} color="#7986cb" />
         </Grid>
-
-        <Grid size={{ xs: 12, md: 4 }}>
-          <Stack spacing={4}>
-            <Grid container spacing={2}>
-              <Grid size={{ xs: 12, md: 6 }}>
-                <StatCard
-                  title="Reporting installations"
-                  value={
-                    summaryData.sampled_installations != null
-                      ? compactNumberFormat.format(summaryData.sampled_installations)
-                      : "0"
-                  }
-                  interval={`${optinsLastMonth} new opt-ins in 30 days`}
-                  trend="up"
-                  hideTrendIcon
-                  tooltip="Home Assistant installations that reported on at least two days"
-                  data={optinsSeries}
-                />
-              </Grid>
-
-              <Grid size={{ xs: 12, md: 6 }}>
-                <StatCard
-                  title="Total sensors"
-                  value={
-                    summaryData.total_sensors != null
-                      ? compactNumberFormat.format(summaryData.total_sensors)
-                      : "0"
-                  }
-                  interval={`avg ${avgSensorsPerInstallation.toFixed(0)} per installation`}
-                  trend="up"
-                  hideTrendIcon
-                  tooltip="Powercalc sensors across reporting installations"
-                  data={sensorsSeries}
-                />
-              </Grid>
-            </Grid>
-
-            <TopCountriesList data={countriesData} limit={10} />
-          </Stack>
+        <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
+          <VersionChart title="Powercalc versions" data={pcVersions} color="#f50057" />
+        </Grid>
+        <Grid size={{ xs: 12, lg: 4 }}>
+          <TopCountriesList data={countriesData} limit={10} />
         </Grid>
       </Grid>
     </>

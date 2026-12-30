@@ -140,8 +140,12 @@ export default defineConfig({
               name: "query-runtime",
               test: /node_modules[\\/]@tanstack[\\/](?:react-query|query-core)[\\/]/,
             },
-            // The small, shared glyphs compress better together than as individual requests.
-            { name: "icons", test: /node_modules[\\/]@mui[\\/]icons-material[\\/]/ },
+            // Bundle shared icons together, but leave page-specific icons with their routes.
+            {
+              name: "icons",
+              test: /node_modules[\\/]@mui[\\/]icons-material[\\/]/,
+              minShareCount: 2,
+            },
           ],
         },
       },

@@ -8,6 +8,13 @@ import { TopCountriesList } from "./TopCountriesList";
 afterEach(cleanup);
 
 describe("TopCountriesList", () => {
+  it("does not attribute missing data to other countries", () => {
+    render(<TopCountriesList data={[]} limit={10} />);
+    expect(screen.getByText("No country data available.")).toBeVisible();
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "View all" })).not.toBeInTheDocument();
+  });
+
   it("loads country flags lazily at low priority", () => {
     const data: CountryStats[] = [
       {

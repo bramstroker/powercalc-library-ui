@@ -15,6 +15,14 @@ test("navigates to a statistics page through the Explore menu and overview", asy
   await expect(page).toHaveURL("/statistics");
   await expect(page.getByRole("heading", { name: "Library statistics" })).toBeVisible();
 
+  await expect(page.getByText("4", { exact: true })).toBeVisible();
+  await expect(page.getByText("3", { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole("main")
+      .getByRole("link")
+      .filter({ has: page.getByRole("heading", { level: 2 }) }),
+  ).toHaveCount(5);
   await page.getByRole("link", { name: /Top manufacturers/ }).click();
 
   await expect(page).toHaveURL("/statistics/top-manufacturers");

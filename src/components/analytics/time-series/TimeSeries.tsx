@@ -5,7 +5,6 @@ import {
   Box,
   Button,
   ButtonGroup,
-  Divider,
   FormControl,
   InputLabel,
   MenuItem,
@@ -62,6 +61,14 @@ const METRIC_OPTIONS: MetricOption[] = [
   },
 ];
 
+const dateFieldSx = {
+  "& input": {
+    px: { xs: 0.75, sm: 1.75 },
+    fontSize: { xs: "0.875rem", sm: "1rem" },
+    height: "23px",
+  },
+};
+
 export const TimeSeries = () => {
   const [selectedGrouping, setSelectedGrouping] = useState<Grouping>(Grouping.Day);
   const [selectedMetric, setSelectedMetric] = useState<string>("install_date");
@@ -80,10 +87,6 @@ export const TimeSeries = () => {
 
   const handleMetricChange = (event: SelectChangeEvent) => {
     setSelectedMetric(event.target.value);
-  };
-
-  const handleChartTypeChange = (newChartType: ChartType) => {
-    setChartType(newChartType);
   };
 
   const handleStartDateChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -118,16 +121,14 @@ export const TimeSeries = () => {
       sx={{
         display: "grid",
         gridTemplateColumns: {
-          xs: "minmax(0, 1fr)",
-          sm: "repeat(2, minmax(0, 1fr))",
-          lg: "200px 110px 150px 150px auto",
+          xs: "repeat(2,minmax(0,1fr))",
+          md: "minmax(205px, 1.5fr) minmax(114px, 1fr) auto repeat(2, minmax(154px, 1fr))",
         },
-        gap: 2,
-        width: { xs: "100%", lg: "auto" },
-        alignItems: "start",
+        gap: 1.5,
+        alignItems: "stretch",
       }}
     >
-      <FormControl sx={{ minWidth: 0 }}>
+      <FormControl size="small" sx={{ minWidth: 0, gridColumn: { xs: "1 / -1", md: "auto" } }}>
         <InputLabel id="metric-select-label">Metric</InputLabel>
         <Select
           labelId="metric-select-label"
@@ -143,7 +144,7 @@ export const TimeSeries = () => {
         </Select>
       </FormControl>
 
-      <FormControl sx={{ minWidth: 0 }}>
+      <FormControl size="small" sx={{ minWidth: 0 }}>
         <InputLabel id="grouping-select-label">Grouping</InputLabel>
         <Select
           labelId="grouping-select-label"
@@ -159,9 +160,34 @@ export const TimeSeries = () => {
         </Select>
       </FormControl>
 
+      <ButtonGroup
+        variant="outlined"
+        aria-label="Chart type selection"
+        sx={{ minHeight: 40, "& .MuiButton-root": { flex: 1 } }}
+      >
+        <Button
+          aria-pressed={chartType === "line"}
+          onClick={() => setChartType("line")}
+          variant={chartType === "line" ? "contained" : "outlined"}
+          aria-label="Line chart"
+        >
+          <ShowChartIcon />
+        </Button>
+        <Button
+          aria-pressed={chartType === "bar"}
+          onClick={() => setChartType("bar")}
+          variant={chartType === "bar" ? "contained" : "outlined"}
+          aria-label="Bar chart"
+        >
+          <BarChartIcon />
+        </Button>
+      </ButtonGroup>
+
       <TextField
+        size="small"
         label="From"
         type="date"
+        sx={dateFieldSx}
         value={startDate.toISOString().split("T")[0]}
         onChange={handleStartDateChange}
         slotProps={{
@@ -171,8 +197,10 @@ export const TimeSeries = () => {
       />
 
       <TextField
+        size="small"
         label="To"
         type="date"
+        sx={dateFieldSx}
         value={endDate.toISOString().split("T")[0]}
         onChange={handleEndDateChange}
         slotProps={{
@@ -180,28 +208,6 @@ export const TimeSeries = () => {
           inputLabel: { shrink: true },
         }}
       />
-
-      <ButtonGroup
-        variant="outlined"
-        aria-label="Chart type selection"
-        sx={{ width: { xs: "100%", lg: "auto" }, "& .MuiButton-root": { flex: 1 } }}
-      >
-        <Button
-          onClick={() => handleChartTypeChange("line")}
-          variant={chartType === "line" ? "contained" : "outlined"}
-          aria-label="Line chart"
-        >
-          <ShowChartIcon />
-        </Button>
-        <Divider orientation="vertical" flexItem />
-        <Button
-          onClick={() => handleChartTypeChange("bar")}
-          variant={chartType === "bar" ? "contained" : "outlined"}
-          aria-label="Bar chart"
-        >
-          <BarChartIcon />
-        </Button>
-      </ButtonGroup>
     </Box>
   );
 
@@ -220,10 +226,10 @@ export const TimeSeries = () => {
           { label: "Analytics", to: "/analytics" },
           { label: "Usage over time" },
         ]}
-        filterSection={filterControls}
       />
+      {filterControls}
 
-      <Box sx={{ mt: 4, mb: 4 }}>
+      <Box sx={{ mt: 2, mb: 2 }}>
         {chartData.length > 0 ? (
           <TimeSeriesChart
             series={chartData}

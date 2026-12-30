@@ -2,127 +2,52 @@ import BarChartIcon from "@mui/icons-material/BarChart";
 import QueryStatsIcon from "@mui/icons-material/QueryStats";
 import TableChartIcon from "@mui/icons-material/TableChart";
 import TimelineIcon from "@mui/icons-material/Timeline";
-import { Grid, Card, CardContent, CardActions, Typography, Button, Box } from "@mui/material";
-import { Link as RouterLink } from "react-router";
+
+import { useSummary } from "../../hooks/useSummary";
+import { ReportDirectory } from "../shared/directory/ReportDirectory";
 
 import { AnalyticsHeader } from "./AnalyticsHeader";
+import { InstallationMetrics } from "./InstallationMetrics";
+
+const reports = [
+  {
+    title: "Sensor usage",
+    description: "Compare device types, strategies and setup methods.",
+    path: "/analytics/sensor-dimensions",
+    icon: BarChartIcon,
+  },
+  {
+    title: "Installation statistics",
+    description: "Explore countries and software versions.",
+    path: "/analytics/installations",
+    icon: TimelineIcon,
+  },
+  {
+    title: "Profile usage",
+    description: "Which profiles do installations use most?",
+    path: "/analytics/profiles",
+    icon: TableChartIcon,
+  },
+  {
+    title: "Usage over time",
+    description: "Track new installations, opt-ins and sensor changes.",
+    path: "/analytics/time-series",
+    icon: QueryStatsIcon,
+  },
+];
 
 export const AnalyticsOverview = () => {
+  const { data } = useSummary();
   return (
     <>
       <AnalyticsHeader
         title="Usage analytics"
-        description="Which profiles and sensors do participating Home Assistant installations use?"
+        description="Explore how people use Powercalc in Home Assistant."
         breadcrumbItems={[{ label: "Home", to: "/" }, { label: "Analytics" }]}
+        showSampleSize={false}
       />
-
-      <Grid container spacing={4}>
-        <Grid size={{ xs: 12, md: 6, lg: 3 }}>
-          <Card sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
-            <CardContent sx={{ flexGrow: 1 }}>
-              <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
-                <BarChartIcon sx={{ mr: 1, color: "primary.main" }} />
-                <Typography variant="h5" component="h2">
-                  Sensor usage
-                </Typography>
-              </Box>
-              <Typography variant="body1" color="text.secondary">
-                Compare sensors by device type, calculation strategy or configuration method.
-              </Typography>
-            </CardContent>
-            <CardActions>
-              <Button
-                size="small"
-                component={RouterLink}
-                to="/analytics/sensor-dimensions"
-                variant="contained"
-              >
-                View sensor usage
-              </Button>
-            </CardActions>
-          </Card>
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 6, lg: 3 }}>
-          <Card sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
-            <CardContent sx={{ flexGrow: 1 }}>
-              <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
-                <TimelineIcon sx={{ mr: 1, color: "primary.main" }} />
-                <Typography variant="h5" component="h2">
-                  Installation statistics
-                </Typography>
-              </Box>
-              <Typography variant="body1" color="text.secondary">
-                See which Home Assistant and Powercalc versions are in use and where installations
-                are located.
-              </Typography>
-            </CardContent>
-            <CardActions>
-              <Button
-                size="small"
-                component={RouterLink}
-                to="/analytics/installations"
-                variant="contained"
-              >
-                View installation statistics
-              </Button>
-            </CardActions>
-          </Card>
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 6, lg: 3 }}>
-          <Card sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
-            <CardContent sx={{ flexGrow: 1 }}>
-              <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
-                <TableChartIcon sx={{ mr: 1, color: "primary.main" }} />
-                <Typography variant="h5" component="h2">
-                  Profile usage
-                </Typography>
-              </Box>
-              <Typography variant="body1" color="text.secondary">
-                Find popular models by the share of installations using each profile.
-              </Typography>
-            </CardContent>
-            <CardActions>
-              <Button
-                size="small"
-                component={RouterLink}
-                to="/analytics/profiles"
-                variant="contained"
-              >
-                View profile usage
-              </Button>
-            </CardActions>
-          </Card>
-        </Grid>
-
-        <Grid size={{ xs: 12, md: 6, lg: 3 }}>
-          <Card sx={{ height: "100%", display: "flex", flexDirection: "column" }}>
-            <CardContent sx={{ flexGrow: 1 }}>
-              <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
-                <QueryStatsIcon sx={{ mr: 1, color: "primary.main" }} />
-                <Typography variant="h5" component="h2">
-                  Usage over time
-                </Typography>
-              </Box>
-              <Typography variant="body1" color="text.secondary">
-                Track new installations, analytics opt-ins and changes in sensor counts by day, week
-                or month.
-              </Typography>
-            </CardContent>
-            <CardActions>
-              <Button
-                size="small"
-                component={RouterLink}
-                to="/analytics/time-series"
-                variant="contained"
-              >
-                View usage over time
-              </Button>
-            </CardActions>
-          </Card>
-        </Grid>
-      </Grid>
+      <InstallationMetrics summary={data} />
+      <ReportDirectory reports={reports} />
     </>
   );
 };

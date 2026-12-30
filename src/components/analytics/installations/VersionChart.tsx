@@ -2,12 +2,12 @@ import { Typography, Box, Card, CardContent } from "@mui/material";
 import { BarChart } from "@mui/x-charts/BarChart";
 
 import type { VersionInfo } from "../../../api/analytics.api";
+import { compactNumberFormat } from "../../../utils/formatters";
 
 interface VersionChartProps {
   title: string;
   data: VersionInfo[];
   color: string;
-  marginBottom?: number;
 }
 
 export const VersionChart = ({ title, data, color }: VersionChartProps) => {
@@ -15,40 +15,42 @@ export const VersionChart = ({ title, data, color }: VersionChartProps) => {
   const labels = data.map((item) => item.version);
 
   return (
-    <Card
-      variant="elevation"
-      sx={{ display: "flex", flexDirection: "column", gap: "8px", flexGrow: 1 }}
-    >
-      <CardContent sx={{ p: { xs: 2, sm: 2 }, "&:last-child": { pb: { xs: 1, sm: 2 } } }}>
-        <Typography variant="h6" gutterBottom>
+    <Card variant="outlined" sx={{ borderRadius: 2, height: "100%" }}>
+      <CardContent sx={{ p: 2, "&:last-child": { pb: 1 } }}>
+        <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }} gutterBottom>
           {title}
         </Typography>
-        <Box sx={{ height: 400 }}>
-          <BarChart
-            layout="horizontal"
-            hideLegend={true}
-            margin={{ right: 20, top: 20, bottom: 40 }}
-            xAxis={[
-              {
-                label: "Installations",
-              },
-            ]}
-            series={[
-              {
-                data: series,
-                label: "Installations",
-                color: color,
-              },
-            ]}
-            yAxis={[
-              {
-                scaleType: "band",
-                data: labels,
-                width: 80,
-              },
-            ]}
-          />
-        </Box>
+        {data.length ? (
+          <Box sx={{ height: data.length * 34 + 88 }}>
+            <BarChart
+              layout="horizontal"
+              hideLegend={true}
+              margin={{ right: 24, top: 8, bottom: 12 }}
+              xAxis={[
+                {
+                  label: "Installations",
+                  valueFormatter: (value: number) => compactNumberFormat.format(value),
+                },
+              ]}
+              series={[
+                {
+                  data: series,
+                  label: "Installations",
+                  color: color,
+                },
+              ]}
+              yAxis={[
+                {
+                  scaleType: "band",
+                  data: labels,
+                  width: 80,
+                },
+              ]}
+            />
+          </Box>
+        ) : (
+          <Typography color="text.secondary">No version data available.</Typography>
+        )}
       </CardContent>
     </Card>
   );

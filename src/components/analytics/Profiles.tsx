@@ -29,18 +29,25 @@ export const Profiles = () => {
     <>
       <AnalyticsHeader
         title="Profile usage"
-        description="The percentage shows how many reporting installations use each profile. One installation can use several profiles."
+        description="Compare the share of installations using each profile. One installation can use several profiles."
         breadcrumbItems={[
           { label: "Home", to: "/" },
           { label: "Analytics", to: "/analytics" },
           { label: "Profiles" },
         ]}
+        filterSection={
+          viewport === "mobile" && (
+            <Button
+              size="small"
+              variant="outlined"
+              sx={{ textTransform: "none" }}
+              onClick={() => setShowTable((current) => !current)}
+            >
+              {showTable ? "Show compact list" : "Show sortable table"}
+            </Button>
+          )
+        }
       />
-      {viewport === "mobile" && (
-        <Button sx={{ mb: 1 }} onClick={() => setShowTable((current) => !current)}>
-          {showTable ? "Show compact list" : "Show sortable table"}
-        </Button>
-      )}
       <Suspense fallback={loading}>
         {viewport === null ? (
           loading
