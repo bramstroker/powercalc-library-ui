@@ -1,5 +1,5 @@
 import SensorsIcon from "@mui/icons-material/Sensors";
-import { Box, Typography } from "@mui/material";
+import { Box, Link, Typography } from "@mui/material";
 import type { ReactNode } from "react";
 
 import type { Summary } from "../../api/analytics.api";
@@ -51,9 +51,15 @@ export const InstallationMetrics = ({ summary, optInTrend, sensorTrend }: Props)
               color="text.secondary"
               sx={{ px: { xs: 1.5, sm: 2 }, pb: 1.5, lineHeight: 1.45 }}
             >
-              Only Home Assistant analytics opt-ins count here.{" "}
-              {summary.marketplace_installs > 0 &&
-                "We estimate 3–4× as many Powercalc installs overall."}
+              This count only includes Powercalc installs reported to{" "}
+              <Link
+                href="https://analytics.home-assistant.io/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Home Assistant Analytics
+              </Link>
+              . Home Assistant estimates that fewer than 1 in 4 of its users opt in.
             </Typography>
           </MetricCard>
         </Box>

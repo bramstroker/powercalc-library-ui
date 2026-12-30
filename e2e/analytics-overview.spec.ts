@@ -52,8 +52,11 @@ test("distinguishes Powercalc reports from Home Assistant analytics on both dash
     await expect(page.getByText("3,840", { exact: true })).toBeVisible();
     await expect(page.getByText("HA Marketplace installs", { exact: true })).toBeVisible();
     await expect(page.getByText("9,100", { exact: true })).toBeInViewport({ ratio: 1 });
-    await expect(page.getByText(/Only Home Assistant analytics opt-ins/)).toContainText(
-      "We estimate 3–4× as many Powercalc installs overall.",
+    await expect(
+      page.getByRole("link", { name: "Home Assistant Analytics", exact: true }),
+    ).toHaveAttribute("href", "https://analytics.home-assistant.io/");
+    await expect(page.getByText(/This count only includes Powercalc installs/)).toContainText(
+      "Home Assistant estimates that fewer than 1 in 4 of its users opt in.",
     );
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   }
