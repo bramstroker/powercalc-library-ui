@@ -8,6 +8,10 @@ test.beforeEach(async ({ page }) => {
 
 test("shows the profile details for a deep linked profile", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
+  await expect(page.getByRole("link", { name: /CC BY 4.0 and attribution/ })).toHaveAttribute(
+    "href",
+    "/about#license-heading",
+  );
   await page.getByRole("tab", { name: "Measurement details", exact: true }).click();
 
   await expect(
@@ -73,7 +77,8 @@ test("shows the profile details for a deep linked profile", async ({ page }) => 
   expect(structuredData["@graph"][1]).toMatchObject({
     name: "Signify LCA001 power profile",
     url: "https://library.powercalc.nl/profiles/signify/lca001",
-    license: "https://opensource.org/license/mit",
+    license: "https://creativecommons.org/licenses/by/4.0/",
+    creditText: "Powercalc and its contributors",
     isAccessibleForFree: true,
     publisher: { "@type": "Organization", name: "Powercalc" },
     isPartOf: "https://library.powercalc.nl/#dataset",

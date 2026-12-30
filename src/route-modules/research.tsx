@@ -9,6 +9,7 @@ import { ResourceLink } from "../components/shared/ResourceLink";
 import { studies, studyDate } from "../config/research.mjs";
 import { SITE_URL } from "../config/site";
 import { breadcrumbStructuredData } from "../seo/breadcrumbs";
+import { DATASET_TERMS_PATH } from "../seo/dataset";
 import { createPageMeta } from "../seo/meta";
 import { StructuredData } from "../seo/StructuredData";
 
@@ -45,7 +46,12 @@ const Research = () => (
     <PageBreadcrumbs items={breadcrumbs} includeStructuredData={false} />
     <DirectoryHeader
       title={title}
-      summary={description}
+      summary={
+        <>
+          {description}{" "}
+          <Link href={DATASET_TERMS_PATH}>CSV license and attribution (CC BY 4.0)</Link>
+        </>
+      }
       actions={<ResourceLink to="/compare">Compare devices in the live library</ResourceLink>}
     />
     <Box

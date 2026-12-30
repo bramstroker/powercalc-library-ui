@@ -35,6 +35,10 @@ describe("Footer", () => {
       ["Developers", "/developers"],
     ]);
 
+    expect(screen.getByRole("link", { name: "Profile data · CC BY 4.0" })).toHaveAttribute(
+      "href",
+      "/about#license-heading",
+    );
     expect(screen.getByRole("link", { name: "Support Powercalc" })).toHaveAttribute(
       "href",
       "https://buymeacoffee.com/bramski",

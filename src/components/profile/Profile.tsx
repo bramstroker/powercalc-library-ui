@@ -9,6 +9,7 @@ import { comparisons } from "../../config/comparisons.mjs";
 import { useElectricityPrice } from "../../hooks/useElectricityPrice";
 import { useScenarioParams } from "../../hooks/useScenarioParams";
 import { profileJsonQuery, profileFilesQuery } from "../../queries/profileDetails.query";
+import { DATASET_TERMS_PATH } from "../../seo/dataset";
 import { CalculationStrategy } from "../../types/CalculationStrategy";
 import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
@@ -355,6 +356,7 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
           <ProfileMetrics profile={profile} summary={summary} />
           <DeviceDetails profile={profile} />
           <Contributors authors={profile.authors} />
+          <Link to={DATASET_TERMS_PATH}>Profile data · CC BY 4.0 and attribution</Link>
           <ExternalResources links={resources} />
           {relatedDevices}
           {group && (

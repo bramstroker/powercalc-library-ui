@@ -18,6 +18,7 @@ it("publishes the API and direct documentation links in the initial HTML", () =>
     </QueryClientProvider>,
   );
   expect(page.querySelectorAll("h1")).toHaveLength(1);
+  expect(page.querySelector("#api-usage")?.textContent).toBe("Using the hosted API");
   const scripts = page.querySelectorAll('script[type="application/ld+json"]');
   expect(scripts).toHaveLength(1);
   const [breadcrumbs, api] = JSON.parse(scripts[0].textContent!)["@graph"];
@@ -41,6 +42,8 @@ it("publishes the API and direct documentation links in the initial HTML", () =>
       API_BASE_URL + "/.well-known/api-catalog",
       API_BASE_URL + "/library/full",
       "/research",
+      "https://creativecommons.org/licenses/by/4.0/",
+      "/about#license-heading",
       "/llms.txt",
       "/profiles/signify/lta004",
     ]),

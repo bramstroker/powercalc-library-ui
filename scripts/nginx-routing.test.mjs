@@ -105,6 +105,10 @@ test(
       const csv = await fetch(`${base}/datasets/example.csv`);
       assert.equal(csv.status, 200);
       assert.match(csv.headers.get("content-type"), /^text\/csv/);
+      assert.equal(
+        csv.headers.get("link"),
+        '<https://creativecommons.org/licenses/by/4.0/>; rel="license"; title="CC BY 4.0"',
+      );
       assert.equal(await csv.text(), "model,watts");
       const profiles = await fetch(`${base}/integrations/zigbee2mqtt.json`);
       assert.equal(profiles.status, 200);

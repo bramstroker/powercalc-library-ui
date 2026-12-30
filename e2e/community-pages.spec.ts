@@ -23,7 +23,10 @@ test("offers a focused path to contribute or request a device", async ({ page })
 });
 
 test("documents the library data and links to its public sources", async ({ page }) => {
-  await page.goto("/about");
+  await page.goto("/developers");
+  await page.getByRole("link", { name: "Profile data · CC BY 4.0", exact: true }).click();
+  await expect(page).toHaveURL(/\/about#license-heading$/);
+  await expect(page.getByRole("heading", { name: "Profile data license" })).toBeInViewport();
 
   await expect(
     page.getByRole("heading", { level: 1, name: "About the profile data" }),
@@ -38,10 +41,9 @@ test("documents the library data and links to its public sources", async ({ page
     "href",
     /\/library\/full$/,
   );
-  await expect(page.getByRole("link", { name: "Read the MIT License" })).toHaveAttribute(
-    "href",
-    "https://opensource.org/license/mit",
-  );
+  await expect(
+    page.getByRole("link", { name: /Creative Commons Attribution 4.0 International/ }),
+  ).toHaveAttribute("href", "https://creativecommons.org/licenses/by/4.0/");
 });
 
 test("explains how to assess measurement quality", async ({ page }) => {

@@ -11,7 +11,12 @@ import { ResourceLink } from "../components/shared/ResourceLink";
 import { API_BASE_URL, API_ENDPOINTS } from "../config/api";
 import { SITE_URL } from "../config/site";
 import { breadcrumbStructuredData } from "../seo/breadcrumbs";
-import { DATASET_LICENSE_URL, POWERCALC_PUBLISHER } from "../seo/dataset";
+import {
+  DATASET_LICENSE_URL,
+  DATASET_TERMS_PATH,
+  POWERCALC_PROJECT_URL,
+  POWERCALC_PUBLISHER,
+} from "../seo/dataset";
 import { createPageMeta } from "../seo/meta";
 import { StructuredData } from "../seo/StructuredData";
 
@@ -147,13 +152,38 @@ const Developers = () => (
           value as an estimate.
         </Typography>
         <Typography>
-          Cite <code>profile_url</code> when sharing a reading. Use <code>raw_profile_url</code> for
-          the original settings and <code>files_url</code> for the list of source files. Read about{" "}
+          Use <code>raw_profile_url</code> for the original settings and <code>files_url</code> for
+          the list of source files. Read about{" "}
           <Link component={RouterLink} to="/measurement-quality">
             measurement quality
-          </Link>{" "}
-          and check the <Link href={DATASET_LICENSE_URL}>MIT license</Link> before redistributing
-          data.
+          </Link>
+          .
+        </Typography>
+        <Typography component="h2" variant="h5" sx={{ fontWeight: 700 }}>
+          Reusing profile data
+        </Typography>
+        <Typography>
+          Profile data is available under <Link href={DATASET_LICENSE_URL}>CC BY 4.0</Link>,
+          including for commercial use. When sharing, credit Powercalc and its contributors, link to{" "}
+          <code>profile_url</code> and the license, and indicate any changes. See the{" "}
+          <Link component={RouterLink} to={DATASET_TERMS_PATH}>
+            attribution example
+          </Link>
+          . This license excludes analytics and change history.
+        </Typography>
+        <Typography id="api-usage" component="h2" variant="h5" sx={{ fontWeight: 700 }}>
+          Using the hosted API
+        </Typography>
+        <Typography>
+          For bulk use, cache the <Link href={API_ENDPOINTS.LIBRARY}>full library</Link> and check{" "}
+          <Link href={API_ENDPOINTS.LIBRARY_CHANGES}>library changes</Link> for updates. Identify
+          server-side clients with an application name and version in <code>User-Agent</code>.
+        </Typography>
+        <Typography>
+          Keep request rates low. For high-volume commercial integrations, please{" "}
+          <Link href={POWERCALC_PROJECT_URL + "/discussions"}>contact the maintainers</Link> before
+          launch. We may limit traffic that disrupts the service and cannot guarantee uptime. These
+          guidelines apply to API access. You can reuse downloaded data under its license.
         </Typography>
       </Stack>
       <InformationCard

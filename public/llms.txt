@@ -2,6 +2,10 @@
 
 > Powercalc provides device power profiles for Home Assistant. Look up a model to find its power use, measurement method and source files. Public read requests return JSON and require no API key.
 
+## Profile data license
+
+The entire Powercalc profile dataset and research CSVs are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), including for commercial use. When sharing, credit Powercalc and its contributors, link to the profile, study or library and the license, and indicate any changes. Retain supplied credits and notices. See the [attribution example](https://library.powercalc.nl/about#license-heading). This grant excludes usage analytics and third-party logos.
+
 ## Find a device
 
 - [Search by model](https://api.powercalc.nl/devices/search?q=LTA004): Use q for a model ID, alias, product name or GTIN. Keep leading zeros in barcodes.
