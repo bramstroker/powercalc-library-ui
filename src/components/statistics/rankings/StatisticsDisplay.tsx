@@ -1,13 +1,6 @@
 import type { SelectChangeEvent } from "@mui/material";
-import { Stack } from "@mui/material";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Paper,
+  Stack,
   Typography,
   Box,
   Link,
@@ -26,6 +19,7 @@ import { authorPath, manufacturerPath } from "../../../utils/urlSlugs.mjs";
 import { GithubAvatar } from "../../contributor/GithubAvatar";
 import { ManufacturerLogo } from "../../manufacturer/logo/ManufacturerLogo";
 import { PageBreadcrumbs } from "../../shared/PageBreadcrumbs";
+import { RankingTable } from "../../shared/RankingTable";
 
 type StatItem = {
   name: string;
@@ -152,51 +146,36 @@ export const StatisticsDisplay = ({
         </FormControl>
       </Box>
 
-      <TableContainer component={Paper}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell>Rank</TableCell>
-              <TableCell>{nameColumnLabel}</TableCell>
-              <TableCell align="right">Profiles</TableCell>
-              <TableCell align="right">Share of library</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {items.map((item, index) => (
-              <TableRow key={item.name}>
-                <TableCell>{index + 1}</TableCell>
-                <TableCell>
-                  {filterQueryParam === "author" ? (
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                      <GithubAvatar username={item.name} sx={{ width: 24, height: 24 }} />
-                      <Link component={RouterLink} to={authorPath(item.name)} prefetch="intent">
-                        {item.name}
-                      </Link>
-                    </Box>
-                  ) : filterQueryParam === "manufacturer" ? (
-                    <ManufacturerCell fullName={item.name} />
-                  ) : (
-                    <Link
-                      component={RouterLink}
-                      to={`/?${encodeURIComponent(filterQueryParam)}=${encodeURIComponent(item.name)}`}
-                      prefetch="intent"
-                    >
-                      {filterQueryParam === "deviceType"
-                        ? humanizeIdentifier(item.name)
-                        : item.name}
-                    </Link>
-                  )}
-                </TableCell>
-                <TableCell align="right">{item.count}</TableCell>
-                <TableCell align="right">
-                  {totalItems > 0 ? `${((item.count / totalItems) * 100).toFixed(1)}%` : "0%"}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
+      <RankingTable
+        title={title}
+        nameLabel={nameColumnLabel}
+        countLabel="Profiles"
+        shareLabel="Share of library"
+        rows={items.map((item) => ({
+          id: item.name,
+          name:
+            filterQueryParam === "author" ? (
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                <GithubAvatar username={item.name} sx={{ width: 24, height: 24 }} />
+                <Link component={RouterLink} to={authorPath(item.name)} prefetch="intent">
+                  {item.name}
+                </Link>
+              </Box>
+            ) : filterQueryParam === "manufacturer" ? (
+              <ManufacturerCell fullName={item.name} />
+            ) : (
+              <Link
+                component={RouterLink}
+                to={`/?${encodeURIComponent(filterQueryParam)}=${encodeURIComponent(item.name)}`}
+                prefetch="intent"
+              >
+                {filterQueryParam === "deviceType" ? humanizeIdentifier(item.name) : item.name}
+              </Link>
+            ),
+          count: item.count,
+          share: totalItems > 0 ? `${((item.count / totalItems) * 100).toFixed(1)}%` : "0%",
+        }))}
+      />
     </>
   );
 };

@@ -83,3 +83,27 @@ test("places the ranking selector below the heading on a narrow screen", async (
   await expect(selector).toHaveText("10 results");
   await expect(page.getByRole("row")).toHaveCount(4);
 });
+
+test("combines counts and shares in a single visible cell on phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  for (const path of [
+    "top-contributors",
+    "top-manufacturers",
+    "top-device-types",
+    "top-measure-devices",
+  ]) {
+    await page.goto("/statistics/" + path);
+    const table = page.getByRole("table");
+    await expect(table.getByRole("columnheader")).toHaveCount(3);
+    const first = table.getByRole("row").nth(1);
+    await expect(first.getByRole("cell").last()).toContainText("%");
+    await expect(first.getByRole("cell").last()).toBeInViewport({ ratio: 1 });
+    expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(
+      true,
+    );
+    const link = first.getByRole("rowheader").getByRole("link");
+    await page.getByRole("combobox", { name: "Show" }).focus();
+    await page.keyboard.press("Tab");
+    await expect(link).toBeFocused();
+  }
+});

@@ -84,3 +84,28 @@ test.describe("Mobile profile statistics", () => {
     await expect(list.getByRole("link")).toHaveText(["Model-0"]);
   });
 });
+
+test("keeps country totals and shares visible on narrow phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.route("**/analytics/countries", (route) =>
+    route.fulfill({
+      json: [
+        { country_code: "GB", installation_count: 3000, percentage: 75 },
+        { country_code: "NL", installation_count: 1000, percentage: 25 },
+      ],
+    }),
+  );
+  // The client has a different country sample from the prerender fixture.
+  await page.goto("/analytics");
+  await page.getByRole("link", { name: "View installation statistics" }).click();
+  await page.getByRole("button", { name: "View all", exact: true }).click();
+  const table = page.getByRole("table", { name: "Installations by country" });
+  await expect(table.getByRole("columnheader")).toHaveCount(3);
+  const first = table.getByRole("row").nth(1);
+  await expect(first.getByRole("rowheader")).toContainText("United Kingdom");
+  await expect(first.getByRole("cell").last()).toContainText("75.00%");
+  await expect(first.getByRole("cell").last()).toBeInViewport({ ratio: 1 });
+  expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(table).toBeHidden();
+});
