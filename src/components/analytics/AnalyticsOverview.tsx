@@ -11,8 +11,8 @@ export const AnalyticsOverview = () => {
   return (
     <>
       <AnalyticsHeader
-        title="Analytics Dashboards"
-        description="Overview of PowerCalc analytics dashboards providing insights into usage patterns and statistics."
+        title="Usage analytics"
+        description="Which profiles and sensors do participating Home Assistant installations use?"
         breadcrumbItems={[{ label: "Home", to: "/" }, { label: "Analytics" }]}
       />
 
@@ -23,12 +23,11 @@ export const AnalyticsOverview = () => {
               <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
                 <BarChartIcon sx={{ mr: 1, color: "primary.main" }} />
                 <Typography variant="h5" component="h2">
-                  Sensor Usage
+                  Sensor usage
                 </Typography>
               </Box>
               <Typography variant="body1" color="text.secondary">
-                Compare sensor usage by device type, calculation strategy, and other categories
-                using bar charts and detailed counts.
+                Compare sensors by device type, calculation strategy or configuration method.
               </Typography>
             </CardContent>
             <CardActions>
@@ -50,12 +49,12 @@ export const AnalyticsOverview = () => {
               <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
                 <TimelineIcon sx={{ mr: 1, color: "primary.main" }} />
                 <Typography variant="h5" component="h2">
-                  Installation Statistics
+                  Installation statistics
                 </Typography>
               </Box>
               <Typography variant="body1" color="text.secondary">
-                View installation statistics including Home Assistant and Powercalc versions used in
-                installations. See trends in opt-ins, total sensors, and geographical distribution.
+                See which Home Assistant and Powercalc versions are in use and where installations
+                are located.
               </Typography>
             </CardContent>
             <CardActions>
@@ -77,13 +76,11 @@ export const AnalyticsOverview = () => {
               <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
                 <TableChartIcon sx={{ mr: 1, color: "primary.main" }} />
                 <Typography variant="h5" component="h2">
-                  Profile Usage
+                  Profile usage
                 </Typography>
               </Box>
               <Typography variant="body1" color="text.secondary">
-                Analyze profile usage statistics with detailed data on which library profiles are
-                most popular. See the number of sensors and installations for each profile, sorted
-                by usage percentage.
+                Find popular models by the share of installations using each profile.
               </Typography>
             </CardContent>
             <CardActions>
@@ -105,11 +102,12 @@ export const AnalyticsOverview = () => {
               <Box sx={{ display: "flex", alignItems: "center", mb: 2 }}>
                 <QueryStatsIcon sx={{ mr: 1, color: "primary.main" }} />
                 <Typography variant="h5" component="h2">
-                  Usage Over Time
+                  Usage over time
                 </Typography>
               </Box>
               <Typography variant="body1" color="text.secondary">
-                Follow Powercalc opt-ins, new installations, and sensor counts over time.
+                Track new installations, analytics opt-ins and changes in sensor counts by day, week
+                or month.
               </Typography>
             </CardContent>
             <CardActions>

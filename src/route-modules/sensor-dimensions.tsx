@@ -12,8 +12,9 @@ export const meta: MetaFunction = ({ params }) => {
   if (!dimension) {
     return createPageMeta({
       path: "/analytics/sensor-dimensions",
-      title: "Sensor Statistics",
-      description: "Overview of Powercalc usage across different dimensions.",
+      title: "Sensor usage",
+      description:
+        "Compare Powercalc sensor counts and installation shares by device type, calculation strategy and source.",
     });
   }
 
@@ -21,7 +22,7 @@ export const meta: MetaFunction = ({ params }) => {
   const title = sensorDimensionTitle(dimension);
   return createPageMeta({
     path: `/analytics/sensor-dimensions/${encodeURIComponent(dimension)}`,
-    title: `${title} Sensor Statistics`,
+    title: `${title} sensor usage`,
     description: knownDimension
       ? `${knownDimension.description}. Explore Powercalc usage by ${title.toLowerCase()}.`
       : "The requested Powercalc sensor statistics dimension could not be found.",

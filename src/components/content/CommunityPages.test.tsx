@@ -14,16 +14,21 @@ describe("community information pages", () => {
     );
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Contribute or request a device" }),
+      screen.getByRole("heading", { level: 1, name: "Contribute a device profile" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Start measuring" })).toHaveAttribute(
       "href",
       "https://docs.powercalc.nl/contributing/measure/",
     );
     expect(
-      screen.getByRole("heading", { level: 2, name: "Cannot measure it yourself?" }),
+      screen.getByRole("heading", { level: 2, name: "Need a light profile?" }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/exact same physical model/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Search the library" })).toHaveAttribute("href", "/");
+    expect(screen.getByText(/listed as an alias/)).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Measuring mains-powered equipment can be dangerous",
+    );
+    expect(screen.getByText(/exact same model/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Request a light profile" })).toHaveAttribute(
       "href",
       expect.stringContaining("request-light-models"),

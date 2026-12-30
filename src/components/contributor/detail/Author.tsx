@@ -25,7 +25,7 @@ export const Author = ({ authorDetails, authorProfiles = [], authorRank = null }
     return (
       <Paper variant="outlined" sx={{ p: 4, textAlign: "center" }}>
         <Typography variant="h5" component="h1">
-          Author not found
+          Contributor not found
         </Typography>
         <Typography color="text.secondary" sx={{ mt: 1 }}>
           This contributor does not exist in the current Powercalc library.

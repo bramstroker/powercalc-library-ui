@@ -127,7 +127,7 @@ describe("author meta", () => {
       authorMeta(args(undefined, "/contributors/nope", new Error("boom"))) as MetaDescriptor[],
     );
 
-    expect(title).toBe("Author not found · Powercalc profile library");
+    expect(title).toBe("Contributor not found · Powercalc profile library");
     expect(robots).toBe("noindex, follow");
   });
 });

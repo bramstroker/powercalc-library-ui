@@ -72,7 +72,7 @@ export const SensorDimensionDetailView = ({
           items={[
             { label: "Home", to: "/" },
             { label: "Analytics", to: "/analytics" },
-            { label: "Sensor statistics", to: "/analytics/sensor-dimensions" },
+            { label: "Sensor usage", to: "/analytics/sensor-dimensions" },
             { label: formattedDimension },
           ]}
         />
@@ -176,7 +176,7 @@ export const SensorDimensionDetailView = ({
                     },
                   }}
                 >
-                  <caption>{formattedDimension} sensor statistics</caption>
+                  <caption>{formattedDimension} sensor usage</caption>
                   <thead>
                     <tr>
                       <th>Type</th>

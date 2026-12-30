@@ -17,7 +17,7 @@ export const ProfileStatsList = ({ rows, manufacturers }: Props) => {
   const ranked = useMemo(() => rows.toSorted((a, b) => b.percentage - a.percentage), [rows]);
   const start = page * pageSize;
 
-  if (!rows.length) return <Typography>No profile statistics available.</Typography>;
+  if (!rows.length) return <Typography>No profile usage data available.</Typography>;
 
   return (
     <>

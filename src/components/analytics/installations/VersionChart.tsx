@@ -30,13 +30,13 @@ export const VersionChart = ({ title, data, color }: VersionChartProps) => {
             margin={{ right: 20, top: 20, bottom: 40 }}
             xAxis={[
               {
-                label: "Installation Count",
+                label: "Installations",
               },
             ]}
             series={[
               {
                 data: series,
-                label: "Installation Count",
+                label: "Installations",
                 color: color,
               },
             ]}

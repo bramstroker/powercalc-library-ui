@@ -135,12 +135,26 @@ test("loads extended profile data only after opening its tab", async ({ page }) 
 
   await page.getByRole("tab", { name: "JSON" }).click();
   await expect(page.getByRole("tabpanel").getByText(/"calculation_strategy": "lut"/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Try a device API request" })).toHaveAttribute(
+    "href",
+    "/developers#api-examples",
+  );
   expect(profileJsonRequests).toBe(1);
   expect(downloadRequests).toBe(0);
 
   await page.getByRole("tab", { name: "Graphs" }).click();
   await expect(page.getByText("No graphs are available for this profile.")).toBeVisible();
   expect(downloadRequests).toBe(1);
+});
+
+test("takes a mobile reader from the raw profile to the interactive API examples", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto("/profiles/signify/lca001?tab=json");
+  await page.getByRole("link", { name: "Try a device API request" }).click();
+  await expect(page).toHaveURL("/developers#api-examples");
+  await expect(page.getByRole("heading", { name: "Try a request" })).toBeInViewport();
 });
 
 test("shows the usage stats loaded from the analytics endpoint", async ({ page }) => {

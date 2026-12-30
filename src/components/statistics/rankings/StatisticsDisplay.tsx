@@ -20,6 +20,8 @@ import { useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router";
 
 import { useLibrary } from "../../../context/LibraryContext";
+import { plural } from "../../../utils/plural";
+import { humanizeIdentifier } from "../../../utils/profilePresentation";
 import { authorPath, manufacturerPath } from "../../../utils/urlSlugs.mjs";
 import { GithubAvatar } from "../../contributor/GithubAvatar";
 import { ManufacturerLogo } from "../../manufacturer/logo/ManufacturerLogo";
@@ -65,6 +67,7 @@ const ManufacturerCell = ({ fullName }: { fullName: string }) => {
 
 type StatisticsDisplayProps = {
   title: string;
+  note?: string;
   breadcrumbLabel: string;
   items: StatItem[];
   totalItems: number;
@@ -77,6 +80,7 @@ type StatisticsDisplayProps = {
 
 export const StatisticsDisplay = ({
   title,
+  note,
   breadcrumbLabel,
   items,
   totalItems,
@@ -120,8 +124,14 @@ export const StatisticsDisplay = ({
             {title}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            {aggregationsCount} total {nameColumnLabel.toLowerCase()}s
+            {plural(aggregationsCount, nameColumnLabel.toLowerCase())} ·{" "}
+            {plural(totalItems, "profile")} in the library
           </Typography>
+          {note && (
+            <Typography variant="body2" color="text.secondary">
+              {note}
+            </Typography>
+          )}
         </Stack>
         <FormControl sx={{ minWidth: 120, flexShrink: 0 }}>
           <InputLabel id="results-count-label">Show</InputLabel>
@@ -148,8 +158,8 @@ export const StatisticsDisplay = ({
             <TableRow>
               <TableCell>Rank</TableCell>
               <TableCell>{nameColumnLabel}</TableCell>
-              <TableCell align="right">Count</TableCell>
-              <TableCell align="right">Percentage</TableCell>
+              <TableCell align="right">Profiles</TableCell>
+              <TableCell align="right">Share of library</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -172,7 +182,9 @@ export const StatisticsDisplay = ({
                       to={`/?${encodeURIComponent(filterQueryParam)}=${encodeURIComponent(item.name)}`}
                       prefetch="intent"
                     >
-                      {item.name}
+                      {filterQueryParam === "deviceType"
+                        ? humanizeIdentifier(item.name)
+                        : item.name}
                     </Link>
                   )}
                 </TableCell>
@@ -185,12 +197,6 @@ export const StatisticsDisplay = ({
           </TableBody>
         </Table>
       </TableContainer>
-
-      <Box sx={{ mt: 4, mb: 4 }}>
-        <Typography variant="body2" color="text.secondary">
-          Based on data from {totalItems} power profiles in the library.
-        </Typography>
-      </Box>
     </>
   );
 };

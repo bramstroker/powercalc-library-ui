@@ -21,7 +21,7 @@ export const AuthorProfiles = ({
   profileSort,
   profiles,
 }: AuthorProfilesProps) => (
-  <Box component="section">
+  <Box component="section" id="contributed-profiles" sx={{ scrollMarginTop: 16 }}>
     <Stack
       direction={{ xs: "column", sm: "row" }}
       sx={{ alignItems: { sm: "center" }, gap: 1.5, mb: 2 }}

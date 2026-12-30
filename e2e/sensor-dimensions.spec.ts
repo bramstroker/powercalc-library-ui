@@ -11,9 +11,7 @@ for (const width of [1280, 320]) {
     await page.goto("/analytics/sensor-dimensions?metric=percentage");
 
     await expect(page.getByText(/can add up to more than 100%/)).toBeVisible();
-    await expect(
-      page.getByText("Top 8 of 10 categories. Open Details for the full list."),
-    ).toBeVisible();
+    await expect(page.getByText("Top 8 of 10 categories.")).toBeVisible();
     await expect(
       page.getByText("Light: 900 installations · 22.5% of reporting installations"),
     ).toBeVisible();
@@ -28,16 +26,18 @@ for (const width of [1280, 320]) {
     });
     await sourceCard.getByRole("button", { name: "Details", exact: true }).click();
     await expect(page).toHaveURL(/by_source_domain\?metric=percentage/);
-    const table = page.getByRole("table", { name: "Source domain sensor statistics" });
+    const table = page.getByRole("table", { name: "Source domain sensor usage" });
     await expect(table).toBeVisible();
     await expect(table.getByRole("row")).toHaveCount(11);
     await expect(table.getByRole("rowheader", { name: "Humidifier" })).toBeVisible();
     await expect(table.getByRole("row").filter({ hasText: "Light" })).toContainText("22.5%");
 
     await page.getByRole("combobox", { name: "Metric" }).click();
-    await page.getByRole("option", { name: "Total Count", exact: true }).click();
+    await page.getByRole("option", { name: "Sensors", exact: true }).click();
     await expect(
-      page.getByText("Counts represent sensor instances, not installations."),
+      page.getByText(
+        "Each Powercalc sensor counts separately, even if several belong to one installation.",
+      ),
     ).toBeVisible();
     await page.getByRole("button", { name: "Back to overview" }).click();
     await expect(page).toHaveURL(/sensor-dimensions\?metric=count$/);

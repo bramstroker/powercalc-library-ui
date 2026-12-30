@@ -87,35 +87,13 @@ export const SensorDimensions = () => {
   return (
     <>
       <AnalyticsHeader
-        title={"Sensor Statistics"}
-        description={"Overview of Powercalc usage across different dimensions."}
+        title="Sensor usage"
+        description="Compare the most common sensor categories. Open Details for the full breakdown."
         breadcrumbItems={[
           { label: "Home", to: "/" },
           { label: "Analytics", to: "/analytics" },
-          { label: "Sensor statistics" },
+          { label: "Sensor usage" },
         ]}
-        children={
-          <Box
-            component="ul"
-            sx={{
-              pl: 2,
-              mt: 1,
-              mb: 1,
-              color: "text.secondary",
-              "& li": { mb: 0.5 },
-            }}
-          >
-            <li>
-              <strong>Installation Count</strong> – unique Home Assistant installations
-            </li>
-            <li>
-              <strong>Total Count</strong> – total PowerCalc sensor instances
-            </li>
-            <li>
-              <strong>Percentage</strong> – percentage of installations using specific type
-            </li>
-          </Box>
-        }
         filterSection={<MetricsSelect value={selectedMetric} onChange={handleMetricChange} />}
       />
 
@@ -189,7 +167,7 @@ export const SensorDimensions = () => {
                   <>
                     {chartData.length > 8 && (
                       <Typography variant="body2" color="text.secondary">
-                        Top 8 of {chartData.length} categories. Open Details for the full list.
+                        Top 8 of {chartData.length} categories.
                       </Typography>
                     )}
                     <BarChart

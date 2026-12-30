@@ -37,7 +37,7 @@ const page: LibraryChangesPage = {
             manufacturer: { dir_name: "ikea", full_name: "IKEA" },
             id: "LED1836G9",
           },
-          changed_fields: ["lut.csv"],
+          changed_fields: ["measurements.color_temp", "standby_power", "unknown_field"],
         },
         {
           type: "profile_corrected",
@@ -98,6 +98,8 @@ describe("WhatsNew", () => {
 
     expect(screen.getAllByText("New profile")).toHaveLength(2);
     expect(screen.getByText("Measurements updated")).toBeInTheDocument();
+    expect(screen.getByText("Color temperature readings · Standby power")).toBeVisible();
+    expect(screen.queryByText(/unknown_field/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Signify LCA001" })).toHaveAttribute(
       "href",
       "/profiles/signify/lca001",
@@ -207,6 +209,7 @@ describe("WhatsNew", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Added profiles" }));
     expect(document.querySelector("details")).toBeNull();
+    expect(screen.queryByText(/Color temperature readings/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Signify LCA001" })).toBeVisible();
   });
 

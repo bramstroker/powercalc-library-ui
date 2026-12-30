@@ -50,7 +50,7 @@ export const TopCountriesList = ({ data, limit }: Props) => {
             sx={{ justifyContent: "space-between", alignItems: "center", mb: 1 }}
           >
             <Typography variant="h6" gutterBottom>
-              Users by country
+              Installations by country
             </Typography>
             <Button
               variant="text"
@@ -103,7 +103,7 @@ export const TopCountriesList = ({ data, limit }: Props) => {
                 </Stack>
                 <LinearProgress
                   variant="determinate"
-                  aria-label="Number of users by country"
+                  aria-label={`${formatCountryName(country.country_code)} share of installations`}
                   value={country.percentage}
                 />
               </Stack>
@@ -132,7 +132,7 @@ export const TopCountriesList = ({ data, limit }: Props) => {
                 </Stack>
                 <LinearProgress
                   variant="determinate"
-                  aria-label="Number of users from other countries"
+                  aria-label="Share of installations in other countries"
                   value={remainingPercentage}
                 />
               </Stack>

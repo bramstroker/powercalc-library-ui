@@ -9,7 +9,7 @@ export const links: LinksFunction = () => libraryPreloadLinks;
 export const meta: MetaFunction = () =>
   createPageMeta({
     path: "/statistics/top-measure-devices",
-    title: "Top Most Used Measure Devices",
+    title: "Most-used power meters",
     description: "The power meters most often used to measure Powercalc device profiles.",
   });
 

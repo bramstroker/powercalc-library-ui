@@ -10,14 +10,14 @@ import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
 
 const reports = [
   {
-    title: "Most-used measurement devices",
-    description: "See which power meters are used most often to create library profiles.",
+    title: "Most-used power meters",
+    description: "See how many profiles contributors measured with each meter.",
     path: "/statistics/top-measure-devices",
     icon: ElectricalServicesOutlinedIcon,
   },
   {
     title: "Top contributors",
-    description: "Discover the contributors who have added the most profiles to the library.",
+    description: "See how many profiles credit each contributor.",
     path: "/statistics/top-contributors",
     icon: GroupOutlinedIcon,
   },
@@ -29,7 +29,7 @@ const reports = [
   },
   {
     title: "Top device types",
-    description: "Explore which kinds of devices are represented most often.",
+    description: "Find the device types with the most profiles.",
     path: "/statistics/top-device-types",
     icon: CategoryOutlinedIcon,
   },
@@ -49,7 +49,8 @@ export const StatisticsOverview = () => (
         Library statistics
       </Typography>
       <Typography variant="body2" color="text.secondary">
-        Explore profile rankings, library coverage, and contribution trends.
+        Which devices does the library cover? These reports count the profiles in the current
+        library.
       </Typography>
     </Box>
 
