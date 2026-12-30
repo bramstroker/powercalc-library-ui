@@ -135,7 +135,9 @@ const ProfilePage = ({ profile, summary, related, resources }: Props) => {
       <style>{styles + attributeStyles}</style>
       <noscript>
         <style>
-          {"#pc-panel-attributes[hidden]{display:block}.pc-panels .MuiTabs-root{display:none}"}
+          {
+            "#pc-panel-attributes[hidden]{display:block}.pc-panels .MuiTabs-root,.pc-variant{display:none}"
+          }
         </style>
       </noscript>
       {results && (
@@ -211,13 +213,16 @@ const ProfilePage = ({ profile, summary, related, resources }: Props) => {
               />
             ))}
           </Tabs>
-          {selected && (
+          {/* The catalogue knows the count before the file list and preferred variant arrive. */}
+          {profile.subProfileCount > 0 && (
             <label className="pc-variant">
               Subprofile{" "}
               <select
-                value={selected}
+                disabled={!selected}
+                value={selected ?? ""}
                 onChange={(e) => updateSearchParams({ variant: e.target.value })}
               >
+                {!selected && <option value="">{loading ? "Loading…" : "Unavailable"}</option>}
                 {names.map((name) => (
                   <option key={name} value={name}>
                     {humanizeIdentifier(name)}
