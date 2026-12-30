@@ -151,7 +151,11 @@ const BulbStudy = () => (
       These five examples differ in colour options, connectivity and power while lit. A lower
       standby reading alone cannot tell you which will use less electricity overall. For a rarely
       used hallway, compare standby first. For a desk lit all day, check the power graph at your
-      usual brightness too.
+      usual brightness too. Our study of{" "}
+      <Link component={RouterLink} to={studies.ratings.path}>
+        rated and measured bulb wattage
+      </Link>{" "}
+      shows how much peak power can vary between bulbs with the same rating.
     </p>
     <Link component={RouterLink} to="/compare/smart-bulbs">
       Compare smart bulbs by fitting and power →

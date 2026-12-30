@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useUrlSearchParams } from "../../../hooks/useUrlSearchParams";
 import type { Manufacturer, ProfileSummary } from "../../../types/PowerProfile";
 import { createProfileMatcher } from "../../../utils/libraryFiltering";
-import { manufacturerLibraryIntroduction } from "../../../utils/manufacturerPresentation";
+import { manufacturerIntroductionParts } from "../../../utils/manufacturerPresentation";
 import {
   DEFAULT_PROFILE_SORT,
   parseProfileSort,
@@ -78,7 +78,7 @@ export const useManufacturerViewModel = ({
   return {
     deviceType,
     deviceTypeCounts,
-    introduction: manufacturer ? manufacturerLibraryIntroduction(manufacturer, profiles) : "",
+    introduction: manufacturer ? manufacturerIntroductionParts(manufacturer, profiles) : [],
     isFiltered: deviceType !== null || search.trim() !== "",
     knownProfileInstallations,
     profileCount,

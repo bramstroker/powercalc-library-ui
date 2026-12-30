@@ -33,6 +33,10 @@ it("publishes the article, source profiles and CSV under a single canonical addr
       },
     },
   ]);
+  expect(screen.getByRole("link", { name: "rated and measured bulb wattage" })).toHaveAttribute(
+    "href",
+    studies.ratings.path,
+  );
   const links = within(screen.getByRole("table")).getAllByRole("link");
   expect(links).toHaveLength(5);
   for (const link of links) expect(link.getAttribute("href")).toMatch(/^\/profiles\//u);

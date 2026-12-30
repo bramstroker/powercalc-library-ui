@@ -11,6 +11,7 @@ import { FLAG_URL } from "../../../config/site";
 import type { Manufacturer } from "../../../types/PowerProfile";
 import { formatCountryName } from "../../../utils/formatters";
 import type { ManufacturerHighlights } from "../../../utils/manufacturerHighlights";
+import type { IntroductionPart } from "../../../utils/manufacturerPresentation";
 import { InlineHeroStat } from "../../shared/InlineHeroStat";
 import { ManufacturerLogo } from "../logo/ManufacturerLogo";
 
@@ -18,7 +19,7 @@ import { ManufacturerAliases } from "./ManufacturerAliases";
 
 export type ManufacturerHeroProps = {
   deviceTypeCount: number;
-  introduction: string;
+  introduction: IntroductionPart[];
   highlights?: ManufacturerHighlights;
   knownProfileInstallations: number | null;
   manufacturer: Manufacturer;
@@ -99,7 +100,15 @@ export const ManufacturerHero = ({
           color="text.secondary"
           sx={{ mt: manufacturer.description ? 1.5 : 1, maxWidth: "70ch" }}
         >
-          {introduction}
+          {introduction.map((part) =>
+            typeof part === "string" ? (
+              part
+            ) : (
+              <Link key={part.to} component={RouterLink} to={part.to}>
+                {part.label}
+              </Link>
+            ),
+          )}
           {highlights?.standby && (
             <>
               {" "}
