@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
 
 test("keeps the same sorted second page on desktop and mobile", async ({ page }) => {
   await page.goto("/about");
-  await page.getByRole("link", { name: "Profile Library" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Powercalc Profile Library" }).click();
   const model = page.getByRole("grid").getByRole("columnheader", { name: /Model/ });
   await model.click();
   await expect(model).toHaveAttribute("aria-sort", "ascending");
@@ -66,7 +66,7 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     // Start on a page without library data so the client loads the larger fixture.
     await page.goto("/about");
-    await page.getByRole("link", { name: "Profile Library" }).click();
+    await page.getByRole("banner").getByRole("link", { name: "Powercalc Profile Library" }).click();
     await page.getByRole("button", { name: "Go to next page" }).click();
     await expect(page).toHaveURL("/?page=2");
     // The grid can schedule a page reset after rendering; verify the page remains stable.

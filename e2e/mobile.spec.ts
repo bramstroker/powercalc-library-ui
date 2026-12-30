@@ -83,7 +83,7 @@ test("shows all aliases without following the card link", async ({ page }) => {
     }),
   );
   await page.goto("/about");
-  await page.getByRole("link", { name: "Profile Library" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Powercalc Profile Library" }).click();
   const button = page.getByRole("button", { name: "+1 more" });
   await button.click();
   await expect(page.getByRole("dialog", { name: "aliases" })).toContainText("LWB016");
@@ -365,7 +365,7 @@ test("shows the full device identity at 320px and with enlarged text", async ({ 
     }),
   );
   await page.goto("/about");
-  await page.getByRole("link", { name: "Profile Library" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Powercalc Profile Library" }).click();
   const list = page.getByTestId("library-card-list");
   const model = list.getByRole("heading", { name: modelId });
   await expect(model).toBeVisible();
