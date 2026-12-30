@@ -6,6 +6,7 @@ import Grid from "@mui/material/Grid";
 import type { ReactNode } from "react";
 import { Link as RouterLink } from "react-router";
 
+import { DATASET_TERMS_PATH } from "../../seo/dataset";
 import { DirectoryHeader } from "../shared/directory/DirectoryHeader";
 import { InformationCard } from "../shared/InformationCard";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
@@ -117,7 +118,12 @@ export const Contribute = () => (
               app. The command-line tool supports additional setups and meters.
             </ContributionStep>
             <ContributionStep number={3} title="Review and submit">
-              Check the generated files and measurements, then open a pull request for review.
+              Check the generated files and measurements, then open a pull request for review. Only
+              submit data you have the right to share under{" "}
+              <Link component={RouterLink} to={DATASET_TERMS_PATH}>
+                CC BY 4.0
+              </Link>
+              .
             </ContributionStep>
           </Stack>
 

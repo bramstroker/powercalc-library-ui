@@ -8,7 +8,7 @@ export const meta: MetaFunction = () =>
     path: "/about",
     title: "About the data",
     description:
-      "Learn how the Powercalc profile library is maintained, sourced, refreshed and licensed, and how optional analytics protect privacy.",
+      "Learn how Powercalc sources and updates device profiles, how to credit the data under CC BY 4.0 and how optional analytics protect privacy.",
   });
 
 export default About;

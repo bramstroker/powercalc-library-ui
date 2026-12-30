@@ -4,6 +4,15 @@ The public browser and analytics site for the [Powercalc profile library](https:
 It is a React Router application built with React, TypeScript, Material UI, TanStack Query, and MUI
 X charts. Library and usage data come from the [Powercalc API](https://api.powercalc.nl).
 
+## Profile data license
+
+The profile dataset, including measurements, profile data from the API and research CSVs
+in `datasets/`, is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+When sharing, credit [Powercalc and its contributors](https://library.powercalc.nl/), link to
+the source and license, indicate changes and keep supplied credits and notices. See the
+[attribution example and earlier MIT permissions](https://library.powercalc.nl/about#license-heading).
+This data license excludes software, usage analytics, article text and third-party assets.
+
 ## Requirements
 
 - Node.js 26 LTS

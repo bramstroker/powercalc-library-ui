@@ -113,7 +113,7 @@ test("publishes the library dataset and catalog as structured data", async ({ pa
     "Dataset",
   ]);
   expect(structuredData["@graph"][1]).toMatchObject({
-    license: "https://opensource.org/license/mit",
+    license: "https://creativecommons.org/licenses/by/4.0/",
     isAccessibleForFree: true,
     distribution: { "@type": "DataDownload", encodingFormat: "application/json" },
   });

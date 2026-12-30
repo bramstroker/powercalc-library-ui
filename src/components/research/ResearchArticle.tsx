@@ -4,7 +4,13 @@ import type { ReactNode } from "react";
 import { type studies, studyDate } from "../../config/research.mjs";
 import { SITE_URL } from "../../config/site";
 import { breadcrumbStructuredData } from "../../seo/breadcrumbs";
-import { DATASET_LICENSE_URL, LIBRARY_DATASET_ID, POWERCALC_PUBLISHER } from "../../seo/dataset";
+import {
+  DATASET_CREDIT,
+  DATASET_LICENSE_URL,
+  DATASET_TERMS_PATH,
+  LIBRARY_DATASET_ID,
+  POWERCALC_PUBLISHER,
+} from "../../seo/dataset";
 import { StructuredData } from "../../seo/StructuredData";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
 
@@ -83,6 +89,7 @@ export const ResearchArticle = ({ study, dataset, intro, children }: Props) => {
             subjectOf: { "@id": url + "#article" },
             creator: POWERCALC_PUBLISHER,
             license: DATASET_LICENSE_URL,
+            creditText: DATASET_CREDIT,
             isAccessibleForFree: true,
             url,
             distribution: {
@@ -105,6 +112,8 @@ export const ResearchArticle = ({ study, dataset, intro, children }: Props) => {
           <Link href={download} download={file}>
             Download the data (CSV) ↓
           </Link>
+          {" · "}
+          <Link href={DATASET_TERMS_PATH}>CSV license and attribution (CC BY 4.0)</Link>
         </header>
         <section>{children}</section>
       </article>

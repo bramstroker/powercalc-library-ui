@@ -5,7 +5,9 @@ import type { StructuredData } from "./meta";
 
 export const DATA_CATALOG_ID = `${SITE_URL}/#catalog`;
 export const LIBRARY_DATASET_ID = `${SITE_URL}/#dataset`;
-export const DATASET_LICENSE_URL = "https://opensource.org/license/mit";
+export const DATASET_LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
+export const DATASET_CREDIT = "Powercalc and its contributors";
+export const DATASET_TERMS_PATH = "/about#license-heading";
 export const POWERCALC_PROJECT_URL = "https://github.com/bramstroker/homeassistant-powercalc";
 
 export const POWERCALC_PUBLISHER = {
@@ -41,6 +43,7 @@ export const libraryDatasetStructuredData = (): StructuredData[] => [
     identifier: [LIBRARY_DATASET_ID, "powercalc-profile-library"],
     creator: POWERCALC_PUBLISHER,
     publisher: POWERCALC_PUBLISHER,
+    creditText: DATASET_CREDIT,
     license: DATASET_LICENSE_URL,
     isAccessibleForFree: true,
     includedInDataCatalog: { "@id": DATA_CATALOG_ID },

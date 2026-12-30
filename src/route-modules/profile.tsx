@@ -14,6 +14,7 @@ import { queryClient } from "../queryClient";
 import { breadcrumbStructuredData } from "../seo/breadcrumbs";
 import {
   DATA_CATALOG_ID,
+  DATASET_CREDIT,
   DATASET_LICENSE_URL,
   LIBRARY_DATASET_ID,
   POWERCALC_PUBLISHER,
@@ -145,6 +146,7 @@ export const profileStructuredData = (
       dateCreated: isoDate(profile.createdAt),
       dateModified: isoDate(profile.updatedAt),
       license: DATASET_LICENSE_URL,
+      creditText: DATASET_CREDIT,
       isAccessibleForFree: true,
       publisher: POWERCALC_PUBLISHER,
       isBasedOn: sources.length ? sources : undefined,

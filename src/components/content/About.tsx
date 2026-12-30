@@ -4,11 +4,12 @@ import PolicyOutlinedIcon from "@mui/icons-material/PolicyOutlined";
 import PrivacyTipOutlinedIcon from "@mui/icons-material/PrivacyTipOutlined";
 import SourceOutlinedIcon from "@mui/icons-material/SourceOutlined";
 import UpdateOutlinedIcon from "@mui/icons-material/UpdateOutlined";
-import { Typography } from "@mui/material";
+import { Link, Typography } from "@mui/material";
 import Grid from "@mui/material/Grid";
 
 import { API_ENDPOINTS } from "../../config/api";
-import { DATASET_LICENSE_URL, POWERCALC_PROJECT_URL } from "../../seo/dataset";
+import { SITE_URL } from "../../config/site";
+import { DATASET_CREDIT, DATASET_LICENSE_URL, POWERCALC_PROJECT_URL } from "../../seo/dataset";
 import { DirectoryHeader } from "../shared/directory/DirectoryHeader";
 import { InformationCard } from "../shared/InformationCard";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
@@ -123,14 +124,36 @@ export const About = () => (
       <Grid size={{ xs: 12, md: 6 }}>
         <InformationCard
           id="license-heading"
-          title="License"
+          title="Profile data license"
           icon={<PolicyOutlinedIcon />}
-          actions={<ResourceLink href={DATASET_LICENSE_URL}>Read the MIT License</ResourceLink>}
         >
           <Typography>
-            The Powercalc project and profile dataset are available under the permissive MIT
-            License. You may use, copy, modify and redistribute the data subject to the license
-            notice and conditions.
+            You can share and adapt device profiles, measurements and research CSVs, including for
+            commercial use. We publish this data on the site and through the API under{" "}
+            <Link href={DATASET_LICENSE_URL}>
+              Creative Commons Attribution 4.0 International (CC BY 4.0)
+            </Link>
+            .
+          </Typography>
+          <Typography sx={{ mt: 1.5 }}>
+            When sharing, credit Powercalc and the contributors, link to the source and license, and
+            indicate any changes. Keep existing credits, notices and descriptions of earlier
+            changes. For a single device or study, link to its page. For the full dataset, you can
+            use this credit.
+          </Typography>
+          <Typography
+            component="blockquote"
+            sx={{ my: 1.5, pl: 2, borderLeft: 3, borderColor: "divider" }}
+          >
+            <Link href={SITE_URL + "/"}>Powercalc profile library</Link> by {DATASET_CREDIT},
+            licensed under <Link href={DATASET_LICENSE_URL}>CC BY 4.0</Link>.
+          </Typography>
+          <Typography>
+            This license covers the rights Powercalc and its contributors can grant. It excludes
+            usage analytics and third-party logos. The integration software and earlier MIT-only
+            contributions retain their{" "}
+            <Link href={POWERCALC_PROJECT_URL + "/blob/master/LICENSE"}>MIT License</Link>. Keep the
+            MIT notice with copies or substantial portions of that material.
           </Typography>
         </InformationCard>
       </Grid>

@@ -3,6 +3,7 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { Box, Button, Link, Paper, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router";
 
+import { DATASET_TERMS_PATH } from "../../seo/dataset";
 import { EXPLORE_NAVIGATION } from "../header/exploreNavigation";
 import { SupportPowercalcButton } from "../shared/SupportPowercalc";
 
@@ -153,6 +154,10 @@ export const Footer = () => (
       <SupportPowercalcButton size="small" subtle />
       <Typography variant="caption" color="text.secondary">
         © {new Date().getFullYear()} Bram Gerritsen
+        <br />
+        <Link component={RouterLink} to={DATASET_TERMS_PATH} color="inherit">
+          Profile data · CC BY 4.0
+        </Link>
       </Typography>
     </Box>
   </Box>

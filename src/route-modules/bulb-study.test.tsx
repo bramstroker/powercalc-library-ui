@@ -27,6 +27,8 @@ it("publishes the article, source profiles and CSV under a single canonical addr
     {
       "@type": "Dataset",
       "@id": url + "#data",
+      license: "https://creativecommons.org/licenses/by/4.0/",
+      creditText: "Powercalc and its contributors",
       distribution: {
         encodingFormat: "text/csv",
         contentUrl: new URL(download.getAttribute("href")!, SITE_URL).href,
