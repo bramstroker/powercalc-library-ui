@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { CurrencyProvider } from "../../context/CurrencyContext";
 
+import { exploreCurrent } from "./exploreNavigation";
 import { Header } from "./Header";
 
 describe("Header", () => {
@@ -26,12 +27,15 @@ describe("Header", () => {
       "Browse profiles",
       "Manufacturers",
       "Device types",
+      "Compare devices",
+      "Research",
+      "Library statistics",
+      "Usage analytics",
       "Contributors",
       "Contribute",
       "What's new",
-      "Library statistics",
-      "Usage analytics",
       "Measurement quality",
+      "Developers",
       "About",
     ]);
     expect(within(navigation).getByRole("menuitem", { name: "Manufacturers" })).toHaveAttribute(
@@ -56,5 +60,20 @@ describe("Header", () => {
     );
 
     expect(screen.getByRole("status")).toHaveTextContent(label);
+  });
+});
+
+describe("exploreCurrent", () => {
+  it.each([
+    ["/manufacturers/", "/manufacturers", "page"],
+    ["/manufacturers/signify", "/manufacturers", "location"],
+    ["/profiles/signify/lca001", "/", "location"],
+    ["/contributors/bram", "/contribute", undefined],
+    ["/contributors/bram", "/contributors", "location"],
+    ["/style-guide", "/developers", "location"],
+    ["/analytics/profiles", "/", undefined],
+    ["/compare-extra", "/compare", undefined],
+  ] as const)("marks %s for %s", (pathname, path, expected) => {
+    expect(exploreCurrent(pathname, path)).toBe(expected);
   });
 });
