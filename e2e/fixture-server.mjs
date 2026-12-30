@@ -53,6 +53,22 @@ const server = createServer((request, response) => {
     return sendJson(response, { ha_versions: [], powercalc_versions: [] });
   }
   if (pathname === "/analytics/countries") return sendJson(response, []);
+  if (pathname === "/profile/ikea/E1746")
+    return sendJson(response, { fixed_config: { power: 0.26 } });
+  if (pathname === "/download/yeelight/YLDD04YL") {
+    return sendJson(
+      response,
+      ["extension", "standard"].map((name) => ({
+        path: name + "/hs.csv.gz",
+        url:
+          "https://raw.githubusercontent.com/bramstroker/homeassistant-powercalc/master/profile_library/yeelight/YLDD04YL/" +
+          name +
+          "/hs.csv.gz",
+      })),
+    );
+  }
+  if (pathname === "/profile/yeelight/YLDD04YL")
+    return sendJson(response, { sub_profile_select: { default: "standard" } });
   if (pathname.startsWith("/profile/")) return sendJson(response, modelJson);
   if (pathname.startsWith("/download/")) return sendJson(response, []);
 

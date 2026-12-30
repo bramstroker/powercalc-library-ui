@@ -51,3 +51,44 @@ test("keeps a stable disabled selector if the subprofile list is empty", async (
   await page.goto("/profiles/signify/lca001");
   await expect(select).toHaveCount(0);
 });
+
+test("hydrates precomputed power and the preferred variant without late requests or layout shifts", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (/\/(profile|download)\/|\/model\.json$/u.test(request.url())) requests.push(request.url());
+  });
+  await page.addInitScript(() => {
+    const shifts: number[] = [];
+    Object.assign(window, { profileShifts: shifts });
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as (PerformanceEntry & {
+        value: number;
+        hadRecentInput: boolean;
+      })[]) {
+        if (!entry.hadRecentInput) shifts.push(entry.value);
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  for (const [path, initial] of [
+    ["/profiles/ikea/e1746", "Continuous energy use"],
+    ["/profiles/yeelight/yldd04yl", 'value="standard" selected=""'],
+  ]) {
+    const response = await page.goto(path);
+    expect(await response!.text()).toContain(initial);
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+    await expect(page.locator(".pc-facts")).toHaveAttribute("aria-busy", "false");
+    await page.waitForLoadState("networkidle");
+    expect(
+      await page.evaluate(
+        () => (window as Window & typeof globalThis & { profileShifts: number[] }).profileShifts,
+      ),
+    ).toEqual([]);
+  }
+  const select = page.getByRole("combobox", { name: "Subprofile" });
+  await expect(select).toHaveValue("standard");
+  await select.selectOption("extension");
+  await expect(page).toHaveURL(/variant=extension/);
+  expect(requests).toEqual([]);
+});

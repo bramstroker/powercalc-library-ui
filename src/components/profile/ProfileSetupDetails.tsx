@@ -16,39 +16,22 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { subProfileLinks } from "../../api/profileDetails.api";
-import { profileFilesQuery } from "../../queries/profileDetails.query";
-import type { PowerProfile } from "../../types/PowerProfile";
-
+import type { SetupProps } from "./ProfileSetup";
 import { buildSensorYaml, getExampleEntityId, MY_HA_CONFIG_FLOW_URL } from "./profileSetupYaml";
 
 export const ProfileSetupDetails = ({
   profile,
-  expanded,
   selected,
-}: {
-  profile: PowerProfile;
-  expanded: boolean;
-  selected?: string;
-}) => {
+  names: subProfileNames,
+  loading: subProfilesPending,
+  error: subProfilesError,
+}: SetupProps) => {
   const [subProfile, setSubProfile] = useState(selected ?? "");
   const [copied, setCopied] = useState(false);
-  const [manualSetupExpanded, setManualSetupExpanded] = useState(false);
   const discoveryBy = profile.discoveryBy ?? "entity";
   const isManualOnly = discoveryBy === "manual";
-  const {
-    data: profileFiles = [],
-    isPending: subProfilesPending,
-    isError: subProfilesError,
-  } = useQuery({
-    ...profileFilesQuery(profile),
-    enabled: expanded && (isManualOnly || manualSetupExpanded) && profile.subProfileCount > 0,
-  });
-  const subProfileNames = subProfileLinks(profileFiles).map((link) => link.path.split("/")[0]);
-
   const exampleEntityId = getExampleEntityId(profile.deviceType);
   const yaml = buildSensorYaml({
     manufacturerDir: profile.manufacturer.dirName,
@@ -215,8 +198,6 @@ export const ProfileSetupDetails = ({
           <Accordion
             disableGutters
             elevation={0}
-            expanded={manualSetupExpanded}
-            onChange={(_event, expanded) => setManualSetupExpanded(expanded)}
             sx={{ mt: 1, backgroundColor: "transparent", "&:before": { display: "none" } }}
           >
             <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ px: 0 }}>

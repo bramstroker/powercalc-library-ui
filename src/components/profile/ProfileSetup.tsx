@@ -20,13 +20,15 @@ const ProfileSetupDetails = lazy(() =>
   import("./ProfileSetupDetails").then((module) => ({ default: module.ProfileSetupDetails })),
 );
 
-export const ProfileSetup = ({
-  profile,
-  selected,
-}: {
+export type SetupProps = {
   profile: PowerProfile;
   selected?: string;
-}) => {
+  names: string[];
+  loading: boolean;
+  error: boolean;
+};
+
+export const ProfileSetup = (props: SetupProps) => {
   const [expanded, setExpanded] = useState(false);
   const [visited, setVisited] = useState(false);
   return (
@@ -63,12 +65,7 @@ export const ProfileSetup = ({
           </DialogTitle>
           <DialogContent data-testid="setup-instructions">
             <Suspense fallback={<Typography role="status">Loading setup instructions…</Typography>}>
-              <ProfileSetupDetails
-                key={selected}
-                profile={profile}
-                expanded={expanded}
-                selected={selected}
-              />
+              <ProfileSetupDetails key={props.selected} {...props} />
             </Suspense>
             <Button
               sx={{ mt: 2 }}

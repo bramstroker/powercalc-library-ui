@@ -3,10 +3,12 @@ import { useLoaderData, type LoaderFunctionArgs, type MetaFunction } from "react
 import type { Summary } from "../api/analytics.api";
 import { deviceJsonUrl, profileJsonUrl } from "../api/profileDetails.api";
 import { Profile } from "../components/profile/Profile";
+import type { ProfilePower } from "../components/profile/profilePower";
 import { PageBreadcrumbs } from "../components/shared/PageBreadcrumbs";
 import { SITE_URL } from "../config/site";
 import { prerenderedOrLiveClientLoader } from "../loaders/clientLoader";
 import { powerProfileLoader } from "../loaders/powerProfileLoader";
+import { prerenderPower } from "../loaders/profilePower.server";
 import { dailySummaryQuery } from "../queries/analytics.query";
 import { queryClient } from "../queryClient";
 import { breadcrumbStructuredData } from "../seo/breadcrumbs";
@@ -34,6 +36,7 @@ import {
 export type ProfileLoaderData = {
   profile: PowerProfile;
   summary: Summary;
+  powerData?: ProfilePower;
   related: DeviceLink[];
   resources: ResourceLink[];
 };
@@ -50,7 +53,10 @@ const loadProfile = async (args: LoaderFunctionArgs): Promise<ProfileLoaderData>
 
 // React Router strips the server-only `loader` export from the browser bundle. Keep the shared
 // implementation separately addressable so `clientLoader` never points at that removed binding.
-export const loader = loadProfile;
+export const loader = async (args: LoaderFunctionArgs): Promise<ProfileLoaderData> => {
+  const data = await loadProfile(args);
+  return { ...data, powerData: await prerenderPower(data.profile) };
+};
 export const clientLoader = prerenderedOrLiveClientLoader(loadProfile);
 
 // Loader data reaches this module as live `Date` objects during prerendering and as revived values
@@ -226,7 +232,7 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData, location, error 
 };
 
 const ProfileRoute = () => {
-  const { profile, summary, related, resources } = useLoaderData<typeof loader>();
+  const { profile, summary, related, resources, powerData } = useLoaderData<typeof loader>();
 
   const deviceApi = {
     name: "Device API (JSON)",
@@ -241,6 +247,7 @@ const ProfileRoute = () => {
       <Profile
         profile={profile}
         summary={summary}
+        powerData={powerData}
         related={related}
         resources={[...resources, deviceApi]}
       />
