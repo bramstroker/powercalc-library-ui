@@ -17,14 +17,6 @@
   height: 38px;
   max-width: 100%;
 }
-.comparison-hours {
-  flex: 1 1 200px;
-}
-.comparison-hours input {
-  height: 38px;
-  accent-color: var(--mui-palette-primary-main);
-  margin: 0;
-}
 .comparison-sort {
   flex-direction: row;
   align-items: center;

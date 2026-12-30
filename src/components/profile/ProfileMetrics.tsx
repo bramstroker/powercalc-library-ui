@@ -1,12 +1,14 @@
-import CloseIcon from "@mui/icons-material/Close";
 import PeopleIcon from "@mui/icons-material/People";
-import { Button, Dialog, DialogContent, DialogTitle, IconButton } from "@mui/material";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router";
 
 import type { Summary } from "../../api/analytics.api";
 import type { PowerProfile } from "../../types/PowerProfile";
 import { numberFormat } from "../../utils/formatters";
+
+const ProfileAnalyticsDialog = lazy(() =>
+  import("./ProfileAnalyticsDialog").then((module) => ({ default: module.ProfileAnalyticsDialog })),
+);
 
 export const ProfileMetrics = ({
   profile,
@@ -16,6 +18,7 @@ export const ProfileMetrics = ({
   summary: Summary;
 }) => {
   const [open, setOpen] = useState(false);
+  const [visited, setVisited] = useState(false);
   const { installationCount, deviceCount, percentage, available } = profile.usageStats;
   return (
     <section className="pc-community" id="community" aria-labelledby="usage-heading">
@@ -53,68 +56,24 @@ export const ProfileMetrics = ({
         type="button"
         className="pc-invite"
         aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setVisited(true);
+          setOpen(true);
+        }}
       >
         How to opt in to analytics →
       </button>
-      <Dialog
-        open={open}
-        onClose={() => setOpen(false)}
-        aria-labelledby="analytics-heading"
-        maxWidth="xs"
-      >
-        <DialogTitle id="analytics-heading" sx={{ pr: 6 }}>
-          Contribute to Powercalc analytics
-          <IconButton
-            aria-label="Close"
-            sx={{ position: "absolute", top: 10, right: 10 }}
-            onClick={() => setOpen(false)}
-          >
-            <CloseIcon />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent>
-          <p>
-            Sharing which profiles you use helps us choose devices to test and improve. Analytics is
-            optional and applies to your whole Powercalc installation. You can turn it off at any
-            time.
-          </p>
-          <p>
-            Powercalc sends usage counts, software versions and a generated installation ID. Your
-            device names and power readings stay in Home Assistant.
-          </p>
-          <a
-            href="https://docs.powercalc.nl/misc/analytics/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            See what is shared ↗
-          </a>
-          <ol>
-            <li>
-              Open Powercalc and select the gear next to <b>Global configuration</b>.
-            </li>
-            <li>
-              Under <b>Basic options</b>, expand <b>Advanced</b>.
-            </li>
-            <li>
-              Turn on <b>Enable anonymous analytics</b> and save.
-            </li>
-          </ol>
-          <Button
-            variant="contained"
-            href="https://my.home-assistant.io/redirect/integration/?domain=powercalc"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open Powercalc in Home Assistant ↗
-          </Button>
-          <details style={{ marginTop: 16 }}>
-            <summary>Configure with YAML</summary>
-            <pre>{"powercalc:\n  enable_analytics: true"}</pre>
-          </details>
-        </DialogContent>
-      </Dialog>
+      {visited && (
+        <Suspense
+          fallback={
+            <span role="status" style={{ position: "absolute" }}>
+              Loading instructions…
+            </span>
+          }
+        >
+          <ProfileAnalyticsDialog open={open} onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
     </section>
   );
 };

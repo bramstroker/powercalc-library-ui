@@ -1,10 +1,10 @@
-import { Stack, Tooltip } from "@mui/material";
+import { Tooltip } from "@mui/material";
 import Link from "@mui/material/Link";
 import { Link as RouterLink } from "react-router";
 
 import type { PowerProfile } from "../../../types/PowerProfile";
 import { humanizeIdentifier } from "../../../utils/profilePresentation";
-import { authorPath, manufacturerPath, profilePath } from "../../../utils/urlSlugs.mjs";
+import { manufacturerPath, profilePath } from "../../../utils/urlSlugs.mjs";
 import { ValueChips } from "../AliasChips";
 
 import type { ProfileAttribute } from "./types";
@@ -27,45 +27,6 @@ export const createDeviceAttributes = (profile: PowerProfile): ProfileAttribute[
           {profile.manufacturer.fullName}
         </Link>
       </Tooltip>
-    ),
-  },
-  {
-    label: "Model ID",
-    value: profile.modelId,
-    group: "device",
-    render: () => <span style={{ userSelect: "all" }}>{profile.modelId}</span>,
-  },
-  {
-    label: "Contributors",
-    value: profile.authors.map((author) => author.name || author.githubUsername),
-    group: "device",
-    filterKey: "author",
-    render: () => (
-      <Stack direction="row" sx={{ flexWrap: "wrap", gap: 0.5 }}>
-        {profile.authors.map((author, index) =>
-          !author.githubUsername ? (
-            <span key={index}>{author.name}</span>
-          ) : (
-            <Tooltip
-              key={author.githubUsername || `${author.name}-${index}`}
-              title="View this author's profiles"
-              describeChild
-              arrow
-              placement="top"
-            >
-              <Link
-                component={RouterLink}
-                to={authorPath(author.githubUsername)}
-                underline="always"
-                color="primary"
-                sx={{ textDecorationStyle: "dotted" }}
-              >
-                {author.name || author.githubUsername}
-              </Link>
-            </Tooltip>
-          ),
-        )}
-      </Stack>
     ),
   },
   {

@@ -17,9 +17,15 @@ export const currencyForLocale = (locale: string) => {
 const regionalPrices: Record<string, number> = electricityPrices.byRegion;
 const currencyPrices: Record<string, number> = electricityPrices.byCurrency;
 
-export const defaultElectricityPrice = (locale: string, currency: string) => {
+export const electricityPriceEstimate = (locale: string, currency: string) => {
   const region = new Intl.Locale(locale).region;
   // A manually selected currency can differ from the browser region's currency.
   const local = region && byRegion[region] === currency ? regionalPrices[region] : undefined;
-  return (local ?? currencyPrices[currency])?.toFixed(2) ?? "";
+  const price = (local ?? currencyPrices[currency])?.toFixed(2) ?? "";
+  const source =
+    local != null ? region + " estimate" : price ? currency + " estimate" : "No estimate";
+  return { price, source };
 };
+
+export const defaultElectricityPrice = (locale: string, currency: string) =>
+  electricityPriceEstimate(locale, currency).price;

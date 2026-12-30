@@ -1,7 +1,5 @@
-import Typography from "@mui/material/Typography";
-
 import type { PowerProfile } from "../../../types/PowerProfile";
-import { hasSwitchStates, isPlug } from "../../../utils/energy";
+import { hasSwitchStates } from "../../../utils/energy";
 import { colorModeLabel, humanizeIdentifier } from "../../../utils/profilePresentation";
 
 import { watts } from "./AttributeRenderers";
@@ -22,39 +20,12 @@ export const createPowerAttributes = (profile: PowerProfile): ProfileAttribute[]
       profile.powerRange ? watts(`${profile.powerRange.min} – ${profile.powerRange.max}`) : null,
   },
   {
-    label: "Rated power",
-    value: profile.deviceSpecs?.ratedPower,
+    label: "Light efficacy",
+    value:
+      profile.deviceSpecs?.lumens && profile.maxPower
+        ? Math.round(profile.deviceSpecs.lumens / profile.maxPower) + " lm/W"
+        : null,
     group: "power",
-    render: (value) => (
-      <>
-        {watts(value)}{" "}
-        <Typography variant="body2" color="text.secondary" component="span">
-          claimed
-        </Typography>
-      </>
-    ),
-  },
-  {
-    label: "Maximum load",
-    value: isPlug(profile) ? null : profile.deviceSpecs?.maxLoadWatts,
-    group: "power",
-    render: watts,
-  },
-  {
-    label: "Light output",
-    value: profile.deviceSpecs?.lumens,
-    group: "power",
-    render: (value) => (
-      <>
-        {String(value)} lm
-        {profile.maxPower ? (
-          <Typography variant="body2" color="text.secondary" component="span">
-            {" "}
-            · {Math.round(Number(value) / profile.maxPower)} lm/W
-          </Typography>
-        ) : null}
-      </>
-    ),
   },
   {
     label: "Standby power",

@@ -19,9 +19,9 @@ test("shows the first page of profiles and their links before hydration", async 
 test("reserves space for the local tariff without showing a default cost", async ({ page }) => {
   await page.goto("/profiles/signify/lca001");
   const bar = page.getByRole("region", { name: "Energy use" });
-  await expect(bar.locator(".pc-year strong")).toBeVisible();
+  await expect(bar.locator(".pc-static")).toContainText("kWh/year in standby");
   await expect(bar.locator(".pc-year span")).toHaveCSS("visibility", "hidden");
-  await expect(bar.locator("input")).toHaveCSS("visibility", "hidden");
+  await expect(bar.locator(".pc-price input")).toHaveCSS("visibility", "hidden");
 });
 
 test("shows the initial profile attributes without JavaScript", async ({ page }) => {
@@ -66,8 +66,9 @@ test("publishes the canonical Device API URL before hydration", async ({ page })
 });
 
 test("keeps the first columns in place when the HTML arrives in chunks", async ({ page }) => {
-  const response = await page.request.get("/profiles/yeelight/yldl01yl");
-  const html = await response.text();
+  // Use the route origin so setContent also loads the profile stylesheet.
+  const response = await page.goto("/profiles/yeelight/yldd04yl");
+  const html = await response!.text();
   // Pause inside the search field, after Explore and before the setup and price controls.
   // Paint each prefix independently so the test doesn't depend on TCP timing.
   const explore = html.indexOf('id="explore-button"');
@@ -75,8 +76,9 @@ test("keeps the first columns in place when the HTML arrives in chunks", async (
     ['form[role="search"]', html.indexOf("<input", html.indexOf('role="search"'))],
     ["#explore-button .MuiButton-startIcon", html.indexOf("</svg>", explore) + "</svg>".length],
     ["#explore-button", html.indexOf("</button>", explore) + "</button>".length],
+    [".pc-brand", html.indexOf('class="pc-meta"')],
     [".pc-title h1", html.indexOf('data-testid="profile-setup"')],
-    [".pc-year", html.indexOf("<label", html.indexOf('class="pc-facts"'))],
+    [".pc-specs", html.indexOf('id="pc-calculator"')],
   ];
   await page.setContent(html);
   for (const [selector, cut] of cuts) {
@@ -90,4 +92,17 @@ test("keeps the first columns in place when the HTML arrives in chunks", async (
     expect(partial?.y, selector).toBe(complete?.y);
     await page.setContent(html);
   }
+});
+
+test("reserves each power column before all readings arrive", async ({ page }) => {
+  const response = await page.goto("/profiles/signify/lca001");
+  const html = await response!.text();
+  const cut = html.indexOf("</div>", html.indexOf("Rated power", html.indexOf('id="pc-power"')));
+  expect(cut).toBeGreaterThan(0);
+  const reading = page.locator(".pc-specs dl > div").nth(2);
+  const complete = await reading.boundingBox();
+  expect(complete).not.toBeNull();
+  await page.setContent(html.slice(0, cut));
+  await expect(page.locator(".pc-specs dl > div")).toHaveCount(3);
+  expect(await reading.boundingBox()).toEqual(complete);
 });

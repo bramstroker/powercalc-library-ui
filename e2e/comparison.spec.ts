@@ -67,22 +67,32 @@ test.beforeEach(async ({ page }) => {
 test("separates switch readings, costs and connected load", async ({ page }) => {
   await page.goto("/profiles/ikea/e2491");
   const estimate = page.getByRole("region", { name: "Energy use" });
-  await expect(estimate).toContainText("Year switched off");
-  await expect(estimate).toContainText("1.93 kWh");
-  const on = page.getByRole("row", { name: /^On / });
-  await expect(on).toContainText("4.12");
+  await expect(estimate).toContainText("Annual estimate");
+  await expect(estimate).toContainText("4.12 kWh");
+  await expect(estimate).toContainText("€1.61");
   const schedule = page.getByRole("slider", { name: /Switched on per day/ });
-  await expect(page.getByText(/2.66 kWh per year/)).toBeVisible();
+  await expect(schedule).toHaveValue("24");
+  await estimate.getByRole("button", { name: "8 h", exact: true }).click();
+  await expect(estimate).toContainText("2.66 kWh");
+  await expect(estimate.locator(".pc-part").first()).toContainText("Switch on");
+  await expect(estimate.getByText(/^8 h\/day/)).toBeVisible();
+  await expect(estimate.getByText(/^16 h\/day/)).toBeVisible();
+  await expect(estimate.locator(".pc-part.idle")).toContainText("1.28 kWh");
+  await schedule.press("Home");
+  await expect(estimate).toContainText("1.93 kWh");
   await schedule.press("End");
-  await expect(page.getByText(/4.12 kWh per year/)).toBeVisible();
+  await expect(estimate).toContainText("4.12 kWh");
   await expect(estimate.getByLabel("Electricity price")).toHaveValue("0.39");
-  await expect(on).toContainText("€1.61");
   await expect(page.getByText(/no load rating/)).toBeVisible();
   await expect(page.getByText("Max power", { exact: true })).toHaveCount(0);
   await page.getByLabel("Electricity price").fill("0,50");
-  await expect(on).toContainText("€2.06");
+  await expect(estimate).toContainText("€2.06");
   await page.getByLabel("Electricity price").fill("-1");
   await expect(estimate.getByRole("alert")).toBeVisible();
+  await expect(estimate).toContainText("4.12 kWh —");
+  await estimate.getByRole("button", { name: "Reset rate" }).click();
+  await expect(estimate).toContainText("IE estimate");
+  await expect(estimate).toContainText("€1.61");
   await expect(page.locator("main a[href='/profiles/ikea/e2206']")).toBeVisible();
   await page.getByRole("link", { name: /Compare smart plugs/ }).click();
   await expect(page.getByRole("table")).toContainText("GRILLPLATS");
@@ -151,6 +161,7 @@ test.describe("electricity currency", () => {
     await expect(table).toContainText("—");
     await currency.selectOption("GBP");
     await expect(price).toHaveValue("0.33");
+    await expect(page.getByText("GBP estimate")).toBeVisible();
     await expect(table).toContainText("£2.60");
     await price.fill("0.25");
     await page.reload();
@@ -301,4 +312,52 @@ test("compares speakers in standby only", async ({ page }) => {
     "href",
     "https://library.powercalc.nl/compare/echo-vs-nest",
   );
+});
+
+test("shares half hours across plug comparisons and profiles while keeping prices local", async ({
+  page,
+}) => {
+  await page.goto("/compare/smart-plugs?q=E2491&sort=off&hours=0");
+  const slider = page.getByRole("slider");
+  const model = page.getByRole("link", { name: /IKEA GRILLPLATS/ });
+  await expect(model).toHaveAttribute("href", "/profiles/ikea/e2491?hours=0");
+  await slider.press("ArrowRight");
+  await expect(model).toHaveAttribute("href", "/profiles/ikea/e2491?hours=0.5");
+  await expect(page.locator("tbody tr")).toContainText("1.97 kWh");
+  await expect(page.locator('a[href="/compare/zigbee-vs-wifi?hours=0.5"]')).toHaveCount(1);
+  await model.click();
+  await expect(slider).toHaveValue("0.5");
+  await expect(page.locator(".pc-year")).toContainText("1.97 kWh");
+  await page.reload();
+  await expect(slider).toHaveValue("0.5");
+  await page.getByLabel("Electricity price").fill("0,123");
+  await page.getByRole("button", { name: "8 h", exact: true }).click();
+  await expect(page).toHaveURL("/profiles/ikea/e2491?hours=8");
+  const path = "/compare/smart-plugs?q=E2491&sort=off&hours=8";
+  await expect(page.getByRole("link", { name: /Compare smart plugs/ })).toHaveAttribute(
+    "href",
+    path,
+  );
+  await page.getByRole("link", { name: /Back to results/ }).click();
+  await expect(page).toHaveURL(path);
+  await expect(slider).toHaveValue("8");
+  await expect(page.locator("tbody tr")).toContainText("2.66 kWh");
+});
+
+test("distinguishes a small positive amount from zero and an absent price", async ({ page }) => {
+  await page.goto("/profiles/ikea/e2491");
+  const price = page.getByLabel("Electricity price");
+  const annual = page.locator(".pc-year");
+  await price.fill("0.001");
+  await expect(annual).toContainText("< €0.01");
+  await price.fill("0");
+  await expect(annual).toContainText("€0.00");
+  await price.clear();
+  await expect(annual).toContainText("4.12 kWh —");
+  await price.fill("0.001");
+  await page.locator(".pc-compare").click();
+  await expect(page.getByRole("table")).toContainText("< €0.01");
+  await page.getByRole("button", { name: "Reset rate" }).click();
+  await page.reload();
+  await expect(price).toHaveValue("0.39");
 });

@@ -15,14 +15,13 @@
   font-weight: 700;
   letter-spacing: -0.025em;
 }
-.pc-profile h1 {
-  font-size: clamp(1.35rem, 2.2vw, 2rem);
-}
+
 .pc-model {
-  font-size: 0.77em;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--muted);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 .pc-profile h2 {
   font-size: 1.05rem;
@@ -30,7 +29,6 @@
 .pc-profile p,
 .pc-related small,
 .pc-meta,
-.pc-facts small,
 .pc-legend {
   color: var(--muted);
 }
@@ -91,39 +89,6 @@
   text-decoration: underline dotted;
   text-underline-offset: 3px;
 }
-.pc-usage-jump {
-  display: none;
-}
-.pc-facts {
-  background: var(--soft);
-  border-radius: 10px;
-  padding-block: 14px;
-  display: grid;
-  align-items: center;
-  gap: 16px 0;
-  font-variant-numeric: tabular-nums;
-}
-@media (min-width: 900px) {
-  .pc-facts {
-    grid-template-columns: var(--pc-fact-columns);
-    grid-template-rows: var(--pc-fact-row, auto);
-  }
-}
-.pc-assumption {
-  grid-column: 1 / -1;
-  margin: 0;
-  border-top: var(--line);
-  padding: 10px clamp(12px, 1.8vw, 26px) 0;
-  font-size: 0.82rem;
-}
-.pc-facts > div,
-.pc-facts > label {
-  padding-inline: clamp(12px, 1.8vw, 26px);
-}
-.pc-facts > div + div {
-  border-left: var(--line);
-}
-.pc-facts small,
 .pc-related small,
 .pc-community p,
 .pc-legend {
@@ -131,7 +96,6 @@
   display: block;
   font-weight: 400;
 }
-.pc-facts strong,
 .pc-counts strong,
 .pc-readout strong {
   font-size: 1.4rem;
@@ -139,27 +103,14 @@
   letter-spacing: -0.035em;
   display: block;
 }
-/* Keep the energy figures in place while the browser restores the local tariff. */
-.pc-facts[aria-busy="true"] .pc-year span,
-.pc-facts[aria-busy="true"] > label {
+.pc-energy[aria-busy="true"] :is(.pc-year span, .pc-month, .pc-price, .pc-slider b) {
   visibility: hidden;
-}
-.pc-year span {
-  display: inline-block;
-  min-width: 8ch;
-  color: var(--accent);
-  font-size: 1rem;
-  white-space: nowrap;
-  letter-spacing: 0;
-}
-.pc-facts input {
-  max-width: 100%;
 }
 .pc-columns {
   margin-top: 20px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 29%);
-  gap: clamp(24px, 3.4vw, 48px);
+  gap: clamp(22px, 2.4vw, 36px);
 }
 .pc-sidebar {
   display: grid;
@@ -185,7 +136,6 @@
 }
 .pc-community h2 svg,
 .pc-controls output,
-.pc-schedule b,
 .pc-readout strong {
   color: var(--accent);
 }
@@ -221,17 +171,6 @@
 .pc-resources a + a {
   border-top: var(--line);
 }
-.pc-related {
-  margin-top: 24px;
-  gap: 18px 36px;
-  flex-wrap: wrap;
-}
-.pc-related h2 {
-  font-size: 0.9rem;
-}
-.pc-related a {
-  flex: 1 1 190px;
-}
 .pc-panels .MuiTabs-root {
   border-bottom: var(--line);
 }
@@ -245,8 +184,12 @@
 .pc-panels [role="tabpanel"] {
   padding: 18px 0;
 }
+/* Reserve the chart before the lazy tab and measurement files arrive. */
+.pc-panels:has(.pc-graph-panel:not([hidden])) {
+  min-height: min(100svh, 68rem);
+}
 .pc-variant {
-  margin-top: 14px;
+  margin-bottom: 14px;
 }
 .pc-variant select {
   width: 15rem;
@@ -270,27 +213,6 @@
 .pc-power-context ul {
   margin: 0;
   padding-left: 1.25rem;
-}
-.pc-bar {
-  display: grid;
-  grid-template-columns: 6.5rem 1fr auto;
-  align-items: center;
-  gap: 12px;
-  margin: 18px 0;
-}
-.pc-bar > span + span,
-.pc-bar > span span {
-  display: block;
-  height: 8px;
-  border-radius: 6px;
-  background: var(--soft);
-}
-.pc-bar > span span {
-  background: var(--accent);
-}
-.pc-bar b {
-  min-width: 4rem;
-  text-align: right;
 }
 .pc-costs table {
   /* The tariff comes from local storage after hydration. It must not resize the columns. */
@@ -319,28 +241,13 @@
 .pc-costs td:last-child {
   font-weight: 600;
 }
-.pc-schedule,
 .pc-controls {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
   gap: 16px 24px;
   margin-top: 20px;
 }
-.pc-schedule {
-  background: var(--soft);
-  padding: 16px;
-  border-radius: 10px;
-}
-.pc-schedule div {
-  text-align: right;
-}
-.pc-schedule div b {
-  display: block;
-  min-height: 1lh;
-  font-size: 1.1rem;
-}
-.pc-controls output,
-.pc-schedule label b {
+.pc-controls output {
   float: right;
   font-weight: 700;
 }
@@ -470,33 +377,10 @@
   .pc-columns {
     grid-template-columns: minmax(0, 1fr);
   }
-  .pc-usage-jump {
-    display: inline-block;
-    margin-top: 6px;
-    font-size: 0.8rem;
-  }
-  .pc-facts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .pc-facts .pc-year {
-    grid-column: span 2;
-    align-self: start;
-    border: 0;
-  }
-  .pc-facts label {
-    grid-column: 2/-1;
-    justify-self: end;
-  }
-  .pc-year + label {
-    grid-column: 3;
-  }
-  .pc-facts strong {
-    font-size: 1.15rem;
-  }
 }
 @media (max-width: 649px) {
   .pc-identity {
-    grid-template-columns: 60px minmax(0, 1fr);
+    grid-template-columns: 44px minmax(0, 1fr);
     gap: 12px;
     align-items: start;
     margin-bottom: 12px;
@@ -508,41 +392,9 @@
   .pc-identity button {
     width: 100%;
   }
-  .pc-profile h1 {
-    font-size: 1.2rem;
-  }
   .pc-meta {
     font-size: 0.8rem;
     gap: 3px 9px;
-  }
-  .pc-facts > div,
-  .pc-facts > label {
-    padding-inline: 8px;
-  }
-  .pc-facts {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 12px 0;
-  }
-  .pc-facts > div {
-    grid-column: span 2;
-  }
-  .pc-facts .pc-year,
-  .pc-facts label {
-    grid-column: span 3;
-  }
-  .pc-facts label {
-    min-width: 0;
-  }
-  .pc-facts small,
-  .pc-facts label {
-    font-size: 0.72rem;
-  }
-  .pc-facts strong {
-    font-size: 1rem;
-  }
-  .pc-year span {
-    display: block;
-    font-size: 0.9rem;
   }
   .pc-panels .MuiTab-root {
     font-size: 0.82rem;
@@ -561,12 +413,518 @@
     height: 150px;
     margin-left: 42px;
   }
-  .pc-controls,
-  .pc-schedule {
+  .pc-controls {
     grid-template-columns: 1fr;
     gap: 10px;
   }
-  .pc-schedule div {
-    text-align: left;
+}
+
+@media (min-width: 650px) {
+  /* Keep the logo anchored while the title and metadata arrive in chunks. */
+  .pc-brand {
+    align-self: start;
+    margin-top: 6px;
+  }
+}
+.pc-profile .pc-title h1 {
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  text-wrap: balance;
+}
+.pc-profile .pc-meta {
+  margin-top: 9px;
+  gap: 6px 14px;
+}
+.pc-profile .pc-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: var(--line);
+  border-radius: 6px;
+  background: var(--soft);
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 5px 9px;
+  width: fit-content;
+  cursor: pointer;
+}
+.pc-id b {
+  color: var(--mui-palette-text-primary);
+  font-family: monospace;
+  font-size: 0.9rem;
+  letter-spacing: 0.025em;
+}
+.pc-id svg {
+  font-size: 0.92rem;
+  color: var(--accent);
+}
+.pc-id:hover {
+  border-color: var(--accent);
+}
+.pc-profile [data-testid="profile-setup"] button {
+  text-transform: none;
+  font-weight: 600;
+  letter-spacing: 0;
+  font-size: 0.95rem;
+}
+.pc-profile [data-testid="profile-setup"] {
+  justify-self: end;
+}
+.pc-authors a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  width: fit-content;
+}
+.pc-profile .pc-panels {
+  container-type: inline-size;
+  min-width: 0;
+}
+.pc-card {
+  border: var(--line);
+  border-radius: 12px;
+  margin: 0 0 16px;
+  padding: clamp(16px, 3cqi, 22px);
+  font-variant-numeric: tabular-nums;
+}
+.pc-card h2,
+.pc-card button.pc-invite {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.pc-card h2 svg {
+  font-size: 1.32rem;
+  color: var(--accent);
+}
+.pc-card button.pc-invite {
+  font-size: 0.8rem;
+  min-height: 28px;
+  gap: 4px;
+}
+.pc-card button.pc-invite svg {
+  font-size: 1.1rem;
+}
+.pc-specs dl {
+  display: grid;
+  /* Reserve all columns even when the last readings are still in transit. */
+  grid-template-columns: repeat(var(--fact-columns), minmax(0, 1fr));
+  row-gap: 12px;
+  margin: 16px 0 0;
+}
+.pc-specs dl div + div {
+  border-left: var(--line);
+  padding-left: clamp(12px, 3.2cqi, 26px);
+}
+.pc-specs dt,
+.pc-month {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.pc-specs dd {
+  margin: 2px 0 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+}
+.pc-calculator {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(18px, 4cqi, 34px);
+  margin-top: 16px;
+}
+.pc-inputs {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+/* Reserve both white-light sliders while the profile measurements are loading. */
+.pc-light-inputs {
+  display: flex;
+  flex-direction: column;
+  min-height: 278px;
+}
+.pc-light-inputs .pc-fields {
+  /* Price label, 38px input, two 2px gaps and source line. The price follows the count in HTML. */
+  min-height: calc(2lh + 42px);
+  margin-top: auto;
+}
+.pc-inputs > p {
+  margin: 0;
+}
+.pc-slider b {
+  float: right;
+}
+.pc-profile .pc-slider input {
+  --track: var(--accent);
+  appearance: none;
+  border: none;
+  background:
+    linear-gradient(var(--track), var(--track)), linear-gradient(var(--soft), var(--soft));
+  background-position: left center;
+  background-repeat: no-repeat;
+  margin: 2px 0 0;
+  height: 26px;
+}
+.pc-profile .pc-slider .brightness {
+  --track: #e5a944;
+}
+.pc-profile .pc-slider .kelvin {
+  background-image: linear-gradient(90deg, #ffaf52, #ffe6bc 38%, #e0edff 70%, #81aaff);
+}
+.pc-slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--mui-palette-background-paper);
+  border-radius: 50%;
+  background: var(--track);
+  box-shadow: 0 0 0 1px var(--track);
+}
+.pc-slider input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--mui-palette-background-paper);
+  border-radius: 50%;
+  background: var(--track);
+  box-shadow: 0 0 0 1px var(--track);
+}
+.pc-fields {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1.3fr);
+  gap: 14px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.66;
+}
+.pc-fields > label {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  letter-spacing: 0.033em;
+}
+.pc-fields select {
+  width: 100%;
+  height: 38px;
+  color: var(--mui-palette-text-primary);
+  font-size: 1rem;
+}
+.pc-fields .pc-price {
+  width: 100%;
+}
+.pc-result {
+  grid-area: 1 / 2;
+  --lit: #e5a944;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-radius: 9px;
+  padding: clamp(16px, 3cqi, 24px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+}
+.pc-result h3 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.pc-year,
+.pc-part {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 10px;
+  flex-wrap: wrap;
+}
+.pc-year {
+  font-size: clamp(1.28rem, 3.5cqi, 1.75rem);
+  letter-spacing: -0.04em;
+  margin: 4px 0 0;
+}
+.pc-year span {
+  font-weight: 700;
+  color: var(--accent);
+}
+.pc-month {
+  text-align: right;
+}
+.pc-split {
+  background: var(--accent);
+  height: 9px;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 22px 0 16px;
+}
+.pc-split div {
+  height: 100%;
+  background: var(--lit);
+}
+.pc-part span:before {
+  content: "";
+  display: inline-block;
+  background: var(--lit);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+.pc-part.idle {
+  margin-top: 12px;
+}
+.pc-part.idle span:before {
+  background: var(--accent);
+}
+.pc-result small {
+  font-size: 0.77rem;
+  color: var(--muted);
+  margin-left: 17px;
+}
+.pc-profile .pc-related {
+  display: grid;
+  gap: 14px;
+  margin-top: 0;
+}
+.pc-profile .pc-related h2 {
+  font-size: 1.05rem;
+}
+.pc-profile .pc-compare {
+  margin-top: -6px;
+}
+.pc-hint {
+  float: right;
+  font-size: 0.8rem;
+  line-height: 1.8rem;
+}
+.pc-profile .pc-readout {
+  display: flow-root;
+}
+.pc-profile .pc-sidebar .profile-attributes-groups + section {
+  border-top: var(--line);
+  padding-top: 14px;
+}
+@container (max-width:640px) {
+  .pc-result {
+    grid-area: 1 / 1;
+  }
+  .pc-hint {
+    float: none;
+    display: block;
+  }
+
+  .pc-calculator {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .pc-year {
+    font-size: 1.45rem;
+  }
+  .pc-fields {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+  .pc-split {
+    margin: 14px 0 12px;
+  }
+  .pc-inputs {
+    gap: 9px;
+  }
+}
+@container (max-width:610px) {
+  .pc-specs dl {
+    grid-template-columns: repeat(min(2, var(--fact-columns)), minmax(0, 1fr));
+    row-gap: 12px;
+    margin-top: 12px;
+  }
+  .pc-specs dl div:nth-child(odd) {
+    border: none;
+    padding-left: 0;
+  }
+  .pc-specs dd {
+    font-size: 1.16rem;
+  }
+  .pc-card h2 {
+    font-size: 1rem;
+  }
+  .pc-fields {
+    gap: 10px;
+  }
+  .pc-fields label {
+    font-size: 0.72rem;
+    letter-spacing: 0;
+  }
+  .pc-card button.pc-invite {
+    font-size: 0.76rem;
+  }
+}
+@media (max-width: 649px) {
+  .pc-profile .pc-meta {
+    gap: 6px 10px;
+  }
+  .pc-profile .pc-identity {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+  .pc-profile .pc-title {
+    display: contents;
+  }
+  .pc-profile .pc-title h1 {
+    font-size: 1.13rem;
+    align-self: center;
+  }
+  .pc-profile .pc-meta {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+
+  .pc-profile .pc-identity .pc-brand {
+    width: 60px;
+    height: 45px;
+    align-self: center;
+    transform: scale(0.75);
+    transform-origin: left top;
+  }
+  .pc-profile .pc-columns {
+    margin-top: 16px;
+  }
+}
+@container (max-width:335px) {
+  .pc-year {
+    font-size: 1.2rem;
+  }
+  .pc-fields > label,
+  .pc-fields .pc-price {
+    grid-template-rows: 2.4rem 38px auto;
+    align-items: end;
+  }
+  .pc-card .pc-line h2 svg {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .pc-profile .pc-id {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+  .pc-profile .pc-meta {
+    column-gap: 7px;
+  }
+}
+.pc-profile .pc-id {
+  max-width: 100%;
+  text-align: left;
+}
+.pc-id span,
+.pc-id svg {
+  flex-shrink: 0;
+}
+.pc-id b {
+  min-width: 0;
+}
+.pc-definition {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: 24px;
+  font: inherit;
+  line-height: 1.3;
+  color: inherit;
+  text-align: left;
+  cursor: help;
+}
+.pc-definition svg {
+  font-size: 0.88rem;
+  opacity: 0.72;
+}
+.pc-definition:hover,
+.pc-definition:focus-visible {
+  color: var(--accent);
+}
+.pc-specs p,
+.pc-inputs div p {
+  margin: 10px 0 0;
+}
+.pc-specs small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+.pc-periods {
+  margin-top: 16px;
+  border-top: var(--line);
+}
+.pc-periods .pc-line {
+  margin-top: 10px;
+}
+.pc-mode {
+  display: grid;
+  gap: 6px;
+}
+.pc-mode select {
+  max-width: 100%;
+}
+.pc-inputs,
+.pc-mode,
+.pc-fields {
+  min-width: 0;
+}
+.pc-inputs:not(.pc-light-inputs) .pc-fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pc-inputs:not(.pc-light-inputs) .pc-price {
+  grid-template-rows: auto;
+  align-items: start;
+}
+.pc-presets button {
+  flex: 1;
+}
+.pc-costs h3 {
+  margin: 18px 0 0;
+  font-size: 0.95rem;
+}
+.pc-rates {
+  margin-top: 16px;
+}
+.pc-variant select {
+  max-width: 100%;
+}
+.pc-profile .pc-card .pc-presets button[aria-pressed="true"] {
+  color: var(--mui-palette-text-primary);
+}
+.pc-result[aria-busy="true"],
+.pc-result:has(.pc-split) {
+  min-height: 271px;
+}
+@container (max-width:640px) {
+  .pc-light-inputs {
+    min-height: 255px;
+  }
+  .pc-result[aria-busy="true"],
+  .pc-result:has(.pc-split) {
+    min-height: 240px;
+  }
+}
+@container (max-width:335px) {
+  /* The tariff label wraps to a second line here. */
+  .pc-light-inputs {
+    min-height: 275px;
+  }
+  .pc-light-inputs .pc-fields {
+    min-height: calc(2.4rem + 42px + 1lh);
+  }
+}
+.pc-slider {
+  min-width: 0;
+}
+@container (min-width:611px) {
+  .pc-specs dl div:nth-child(4n + 1) {
+    border: 0;
+    padding-left: 0;
   }
 }

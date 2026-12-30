@@ -55,6 +55,7 @@ const loadComparison = async ({ params }: LoaderFunctionArgs) => {
         deviceType: profile.deviceType,
         watts,
         on: profile.standbyPowerOn,
+        hasVariants: profile.subProfileCount > 0 || undefined,
         peak: showPeak ? profile.maxPower : undefined,
         cohort: cohortFor(group, profile),
       },

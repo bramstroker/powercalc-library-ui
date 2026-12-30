@@ -83,7 +83,9 @@ describe("prerendered power data", () => {
       .mockResolvedValueOnce(Response.json(paths.map((path) => ({ path, url: source + path }))))
       .mockResolvedValueOnce(Response.json({ standby_power: 0.53 }));
     vi.stubGlobal("fetch", fetch);
-    const data = await loadProfilePower(profile);
+    const data = await loadProfilePower({ ...profile, calculationStrategy: "lut" } as PowerProfile);
+    expect(fetch.mock.calls[0][0]).toContain("?includePlots=1");
+    expect(data?.graphFiles?.map((f) => f.path)).toEqual(paths);
     expect(data?.variants).toEqual([{ name: "extension" }, { name: "standard_length" }]);
     expect(selectVariant(data!.variants, data!.base)?.name).toBe("standard_length");
     expect(selectVariant(data!.variants, data!.base, "extension")?.name).toBe("extension");
