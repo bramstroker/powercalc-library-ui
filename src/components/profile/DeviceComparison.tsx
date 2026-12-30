@@ -18,14 +18,24 @@ import styles from "./DeviceComparison.css?inline";
 const relatedComparisons: Record<ComparisonGroup, ComparisonGroup[]> = {
   "smart-plugs": ["zigbee-vs-wifi", "shelly"],
   "zigbee-vs-wifi": ["smart-plugs"],
-  "philips-hue": ["hue-gu10", "ikea-vs-hue", "smart-bulbs"],
-  "smart-bulbs": ["zigbee-bulbs", "wifi-vs-zigbee-bulbs", "ikea-vs-hue"],
+  "philips-hue": ["hue-gu10", "smart-led-strips", "ikea-vs-hue", "smart-bulbs"],
+  "smart-bulbs": [
+    "zigbee-bulbs",
+    "wifi-vs-zigbee-bulbs",
+    "ikea-vs-hue",
+    "e27-filament-bulbs",
+    "e14-candle-bulbs",
+  ],
   "ikea-vs-hue": ["ikea-tradfri", "philips-hue", "smart-bulbs"],
   "zigbee-bulbs": ["wifi-vs-zigbee-bulbs", "ikea-tradfri", "smart-bulbs"],
   "wifi-vs-zigbee-bulbs": ["zigbee-bulbs", "smart-bulbs"],
   "hue-gu10": ["philips-hue", "ikea-vs-hue"],
   "ikea-tradfri": ["ikea-vs-hue", "zigbee-bulbs"],
-  "sonos-speakers": ["echo-vs-nest"],
+  "smart-led-strips": ["philips-hue", "smart-bulbs"],
+  "e27-filament-bulbs": ["smart-bulbs", "e14-candle-bulbs"],
+  "e14-candle-bulbs": ["smart-bulbs", "ikea-tradfri", "e27-filament-bulbs"],
+  soundbars: ["sonos-speakers", "echo-vs-nest"],
+  "sonos-speakers": ["soundbars", "echo-vs-nest"],
   "echo-vs-nest": ["sonos-speakers"],
   shelly: ["smart-plugs"],
   "network-devices": [],
@@ -146,7 +156,7 @@ export const DeviceComparison = ({
             Rated vs measured bulb power →
           </Link>
         )}
-        {(group === "sonos-speakers" || group === "echo-vs-nest") && (
+        {(group === "sonos-speakers" || group === "echo-vs-nest" || group === "soundbars") && (
           <Link component={RouterLink} to={studies.speakers.path}>
             Read the smart speaker study →
           </Link>
@@ -200,7 +210,7 @@ export const DeviceComparison = ({
               </select>
             </label>
           )}
-          {sockets.length > 0 && group !== "hue-gu10" && (
+          {sockets.length > 1 && group !== "hue-gu10" && (
             <label className="comparison-control">
               Socket
               <select value={socket} onChange={(e) => setSocket(e.target.value)}>
@@ -383,7 +393,7 @@ export const DeviceComparison = ({
         {plugs
           ? `Each day includes ${hours} hours switched on and ${24 - hours} hours switched off.`
           : "These estimates cover 24 hours a day."}{" "}
-        {lights || vacuums || switches || group === "sonos-speakers"
+        {lights || vacuums || switches || group === "sonos-speakers" || group === "soundbars"
           ? "We exclude estimated standby values and profiles linked to other models. "
           : ""}
         We multiply watts by hours per day and 365 days, then divide by 1,000 to get kWh. Costs use

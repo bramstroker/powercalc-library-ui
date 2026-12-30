@@ -31,7 +31,11 @@ describe("manufacturer highlights", () => {
       bulb(1, { deviceType: DeviceType.SMART_SPEAKER, deviceSpecs: { formFactor: "speaker" } }),
     ]);
     expect(standby).toBe("Median standby power was 0.3 W across 3 bulbs measured at 230 V.");
-    expect(links.map((link) => link.to)).toEqual(["/compare/philips-hue", "/compare/ikea-vs-hue"]);
+    expect(links.map((link) => link.to)).toEqual([
+      "/compare/philips-hue",
+      "/compare/ikea-vs-hue",
+      "/compare/smart-led-strips",
+    ]);
   });
 
   it("omits a median for tiny samples and links to the study for eligible plugs", () => {

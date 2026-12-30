@@ -28,6 +28,11 @@ export type ComparisonGroup = keyof typeof comparisons;
 const isHue = (profile: PowerProfile) =>
   profile.manufacturer.dirName === "signify" && /^(?:Philips )?Hue\b/i.test(profile.name);
 
+const isTradfriBulb = (profile: PowerProfile) =>
+  profile.manufacturer.dirName === "ikea" &&
+  (profile.deviceSpecs?.formFactor === "bulb" || profile.deviceSpecs?.formFactor === "candle") &&
+  /^TR[AÅ]DFRI\b/i.test(profile.name);
+
 export const originalMeasurement = (profile: PowerProfile) =>
   !profile.standbyPowerEstimated &&
   !profile.linkedProfile &&
@@ -70,6 +75,13 @@ export const comparisonGroup = (profile: PowerProfile): ComparisonGroup | null =
   if (originalMeasurement(profile)) {
     if (
       deviceType === DeviceType.SMART_SPEAKER &&
+      form === "soundbar" &&
+      mainsVoltage != null &&
+      mainsVoltage >= 100
+    )
+      return "soundbars";
+    if (
+      deviceType === DeviceType.SMART_SPEAKER &&
       manufacturer.dirName === "sonos" &&
       form === "speaker"
     )
@@ -85,12 +97,13 @@ export const comparisonGroup = (profile: PowerProfile): ComparisonGroup | null =
       // Some multi-spot fixtures have GU10 sockets. Require the product itself to identify as GU10.
       if (isHue(profile) && deviceSpecs?.socket?.includes("GU10") && /\bGU10\b/i.test(profile.name))
         return "hue-gu10";
-      if (
-        manufacturer.dirName === "ikea" &&
-        (form === "bulb" || form === "candle") &&
-        /^TR[AÅ]DFRI\b/i.test(profile.name)
-      )
-        return "ikea-tradfri";
+      if (mainsVoltage === 230) {
+        if (form === "strip") return "smart-led-strips";
+        if (form === "filament" && deviceSpecs?.socket?.includes("E27"))
+          return "e27-filament-bulbs";
+        if (form === "candle" && deviceSpecs?.socket?.includes("E14")) return "e14-candle-bulbs";
+      }
+      if (isTradfriBulb(profile)) return "ikea-tradfri";
     }
     if (deviceType === DeviceType.VACUUM_ROBOT && profile.standbyPower > 0) return "robot-vacuums";
   }
@@ -120,15 +133,12 @@ export const belongsToComparison = (profile: PowerProfile, group: ComparisonGrou
       radioSample && originalMeasurement(profile) && profile.manufacturer.dirName !== "tasmota"
     );
   }
-  // A brand-specific comparison is the closest link on a profile. Its measurements
-  // also count towards broader comparisons when the form factor matches.
-  if (primary === "hue-gu10" && group === "philips-hue") return true;
-  if (
-    profile.deviceType !== DeviceType.LIGHT ||
-    !primary ||
-    profile.deviceSpecs?.formFactor !== "bulb"
-  )
-    return false;
+  // A dedicated form-factor page can be the closest link on the profile while
+  // the same measurement still belongs to the wider brand comparison.
+  if (profile.deviceType !== DeviceType.LIGHT || !primary) return false;
+  if (group === "philips-hue") return isHue(profile);
+  if (group === "ikea-tradfri") return isTradfriBulb(profile) && originalMeasurement(profile);
+  if (profile.deviceSpecs?.formFactor !== "bulb") return false;
   if (group === "zigbee-bulbs") return radios.includes("zigbee") && originalMeasurement(profile);
   if (group === "wifi-vs-zigbee-bulbs") return radioSample && originalMeasurement(profile);
   return (

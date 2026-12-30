@@ -12,9 +12,15 @@ import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
 import { CategoryProfiles, type CategoryProfile } from "./CategoryProfiles";
 
 const comparisonGroups: Record<string, ComparisonGroup[]> = {
-  [DeviceType.LIGHT]: ["smart-bulbs", "philips-hue", "ikea-vs-hue", "wifi-vs-zigbee-bulbs"],
+  [DeviceType.LIGHT]: [
+    "smart-bulbs",
+    "smart-led-strips",
+    "philips-hue",
+    "ikea-vs-hue",
+    "wifi-vs-zigbee-bulbs",
+  ],
   [DeviceType.SMART_SWITCH]: ["smart-plugs", "zigbee-vs-wifi"],
-  [DeviceType.SMART_SPEAKER]: ["echo-vs-nest", "sonos-speakers"],
+  [DeviceType.SMART_SPEAKER]: ["echo-vs-nest", "sonos-speakers", "soundbars"],
   [DeviceType.NETWORK]: ["network-devices"],
   [DeviceType.VACUUM_ROBOT]: ["robot-vacuums"],
 };
