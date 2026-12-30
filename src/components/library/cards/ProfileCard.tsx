@@ -26,9 +26,11 @@ import { NewBadge } from "../presentation/NewBadge";
 
 export const ProfileCard = ({
   profile,
+  resultsPath,
   headingComponent = "h3",
 }: {
   profile: ProfileSummary;
+  resultsPath?: string;
   headingComponent?: "h3" | "h4";
 }) => {
   const DeviceIcon = getDeviceTypeIcon(profile.deviceType);
@@ -44,6 +46,7 @@ export const ProfileCard = ({
       <CardActionArea
         component={RouterLink}
         to={profilePath(profile.manufacturer.dirName, profile.modelId)}
+        state={resultsPath ? { libraryPath: resultsPath } : undefined}
         prefetch="intent"
         sx={{ height: "100%", alignItems: "stretch" }}
       >
@@ -77,19 +80,21 @@ export const ProfileCard = ({
               >
                 {profile.modelId}
               </Typography>
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                sx={{
-                  mt: 0.25,
-                  display: "-webkit-box",
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: "vertical",
-                  overflow: "hidden",
-                }}
-              >
-                {profile.name}
-              </Typography>
+              {profile.name && profile.name !== profile.modelId && (
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{
+                    mt: 0.25,
+                    display: "-webkit-box",
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: "vertical",
+                    overflow: "hidden",
+                  }}
+                >
+                  {profile.name}
+                </Typography>
+              )}
             </Box>
           </Stack>
 

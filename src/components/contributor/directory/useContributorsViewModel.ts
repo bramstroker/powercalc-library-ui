@@ -78,7 +78,7 @@ export const useContributorsViewModel = (now: Date) => {
   );
 
   const sortedMatches = useMemo(() => {
-    const term = search.trim().toLocaleLowerCase("en-US");
+    const term = search.trim().replace(/^@/u, "").toLocaleLowerCase("en-US");
     const matches = contributorSummaries.filter((summary) => {
       if (
         term &&
@@ -140,7 +140,13 @@ export const useContributorsViewModel = (now: Date) => {
     setSort: (value: ContributorSort) =>
       updateFilters({ [PARAM.sort]: value === DEFAULT_SORT ? null : value }),
     setTier: (value: string | null) => updateFilters({ [PARAM.tier]: value }),
-    showActiveContributors: () => updateFilters({ [PARAM.active]: "1", [PARAM.sort]: "recent" }),
+    showActiveContributors: () =>
+      updateFilters({
+        [PARAM.active]: "1",
+        [PARAM.sort]: "recent",
+        [PARAM.search]: null,
+        [PARAM.tier]: null,
+      }),
   };
 };
 

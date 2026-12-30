@@ -1,9 +1,11 @@
 import LightbulbOutlinedIcon from "@mui/icons-material/LightbulbOutlined";
-import { Avatar, Box, Chip, Link, Paper, Stack, Typography } from "@mui/material";
+import { Avatar, Box, Button, Chip, Link, Paper, Stack, Typography } from "@mui/material";
 import { type ReactNode, useState } from "react";
-import { Link as RouterLink, type MetaFunction } from "react-router";
+import { Link as RouterLink, type MetaFunction, useNavigate } from "react-router";
 
 import { ContributorTierChip } from "../components/contributor/ContributorTierBadge";
+import { ContributorCard } from "../components/contributor/directory/ContributorCards";
+import { ContributorMetrics } from "../components/contributor/directory/ContributorMetrics";
 import { NewBadge } from "../components/library/presentation/NewBadge";
 import { QualityBadge } from "../components/library/presentation/QualityBadge";
 import { ManufacturerLogo } from "../components/manufacturer/logo/ManufacturerLogo";
@@ -15,7 +17,10 @@ import {
   directorySortOptions,
 } from "../components/shared/directory/DirectoryToolbar";
 import { PageBreadcrumbs } from "../components/shared/PageBreadcrumbs";
+import { SectionHeader } from "../components/shared/SectionHeader";
 import { createPageMeta } from "../seo/meta";
+import { DeviceType } from "../types/DeviceType";
+import { CONTRIBUTOR_TIERS, contributorTierRange } from "../utils/contributorTier";
 import { plural } from "../utils/plural";
 
 export const meta: MetaFunction = () =>
@@ -29,6 +34,8 @@ export const meta: MetaFunction = () =>
 
 const sections = {
   directory: "Directory controls and cards",
+  contributors: "Contributor cards and tiers",
+  metrics: "Activity and impact",
   labels: "Badges and labels",
   type: "Typography",
   colours: "Theme colours",
@@ -44,12 +51,7 @@ const Section = ({
   children: ReactNode;
 }) => (
   <Box component="section" id={id} aria-labelledby={id + "-title"} sx={{ scrollMarginTop: 88 }}>
-    <Typography component="h2" variant="h5" id={id + "-title"} sx={{ fontWeight: 750 }}>
-      {sections[id]}
-    </Typography>
-    <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75, mb: 2, maxWidth: "72ch" }}>
-      {description}
-    </Typography>
+    <SectionHeader id={id + "-title"} title={sections[id]} description={description} />
     {children}
   </Box>
 );
@@ -139,6 +141,67 @@ const Examples = () => {
   );
 };
 
+const tierExamples = [
+  { count: 1, range: `1–${CONTRIBUTOR_TIERS[CONTRIBUTOR_TIERS.length - 1].min - 1} profiles` },
+  ...CONTRIBUTOR_TIERS.slice()
+    .reverse()
+    .map(({ tier, min }) => ({ count: min, range: contributorTierRange(tier) })),
+];
+
+const ContributorExamples = () => {
+  const [count, setCount] = useState(CONTRIBUTOR_TIERS[0].min);
+  return (
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: { xs: "minmax(0,1fr)", sm: "repeat(2,minmax(0,1fr))" },
+        alignItems: "center",
+        gap: 2,
+      }}
+    >
+      <ContributorCard
+        summary={{
+          author: { name: "Bram Gerritsen", githubUsername: "bramstroker" },
+          profileCount: count,
+          manufacturerCount: Math.min(count, 3),
+          deviceTypes:
+            count === 1 ? [DeviceType.LIGHT] : [DeviceType.LIGHT, DeviceType.SMART_SWITCH],
+          firstContributionAt: null,
+          latestContributionAt: new Date("2026-08-31T12:00:00Z"),
+          latestProfile: null,
+        }}
+      />
+      <Stack role="group" aria-label="Preview contributor tier" sx={{ gap: 0.75 }}>
+        {tierExamples.map((example) => (
+          <Button
+            key={example.count}
+            aria-pressed={count === example.count}
+            variant={count === example.count ? "outlined" : "text"}
+            onClick={() => setCount(example.count)}
+            sx={{
+              justifyContent: "space-between",
+              gap: 1,
+              flexWrap: "wrap",
+              minHeight: 42,
+              textTransform: "none",
+              "&[aria-pressed=true]": { bgcolor: "action.hover" },
+            }}
+          >
+            {example.count === 1 ? (
+              "No badge"
+            ) : (
+              <ContributorTierChip profileCount={example.count} />
+            )}
+            <Typography component="span" variant="body2" color="text.secondary">
+              {example.range}
+            </Typography>
+          </Button>
+        ))}
+      </Stack>
+    </Box>
+  );
+};
+
 const swatches = [
   "primary.main",
   "secondary.main",
@@ -149,6 +212,17 @@ const swatches = [
   "divider",
   "action.hover",
 ];
+
+const MetricExamples = () => {
+  const navigate = useNavigate();
+  return (
+    <ContributorMetrics
+      recentProfileCount={18}
+      recentContributorCount={9}
+      onShowActiveContributors={() => void navigate("/contributors?active=1&sort=recent")}
+    />
+  );
+};
 
 const StyleGuide = () => (
   <>
@@ -206,8 +280,20 @@ const StyleGuide = () => (
           </Stack>
         </Section>
         <Section
+          id="contributors"
+          description="Choose a range to preview the medal on ContributorCard and the badge on a contributor’s page. ContributorCounts uses the same labels on both pages. The counts and date here are examples."
+        >
+          <ContributorExamples />
+        </Section>
+        <Section
+          id="metrics"
+          description="Use SectionHeader to introduce a group of metrics. Each MetricCard pairs a number with its unit. These example counts show how a visible action distinguishes a button from a static card."
+        >
+          <MetricExamples />
+        </Section>
+        <Section
           id="labels"
-          description="Use a word alongside colour to describe a profile, contributor tier or curve quality. Hover over the badges for more detail."
+          description="Use a word alongside colour to describe a profile or curve quality. Hover over the badges for more detail."
         >
           <Paper
             variant="outlined"
@@ -222,7 +308,6 @@ const StyleGuide = () => (
           >
             <NewBadge />
             <Chip size="small" label="12 profiles" />
-            <ContributorTierChip profileCount={12} />
             {[98, 80, 40].map((score) => (
               <QualityBadge key={score} score={score} showBand />
             ))}

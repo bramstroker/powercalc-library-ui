@@ -1,10 +1,11 @@
-import { Box, Chip, Stack, Typography } from "@mui/material";
+import { Box, Typography } from "@mui/material";
 
 import type { ContributorSummary } from "../../../types/PowerProfile";
 import { formatDateUtc } from "../../../utils/dateFormat";
 import { plural } from "../../../utils/plural";
 import { authorPath } from "../../../utils/urlSlugs.mjs";
 import { DirectoryCard } from "../../shared/directory/DirectoryCard";
+import { ContributorCounts } from "../ContributorCounts";
 import { ContributorTierAvatar } from "../ContributorTierBadge";
 import { GithubAvatar } from "../GithubAvatar";
 
@@ -20,50 +21,59 @@ export const ContributorCard = ({
 }: {
   summary: ContributorSummary;
   recent?: number;
-}) => (
-  <DirectoryCard
-    to={authorPath(summary.author.githubUsername)}
-    heading="h3"
-    title={contributorDisplayName(summary)}
-    subtitle={`@${summary.author.githubUsername}`}
-    icon={
-      <ContributorTierAvatar profileCount={summary.profileCount} size={18}>
-        <GithubAvatar
-          username={summary.author.githubUsername}
-          name={contributorDisplayName(summary)}
-          sx={{ width: 44, height: 44 }}
-        />
-      </ContributorTierAvatar>
-    }
-  >
-    {recent == null ? (
-      <>
-        <Stack direction="row" sx={{ gap: 0.75, mt: 1.75, flexWrap: "wrap" }}>
-          <Chip size="small" label={plural(summary.profileCount, "profile")} />
-          <Chip size="small" label={plural(summary.manufacturerCount, "manufacturer")} />
-          <Chip size="small" label={plural(summary.deviceTypes.length, "device type")} />
-        </Stack>
-        <Typography variant="caption" color="text.secondary" sx={{ mt: 1.5 }}>
-          {summary.latestContributionAt
-            ? `Last contribution ${contributionDate(summary.latestContributionAt)}`
-            : "Contribution date unavailable"}
-        </Typography>
-      </>
-    ) : (
-      summary.latestProfile && (
-        <Box sx={{ mt: 1.5, overflowWrap: "anywhere" }}>
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>
-            {summary.latestProfile.manufacturer.fullName} {summary.latestProfile.modelId}
+}) => {
+  const displayName = contributorDisplayName(summary);
+  return (
+    <DirectoryCard
+      to={authorPath(summary.author.githubUsername)}
+      heading="h3"
+      title={displayName}
+      subtitle={
+        displayName.toLowerCase() !== summary.author.githubUsername.toLowerCase()
+          ? `@${summary.author.githubUsername}`
+          : null
+      }
+      icon={
+        <ContributorTierAvatar profileCount={summary.profileCount} size={18}>
+          <GithubAvatar
+            username={summary.author.githubUsername}
+            name={displayName}
+            sx={{ width: 44, height: 44 }}
+          />
+        </ContributorTierAvatar>
+      }
+    >
+      {recent == null ? (
+        <>
+          <Box sx={{ mt: 1.5 }}>
+            <ContributorCounts
+              profiles={summary.profileCount}
+              manufacturers={summary.manufacturerCount}
+              deviceTypes={summary.deviceTypes.length}
+            />
+          </Box>
+          <Typography variant="caption" color="text.secondary" sx={{ mt: 0.75 }}>
+            {summary.latestContributionAt
+              ? `Last contribution ${contributionDate(summary.latestContributionAt)}`
+              : "Contribution date unavailable"}
           </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {summary.latestContributionAt && contributionDate(summary.latestContributionAt)}
-            {` · ${plural(recent, "profile")} in the last ${RECENT_ACTIVITY_DAYS} days`}
-          </Typography>
-        </Box>
-      )
-    )}
-  </DirectoryCard>
-);
+        </>
+      ) : (
+        summary.latestProfile && (
+          <Box sx={{ mt: 1.5, overflowWrap: "anywhere" }}>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              {summary.latestProfile.manufacturer.fullName} {summary.latestProfile.modelId}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {summary.latestContributionAt && contributionDate(summary.latestContributionAt)}
+              {` · ${plural(recent, "profile")} in the last ${RECENT_ACTIVITY_DAYS} days`}
+            </Typography>
+          </Box>
+        )
+      )}
+    </DirectoryCard>
+  );
+};
 
 export const RecentContributorCard = ({ summary }: { summary: RecentContributor }) => (
   <ContributorCard summary={summary} recent={summary.recentProfileCount} />

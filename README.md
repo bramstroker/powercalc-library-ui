@@ -24,8 +24,10 @@ starting the server.
 ## Shared components
 
 Open `/style-guide` locally or follow **Developers → Library style guide** to try the directory
-controls, cards, empty state, badges and theme colours. The examples use the same components
-as the site. Directory components live in `src/components/shared/directory/`.
+controls, cards, empty state, badges and theme colours. Visit `/style-guide#contributors` to preview
+each tier and `/style-guide#metrics` to compare static and actionable counts. The examples use the
+same components as the site. Directory components live in `src/components/shared/directory/`.
+Use `SectionHeader` for sections and `MetricCard` for a number with a visible unit.
 
 ## External resources on profiles
 

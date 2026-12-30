@@ -19,6 +19,7 @@ const MAX_CARDS = 24;
 export type ProfileCardGridProps = {
   profiles: ProfileSummary[];
   showListedManufacturer?: boolean;
+  resultsPath?: string;
   headingComponent?: "h3" | "h4";
   "data-testid"?: string;
 };
@@ -26,6 +27,7 @@ export type ProfileCardGridProps = {
 export const ProfileCardGrid = ({
   profiles,
   showListedManufacturer = false,
+  resultsPath,
   headingComponent,
   "data-testid": testId,
 }: ProfileCardGridProps) => {
@@ -45,6 +47,7 @@ export const ProfileCardGrid = ({
           <ProfileCard
             key={profileRowId(profile)}
             profile={profile}
+            resultsPath={resultsPath}
             headingComponent={headingComponent}
           />
         ))}
@@ -89,6 +92,7 @@ export const ProfileCardGrid = ({
               <li key={profileRowId(profile)}>
                 <RouterLink
                   to={profilePath(profile.manufacturer.dirName, profile.modelId)}
+                  state={resultsPath ? { libraryPath: resultsPath } : undefined}
                   prefetch="intent"
                 >
                   {showListedManufacturer && `${profile.manufacturer.fullName} `}

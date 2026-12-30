@@ -42,7 +42,6 @@ export const Author = ({ authorDetails, authorProfiles = [], authorRank = null }
     { label: "Contributors", to: "/contributors" },
     { label: author.displayName },
   ];
-  const authorName = authorDetails.name || author.githubUsername;
 
   return (
     <>
@@ -50,7 +49,7 @@ export const Author = ({ authorDetails, authorProfiles = [], authorRank = null }
       <Stack sx={{ gap: { xs: 2, sm: 3 } }}>
         <AuthorHero
           achievements={author.achievements}
-          authorName={authorName}
+          authorName={author.displayName}
           authorRank={authorRank}
           contributionCount={author.contributionCount}
           contributorSince={author.contributorSince}
@@ -59,10 +58,11 @@ export const Author = ({ authorDetails, authorProfiles = [], authorRank = null }
           hasContributorTier={author.hasContributorTier}
           manufacturerCount={author.manufacturers.length}
         />
+        <AuthorProfiles profiles={authorProfiles} />
         <AuthorImpact
+          singleProfile={author.contributionCount === 1}
           usageAvailable={authorProfiles.every((profile) => profile.usageStats.available !== false)}
-          authorName={authorName}
-          knownDevices={author.knownDevices}
+          reportedSensors={author.reportedSensors}
           knownProfileInstallations={author.knownProfileInstallations}
         />
         {author.showBreakdowns && (
@@ -73,14 +73,7 @@ export const Author = ({ authorDetails, authorProfiles = [], authorRank = null }
             manufacturers={author.manufacturers}
           />
         )}
-        <LazyAuthorContributionsChart profiles={authorProfiles} />
-        <AuthorProfiles
-          contributionCount={author.contributionCount}
-          manufacturerCount={author.manufacturers.length}
-          onSortChange={author.setProfileSort}
-          profileSort={author.profileSort}
-          profiles={author.sortedProfiles}
-        />
+        {author.contributionCount > 1 && <LazyAuthorContributionsChart profiles={authorProfiles} />}
       </Stack>
     </>
   );

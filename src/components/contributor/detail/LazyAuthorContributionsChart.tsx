@@ -34,9 +34,7 @@ export const LazyAuthorContributionsChart = ({ profiles }: { profiles: ProfileSu
   }, []);
 
   return (
-    // The reservation only holds the space until the chart arrives. Keeping it afterwards leaves
-    // a gap under any activity panel shorter than the placeholder — a contributor with a single
-    // contribution renders about 166px into a 240px box.
+    // Release the reserved height for short panels when all profiles fall in the same month.
     <Box ref={anchorRef} sx={{ minHeight: !visible && profiles.length > 0 ? 240 : 0 }}>
       {visible ? (
         <Suspense fallback={null}>
