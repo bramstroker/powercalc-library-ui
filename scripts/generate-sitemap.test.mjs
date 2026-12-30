@@ -46,6 +46,10 @@ test("collects canonical profile, entity, and category URLs", () => {
   assert.equal(byPath.get("/compare/smart-plugs"), "2026-08-21");
   assert.equal(byPath.get("/compare/echo-vs-nest"), "2026-08-21");
   for (const name of [
+    "smart-led-strips",
+    "e27-filament-bulbs",
+    "e14-candle-bulbs",
+    "soundbars",
     "robot-vacuums",
     "zigbee-bulbs",
     "wifi-vs-zigbee-bulbs",

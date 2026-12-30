@@ -37,6 +37,14 @@ export const comparisonSummary = (group: ComparisonGroup, readings: Reading[]) =
       return `Median standby power was ${power} across ${count} Philips Hue GU10 profiles. Four spots at that draw for 18 hours a day would use ${annualKwh(watts * 4, 18).toFixed(2)} kWh a year in standby.`;
     case "ikea-tradfri":
       return `Across ${count} IKEA TRÅDFRI bulbs, median standby power was ${power}. A bulb left in standby at that draw all year would use ${yearly}.`;
+    case "smart-led-strips":
+      return `Across ${count} smart LED strips at 230 V, median standby power was ${power}. A strip at that draw for 20 hours a day would use ${annualKwh(watts, 20).toFixed(2)} kWh a year in standby.`;
+    case "e27-filament-bulbs":
+      return `Median standby power was ${power} across ${count} E27 smart filament bulbs at 230 V. One bulb left in standby at that draw all year would use ${yearly}.`;
+    case "e14-candle-bulbs":
+      return `Across ${count} E14 smart candle bulbs at 230 V, median standby power was ${power}. Six bulbs at that draw for 20 hours a day would use ${annualKwh(watts * 6, 20).toFixed(2)} kWh a year in standby.`;
+    case "soundbars":
+      return `Median standby power was ${power} across ${count} soundbars. At that draw for 20 idle hours a day, one soundbar would use ${annualKwh(watts, 20).toFixed(2)} kWh a year in standby.`;
     case "sonos-speakers":
       return `Median standby power was ${power} across ${count} Sonos speakers. A stereo pair at that draw for 22 idle hours a day would use ${annualKwh(watts * 2, 22).toFixed(2)} kWh a year between sessions.`;
     case "shelly":

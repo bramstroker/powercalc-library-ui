@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { DeviceComparison } from "../components/profile/DeviceComparison";
+import { comparisons } from "../config/comparisons.mjs";
 import { SITE_URL } from "../config/site";
 import { CurrencyProvider } from "../context/CurrencyContext";
 import { libraryQuery, type LibraryData } from "../queries/library.query";
@@ -13,6 +14,7 @@ import type { PowerProfile } from "../types/PowerProfile";
 import { belongsToComparison, comparisonGroup, type ComparisonGroup } from "../utils/energy";
 
 import { loader, meta } from "./comparison";
+import Comparisons from "./comparisons";
 
 const profile = (
   brand: string,
@@ -47,6 +49,13 @@ const spot = {
   ...profile("signify", DeviceType.LIGHT, "spot", "Hue White GU10"),
   deviceSpecs: { formFactor: "spot", socket: ["GU10"] },
 };
+const strip = profile("signify", DeviceType.LIGHT, "strip", "Hue Lightstrip");
+const filament = {
+  ...profile("innr", DeviceType.LIGHT, "filament", "Edison"),
+  deviceSpecs: { formFactor: "filament", socket: ["E27"] },
+};
+const candle = { ...bulb, deviceSpecs: { formFactor: "candle", socket: ["E14"] } };
+const soundbar = profile("sonos", DeviceType.SMART_SPEAKER, "soundbar", "Arc");
 const sonos = profile("sonos", DeviceType.SMART_SPEAKER, "speaker", "One");
 const shelly = profile("shelly", DeviceType.SMART_SWITCH, "in_wall", "1PM");
 const router = {
@@ -74,6 +83,10 @@ describe("comparison landing pages", () => {
       bulb,
       { deviceSpecs: { formFactor: "bulb", connectivity: ["wifi", "zigbee"] } },
     ],
+    ["smart-led-strips", strip, { mainsVoltage: 120 }],
+    ["e27-filament-bulbs", filament, { deviceSpecs: { formFactor: "filament", socket: ["E26"] } }],
+    ["e14-candle-bulbs", candle, { deviceSpecs: { formFactor: "bulb", socket: ["E14"] } }],
+    ["soundbars", soundbar, { mainsVoltage: null }],
     ["hue-gu10", spot, { name: "Hue Centris 4-spot ceiling light" }],
     ["ikea-tradfri", bulb, { name: "KAJPLATS" }],
     ["sonos-speakers", sonos, { deviceSpecs: { formFactor: "soundbar" } }],
@@ -95,11 +108,67 @@ describe("comparison landing pages", () => {
   );
 
   it("links to a specific product family while retaining broader rankings", () => {
+    expect(comparisonGroup(strip)).toBe("smart-led-strips");
+    expect(belongsToComparison(strip, "philips-hue")).toBe(true);
+    expect(comparisonGroup(candle)).toBe("e14-candle-bulbs");
+    expect(belongsToComparison(candle, "ikea-tradfri")).toBe(true);
+    expect(belongsToComparison(candle, "smart-bulbs")).toBe(false);
+    expect(belongsToComparison(filament, "smart-bulbs")).toBe(false);
+    expect(belongsToComparison(soundbar, "sonos-speakers")).toBe(false);
     expect(comparisonGroup(spot)).toBe("hue-gu10");
     expect(belongsToComparison(spot, "philips-hue")).toBe(true);
     expect(comparisonGroup(bulb)).toBe("ikea-tradfri");
     expect(belongsToComparison(bulb, "ikea-vs-hue")).toBe(true);
     expect(belongsToComparison(bulb, "smart-bulbs")).toBe(true);
+  });
+
+  it.each([
+    ["smart-led-strips", strip, "2.19 kWh"],
+    ["e27-filament-bulbs", filament, "2.63 kWh"],
+    ["e14-candle-bulbs", candle, "13.14 kWh"],
+    ["soundbars", soundbar, "2.19 kWh"],
+  ] satisfies [ComparisonGroup, PowerProfile, string][])(
+    "summarises the %s scenario from the median reading",
+    async (group, item, annual) => {
+      const models = [0.6, 0.1, 0.3].map((standbyPower, i) => ({
+        ...item,
+        modelId: "model" + i,
+        standbyPower,
+        maxPower: 10,
+      }));
+      const data = await load(group, [...models, { ...item, standbyPower: null }]);
+      expect(data.devices).toHaveLength(3);
+      expect(data.showPeak).toBe(group !== "soundbars");
+      expect(data.summary).toContain("0.3 W");
+      expect(data.summary).toContain(annual);
+      expect(meta({ loaderData: data } as never)).toContainEqual({
+        name: "description",
+        content: data.summary,
+      });
+    },
+  );
+
+  it("lists the same comparison pages in the directory and its JSON-LD", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <Comparisons />
+      </MemoryRouter>,
+    );
+    const graph = JSON.parse(
+      container.querySelector('script[type="application/ld+json"]')!.textContent!,
+    )["@graph"];
+    const collection = graph.find(
+      (item: { "@type": string }) => item["@type"] === "CollectionPage",
+    );
+    for (const [group, { title }] of Object.entries(comparisons)) {
+      const path = "/compare/" + group;
+      expect(container.querySelector(`a[href="${path}"]`)).toHaveTextContent(title);
+      expect(collection.hasPart).toContainEqual({
+        "@type": "WebPage",
+        name: title,
+        url: SITE_URL + path,
+      });
+    }
   });
 
   it("uses the full 230 V sample in the canonical page and separates the two radio groups", async () => {

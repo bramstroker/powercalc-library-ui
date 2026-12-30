@@ -32,7 +32,14 @@ const loadComparison = async ({ params }: LoaderFunctionArgs) => {
   }
 
   const { powerProfiles } = await queryClient.ensureQueryData(libraryQuery());
-  const showPeak = ["philips-hue", "hue-gu10", "ikea-tradfri"].includes(group);
+  const showPeak = [
+    "philips-hue",
+    "hue-gu10",
+    "ikea-tradfri",
+    "smart-led-strips",
+    "e27-filament-bulbs",
+    "e14-candle-bulbs",
+  ].includes(group);
   const devices = powerProfiles.flatMap((profile) => {
     const watts = comparisonWatts(profile, group);
     if (watts == null || !belongsToComparison(profile, group)) return [];

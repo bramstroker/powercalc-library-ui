@@ -71,6 +71,38 @@ export const comparisons = {
       "Compare IKEA TRÅDFRI bulbs by fitting, standby draw and maximum power. Check the model code to distinguish generations sold under the same name.",
     note: "Only IKEA bulbs and candle bulbs in the TRÅDFRI range are included. Maximum power is the highest draw in the profile. The figures exclude gateway and driver profiles.",
   },
+  "smart-led-strips": {
+    section: "Lighting",
+    label: "Smart LED strips",
+    title: "Smart LED strip power consumption in standby",
+    description:
+      "Compare smart LED strips with the lights switched off in the app. Check standby watts, peak power and the annual cost of leaving each strip plugged in.",
+    note: "We use strip profiles measured at 230 V. The watts apply to the tested setup. Check its length and extensions before comparing peak draw. Annual costs cover standby only.",
+  },
+  "e27-filament-bulbs": {
+    section: "Lighting",
+    label: "E27 filament bulbs",
+    title: "E27 smart filament bulb power consumption",
+    description:
+      "Compare standby and maximum power for smart filament bulbs with an E27 base. Find the cost of keeping a decorative lamp ready to switch on.",
+    note: "Only filament bulbs with an E27 fitting measured at 230 V are included. A large globe and a small Edison bulb may fit the same lamp. Check their light output in lumens before comparing peak watts.",
+  },
+  "e14-candle-bulbs": {
+    section: "Lighting",
+    label: "E14 candle bulbs",
+    title: "E14 smart candle bulb standby power",
+    description:
+      "Compare E14 smart candle bulbs for a chandelier or wall light. See how the standby draw of one bulb adds up across a multi-bulb fitting.",
+    note: "We include candle-shaped E14 bulbs measured at 230 V. The table shows one bulb. For a chandelier with identical bulbs, multiply the annual figure by the number of sockets in use. Bridge power is excluded.",
+  },
+  soundbars: {
+    section: "Speakers and displays",
+    label: "Soundbars",
+    title: "How much power does a soundbar use in standby?",
+    description:
+      "Compare the electricity soundbars use between TV sessions. Filter by mains voltage and estimate annual standby costs for individual models.",
+    note: "We use the standby reading from each soundbar profile with a known mains voltage. Some contributors measured at mute or zero volume. Check the measurement notes before estimating the cost of a full home theatre setup.",
+  },
   "sonos-speakers": {
     section: "Speakers and displays",
     label: "Sonos speakers",
