@@ -2,7 +2,8 @@ import { Box, Link, Typography } from "@mui/material";
 import { Link as RouterLink, type MetaFunction } from "react-router";
 
 import { PageBreadcrumbs } from "../components/shared/PageBreadcrumbs";
-import { BULB_STUDY_PATH, comparisons, STUDY_PATH } from "../config/comparisons.mjs";
+import { comparisons } from "../config/comparisons.mjs";
+import { studies, studyDate } from "../config/research.mjs";
 import { createPageMeta } from "../seo/meta";
 
 const title = "Compare smart home power consumption";
@@ -14,19 +15,6 @@ export const meta: MetaFunction = () =>
     description:
       "Compare annual electricity use and cost for smart plugs, lighting, speakers, relays, network devices and robot vacuums using Powercalc community measurements.",
   });
-
-const studies = [
-  {
-    path: BULB_STUDY_PATH,
-    heading: "How much electricity do smart bulbs use when turned off?",
-    text: "Across 200 smart bulbs, median standby power was 0.31 W. See when a bulb uses more energy waiting than lighting a room.",
-  },
-  {
-    path: STUDY_PATH,
-    heading: "How much electricity does a smart plug use?",
-    text: "Explore readings from 57 plugs, check when a timer saves power and download the data.",
-  },
-];
 
 const Comparisons = () => {
   const sections = new Set(Object.values(comparisons).map((item) => item.section));
@@ -45,7 +33,7 @@ const Comparisons = () => {
         Choose a comparison and enter your electricity price to see annual costs for each model.
       </Typography>
       <Box sx={grid}>
-        {studies.map(({ path, heading, text }) => (
+        {[studies.bulbs, studies.plugs].map(({ path, title: heading, description, published }) => (
           <Link
             key={path}
             component={RouterLink}
@@ -53,14 +41,17 @@ const Comparisons = () => {
             underline="hover"
             sx={{ p: 3, bgcolor: "#364793", color: "#fff", borderRadius: 2 }}
           >
-            <Typography variant="overline">Research · December 2026</Typography>
+            <Typography variant="overline">Research · {studyDate(published)}</Typography>
             <Typography component="h2" variant="h5" sx={{ fontWeight: 700 }}>
               {heading}
             </Typography>
-            <Typography sx={{ mt: 1 }}>{text} →</Typography>
+            <Typography sx={{ mt: 1 }}>{description} →</Typography>
           </Link>
         ))}
       </Box>
+      <Link component={RouterLink} to="/research" sx={{ display: "inline-block", mt: 2 }}>
+        All research and datasets →
+      </Link>
       {[...sections].map((section) => (
         <Box component="section" key={section} sx={{ mt: 4 }}>
           <Typography component="h2" variant="h5" sx={{ fontWeight: 700, mb: 2 }}>

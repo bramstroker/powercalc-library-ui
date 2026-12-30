@@ -1,0 +1,57 @@
+manufacturer,model,form_factor,voltage_v,standby_w,playback_30_percent_w,method,analysis,profile
+amazon,A8H3N2,smart_display,230,4.28,5.18,manual,form_factor,https://library.powercalc.nl/profiles/amazon/a8h3n2
+amazon,B7W644,speaker,230,1.05,1.7,script,included,https://library.powercalc.nl/profiles/amazon/b7w644
+amazon,B7W64E,speaker,230,0.9,1.86,script,included,https://library.powercalc.nl/profiles/amazon/b7w64e
+amazon,BV84J9,,230,1.8,1.96,script,form_factor,https://library.powercalc.nl/profiles/amazon/bv84j9
+amazon,C2H4R9,speaker,230,1.3,1.59,script,included,https://library.powercalc.nl/profiles/amazon/c2h4r9
+amazon,C7H6N3,smart_display,230,3.95,5.27,script,form_factor,https://library.powercalc.nl/profiles/amazon/c7h6n3
+amazon,D91029T,speaker,230,1.75,2.26,script,included,https://library.powercalc.nl/profiles/amazon/d91029t
+amazon,H23K37,smart_display,230,2.7,3.46,script,form_factor,https://library.powercalc.nl/profiles/amazon/h23k37
+amazon,L9D29R,speaker,230,2,3.49,script,included,https://library.powercalc.nl/profiles/amazon/l9d29r
+amazon,RS03QR,speaker,230,1.8,2.26,script,included,https://library.powercalc.nl/profiles/amazon/rs03qr
+amazon,SK705DI,speaker,230,3.06,3.11,script,included,https://library.powercalc.nl/profiles/amazon/sk705di
+apple,A2374,speaker,230,0.65,1.04,manual,included,https://library.powercalc.nl/profiles/apple/a2374
+apple,A2825,speaker,230,1.01,8.27,manual,included,https://library.powercalc.nl/profiles/apple/a2825
+bang olufsen,Beoplay M5,speaker,230,3.2,7.0,script,included,https://library.powercalc.nl/profiles/bang-olufsen/beoplay-m5
+bang olufsen,Beosound Balance,speaker,230,3.8,12.1,script,included,https://library.powercalc.nl/profiles/bang-olufsen/beosound-balance
+bang olufsen,Beosound Edge,speaker,230,2.4,23.8,script,included,https://library.powercalc.nl/profiles/bang-olufsen/beosound-edge
+bang olufsen,Beosound Emerge,speaker,230,5,5.3,script,included,https://library.powercalc.nl/profiles/bang-olufsen/beosound-emerge
+bose,416776,speaker,230,1.5,2.94,script,included,https://library.powercalc.nl/profiles/bose/416776
+bose,421650,soundbar,230,1.5,8.63,script,form_factor,https://library.powercalc.nl/profiles/bose/421650
+denon,HEOS 1 HS2,speaker,230,3.99,6.33,manual,included,https://library.powercalc.nl/profiles/denon/heos-1-hs2
+google,GUIK2,smart_display,230,0.39,3.22,script,form_factor,https://library.powercalc.nl/profiles/google/guik2
+google,GXCA6,speaker,120,1.8,3.2,script,included,https://library.powercalc.nl/profiles/google/gxca6
+google,H0A,speaker,230,1.65,1.90,manual,included,https://library.powercalc.nl/profiles/google/h0a
+google,H0ME,speaker,230,2,2.59,script,included,https://library.powercalc.nl/profiles/google/h0me
+google,H2A,smart_display,230,2,4.0,script,form_factor,https://library.powercalc.nl/profiles/google/h2a
+google,H2C,speaker,230,1.65,2.10,manual,included,https://library.powercalc.nl/profiles/google/h2c
+harman kardon,HK Citation MultiBeam 700,soundbar,230,7.58,11.07,manual,form_factor,https://library.powercalc.nl/profiles/harman-kardon/hk-citation-multibeam-700
+harman kardon,HK Citation One MKII,speaker,230,2.01,3.16,script,included,https://library.powercalc.nl/profiles/harman-kardon/hk-citation-one-mkii
+jbl,Link Music,speaker,230,1.7,2.76,script,included,https://library.powercalc.nl/profiles/jbl/link-music
+lenovo,CD-24501F,clock,230,2.51,3.34,manual,form_factor,https://library.powercalc.nl/profiles/lenovo/cd-24501f
+sonos,Era 300,speaker,120,1.8,7.97,script,included,https://library.powercalc.nl/profiles/sonos/era-300
+sonos,amp,amplifier,230,6.42,14.9,script,form_factor,https://library.powercalc.nl/profiles/sonos/amp
+sonos,arc ultra,soundbar,120,4.45,15.61,script,form_factor,https://library.powercalc.nl/profiles/sonos/arc-ultra
+sonos,arc,soundbar,230,4.4,13.54,script,form_factor,https://library.powercalc.nl/profiles/sonos/arc
+sonos,beam,soundbar,120,6,7.50,script,form_factor,https://library.powercalc.nl/profiles/sonos/beam
+sonos,connect,streamer,,5,,script,form_factor,https://library.powercalc.nl/profiles/sonos/connect
+sonos,era 100,speaker,230,2,5.14,script,included,https://library.powercalc.nl/profiles/sonos/era-100
+sonos,five,speaker,120,3.05,10.21,script,included,https://library.powercalc.nl/profiles/sonos/five
+sonos,one sl,speaker,120,2.83,5.46,script,included,https://library.powercalc.nl/profiles/sonos/one-sl
+sonos,one,speaker,230,2.92,5.55,manual,included,https://library.powercalc.nl/profiles/sonos/one
+sonos,play 1,speaker,120,3.31,3.70,script,included,https://library.powercalc.nl/profiles/sonos/play-1
+sonos,play 3,speaker,,4.17,5.19,script,unknown_voltage,https://library.powercalc.nl/profiles/sonos/play-3
+sonos,play 5,speaker,230,2.15,7.67,script,included,https://library.powercalc.nl/profiles/sonos/play-5
+sonos,playbar,soundbar,120,5.2,10.10,script,form_factor,https://library.powercalc.nl/profiles/sonos/playbar
+sonos,playbase,soundbase,120,2.9,11.20,script,form_factor,https://library.powercalc.nl/profiles/sonos/playbase
+sonos,ray,soundbar,230,2.92,2.99,script,form_factor,https://library.powercalc.nl/profiles/sonos/ray
+sonos,sub 4,subwoofer,120,1.9,4.43,script,form_factor,https://library.powercalc.nl/profiles/sonos/sub-4
+sonos,sub mini,subwoofer,230,2.88,5.87,manual,form_factor,https://library.powercalc.nl/profiles/sonos/sub-mini
+sonos,sub,subwoofer,230,5.23,10.6,manual,form_factor,https://library.powercalc.nl/profiles/sonos/sub
+sonos,symfonisk bookshelf,speaker,230,2.56,3.8,manual,included,https://library.powercalc.nl/profiles/sonos/symfonisk-bookshelf
+sonos,symfonisk floor lamp,speaker_lamp,230,2.75,4.9,script,form_factor,https://library.powercalc.nl/profiles/sonos/symfonisk-floor-lamp
+sonos,symfonisk picture frame,picture_frame,230,2.4,4.43,manual,form_factor,https://library.powercalc.nl/profiles/sonos/symfonisk-picture-frame
+sonos,symfonisk table lamp,speaker_lamp,230,2.6,4.83,script,form_factor,https://library.powercalc.nl/profiles/sonos/symfonisk-table-lamp
+sony,LF-S50G,speaker,,3.28,3.83,manual,unknown_voltage,https://library.powercalc.nl/profiles/sony/lf-s50g
+xiaomi,L05G,speaker,230,1.823,2.59,script,included,https://library.powercalc.nl/profiles/xiaomi/l05g
+xiaomi,L09G,speaker,230,1.648,2.21,script,included,https://library.powercalc.nl/profiles/xiaomi/l09g

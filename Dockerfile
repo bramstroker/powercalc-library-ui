@@ -30,6 +30,7 @@ COPY scripts ./scripts
 # Application sources used by the unbundled renderer scripts.
 COPY src/utils/urlSlugs.mjs ./src/utils/urlSlugs.mjs
 COPY src/config/comparisons.mjs ./src/config/comparisons.mjs
+COPY src/config/research.mjs ./src/config/research.mjs
 COPY src/config/profileResources.json ./src/config/profileResources.json
 COPY src/config/sensorDimensions.mjs ./src/config/sensorDimensions.mjs
 

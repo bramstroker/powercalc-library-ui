@@ -7,13 +7,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { BULB_STUDY_PATH, comparisons, STUDY_PATH } from "../src/config/comparisons.mjs";
+import { comparisons } from "../src/config/comparisons.mjs";
+import { studies } from "../src/config/research.mjs";
 import { collectLegacyRedirects, renderNginxRedirectMap } from "./generate-sitemap.mjs";
 
 const pages = [
   "compare",
-  STUDY_PATH.slice(1),
-  BULB_STUDY_PATH.slice(1),
+  "research",
+  ...Object.values(studies).map(({ path }) => path.slice(1)),
   ...Object.keys(comparisons).map((group) => "compare/" + group),
 ];
 const nginx = process.env.NGINX_BIN ?? "nginx";
