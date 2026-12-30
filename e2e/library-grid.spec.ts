@@ -374,6 +374,28 @@ test("keeps the filter panel header still when a filter is picked", async ({ pag
   expect((await title.boundingBox())?.y).toBe(before?.y);
 });
 
+test("keeps the title and Research in place as desktop filter chips appear and disappear", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const brands = page.getByTestId("facet-manufacturer");
+  await expect(brands).toBeVisible();
+  const title = page.getByRole("heading", { name: "Find a power profile", level: 1 });
+  const research = page.getByRole("button", { name: "Research", exact: true });
+  const positions = () => Promise.all([title.boundingBox(), research.boundingBox()]);
+  const initial = await positions();
+  for (const brand of ["Signify", "IKEA"]) {
+    const checkbox = brands.getByRole("checkbox", { name: new RegExp("^" + brand) });
+    await checkbox.click();
+    await expect(checkbox).toBeChecked();
+    await expect(page.getByTestId("active-filter-chips")).toContainText(brand);
+    expect(await positions()).toEqual(initial);
+  }
+  await page.getByTestId("active-filter-chips").getByRole("button", { name: "Clear all" }).click();
+  await expect(page.getByTestId("active-filter-chips")).toHaveCount(0);
+  expect(await positions()).toEqual(initial);
+});
+
 test("collapses the contributor picker, a slider and the date field too", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Advanced filters", exact: true }).click();
@@ -520,5 +542,81 @@ for (const width of [1280, 320]) {
     await emptyState.getByRole("button", { name: "Show all profiles" }).click();
     await expect(page).toHaveURL("/");
     await expect(emptyState).toBeHidden();
+  });
+}
+
+test("fits the main columns beside the filters and preserves an explicit column choice", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/");
+  const grid = page.getByRole("grid");
+  const aliases = grid.getByRole("columnheader", { name: "Aliases" });
+  const deviceType = grid.getByRole("columnheader", { name: "Device type" });
+  const connectivity = grid.getByRole("columnheader", { name: "Connectivity" });
+  await expect(connectivity).toBeInViewport({ ratio: 1 });
+  await expect(deviceType).toBeVisible();
+  await expect(aliases).toBeHidden();
+  await page.getByRole("button", { name: "Hide filters" }).click();
+  await expect(aliases).toBeVisible();
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await expect(aliases).toBeHidden();
+  await page.getByRole("button", { name: "Show/hide columns" }).click();
+  await page.getByRole("checkbox", { name: "Aliases" }).check();
+  await page.keyboard.press("Escape");
+  await expect(aliases).toBeVisible();
+  await page.reload();
+  await expect(aliases).toBeVisible();
+});
+
+test("restores automatic columns when more space becomes available", async ({ page }) => {
+  await page.goto("/");
+  const grid = page.getByRole("grid");
+  for (const width of [900, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 768 });
+    await expect(grid.getByRole("columnheader", { name: "Connectivity" })).toBeInViewport({
+      ratio: 1,
+    });
+    await expect(grid.getByRole("columnheader", { name: "Aliases" })).toHaveCount(
+      width === 1280 ? 1 : 0,
+    );
+    await expect(grid.getByRole("columnheader", { name: "Device type" })).toHaveCount(
+      width === 900 ? 0 : 1,
+    );
+    expect(
+      await page.getByRole("contentinfo").evaluate((el) => el.getBoundingClientRect().height),
+    ).toBeLessThanOrEqual(56);
+  }
+});
+
+for (const width of [320, 1024]) {
+  test(`keeps a single result free of duplicate controls at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 768 });
+    await page.goto("/?q=LCA001");
+    await expect(page.getByRole("status").filter({ hasText: /1 of 4/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /LCA001/ }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Go to next page" })).toHaveCount(0);
+    await expect(page.getByTestId("active-filter-chips")).toHaveCount(0);
+    await expect(page.getByRole("combobox", { name: "Sort profiles by" })).toHaveCount(0);
+  });
+
+  test(`keeps all footer destinations accessible by keyboard at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 768 });
+    await page.goto("/");
+    const footer = page.getByRole("navigation", { name: "Footer navigation" });
+    const more = footer.getByRole("button", { name: "More links" });
+    const browse = footer.getByRole("link", { name: "Browse profiles" });
+    await expect(footer.getByRole("link")).toHaveCount(5);
+    await more.press("Enter");
+    await expect(footer.getByRole("link")).toHaveCount(13);
+    await expect(browse).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press("Tab");
+    await expect(browse).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(more).toBeFocused();
+    await more.press("Enter");
+    await footer.getByRole("link", { name: "Developers" }).press("Enter");
+    await expect(page).toHaveURL("/developers");
+    await expect(browse).toBeHidden();
   });
 }

@@ -1,6 +1,6 @@
 import FilterListIcon from "@mui/icons-material/FilterList";
 import ViewColumnIcon from "@mui/icons-material/ViewColumn";
-import { Badge, Box, Button, Drawer, IconButton, Stack, Tooltip, Typography } from "@mui/material";
+import { Badge, Box, Button, Drawer, Stack, Tooltip, Typography } from "@mui/material";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useLibrary } from "../../context/LibraryContext";
@@ -76,8 +76,8 @@ export const LibraryGrid = () => {
   );
   const rows = useMemo(() => sortLibraryRows(filtered, sortModel), [filtered, sortModel]);
 
-  // The phone header already contains the query and its clear button.
-  const toolbarFilters = isDesktop ? filters : { ...filters, search: "" };
+  // The search field already shows the query and has its own clear button.
+  const toolbarFilters = { ...filters, search: "" };
   const activeCount = countActiveFilters(toolbarFilters);
 
   const filterPanel = (
@@ -144,6 +144,7 @@ export const LibraryGrid = () => {
           >
             <Button
               size="small"
+              sx={{ textTransform: "none", minHeight: 36 }}
               startIcon={<FilterListIcon />}
               onClick={() => {
                 if (isDesktop) {
@@ -157,7 +158,7 @@ export const LibraryGrid = () => {
             </Button>
           </Badge>
 
-          {!isDesktop && rows.length > 0 && (
+          {!isDesktop && rows.length > 1 && (
             <MobileLibrarySort model={sortModel} usageAvailable={usageAvailable} />
           )}
 
@@ -189,16 +190,23 @@ export const LibraryGrid = () => {
               : `${rows.length} of ${powerProfiles.length} results`}
           </Typography>
 
-          <Tooltip title="Show/hide columns">
-            <IconButton
-              size="small"
-              aria-label="Show/hide columns"
-              onClick={() => showColumnsRef.current?.()}
-              sx={{ display: { xs: "none", md: "inline-flex" } }}
-            >
-              <ViewColumnIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
+          {rows.length > 0 && (
+            <Tooltip title="Show/hide columns">
+              <Button
+                size="small"
+                startIcon={<ViewColumnIcon fontSize="small" />}
+                aria-label="Show/hide columns"
+                onClick={() => showColumnsRef.current?.()}
+                sx={{
+                  display: { xs: "none", md: "inline-flex" },
+                  textTransform: "none",
+                  color: "text.secondary",
+                }}
+              >
+                Columns
+              </Button>
+            </Tooltip>
+          )}
         </Stack>
 
         <Box sx={{ gridColumn: 1, gridRow: "1 / 3", display: "flex", minHeight: 0 }}>
@@ -274,6 +282,7 @@ export const LibraryGrid = () => {
                 {isDesktop ? (
                   <Suspense fallback={<DesktopProfilePreview rows={rows} />}>
                     <DesktopLibraryDataGrid
+                      panelOpen={!collapsed}
                       rows={rows}
                       sortModel={sortModel}
                       usageAvailable={usageAvailable}

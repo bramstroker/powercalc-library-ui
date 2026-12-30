@@ -105,18 +105,20 @@ export const LibraryCardList = ({ rows }: LibraryCardListProps) => {
         ))}
       </List>
 
-      <TablePagination
-        component="div"
-        count={rows.length}
-        page={page}
-        onPageChange={(_event, next) => {
-          setPagination({ page: next, pageSize });
-          window.scrollTo({ top: 0 });
-        }}
-        rowsPerPage={pageSize}
-        rowsPerPageOptions={[pageSize]}
-        labelRowsPerPage=""
-      />
+      {rows.length > pageSize && (
+        <TablePagination
+          component="div"
+          count={rows.length}
+          page={page}
+          onPageChange={(_event, next) => {
+            setPagination({ page: next, pageSize });
+            window.scrollTo({ top: 0 });
+          }}
+          rowsPerPage={pageSize}
+          rowsPerPageOptions={[pageSize]}
+          labelRowsPerPage=""
+        />
+      )}
     </Box>
   );
 };

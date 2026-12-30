@@ -48,7 +48,14 @@ const link = {
 
 export const LibraryIntroduction = () => (
   <Box
-    sx={{ display: "flex", alignItems: "center", flex: 1, flexBasis: { xs: "100%", md: "auto" } }}
+    sx={{
+      display: "flex",
+      alignItems: "center",
+      flex: 1,
+      flexBasis: { xs: "100%", md: "auto" },
+      // Keep the first toolbar row the same height when filter chips wrap below it.
+      minHeight: { md: 36 },
+    }}
   >
     <Typography
       component="h1"

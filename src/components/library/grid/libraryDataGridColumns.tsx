@@ -47,7 +47,9 @@ export const LIBRARY_DATA_GRID_COLUMNS: GridColDef<PowerProfile>[] = [
   {
     field: "manufacturer",
     headerName: librarySortColumns.manufacturer.label,
-    width: 180,
+    flex: 1,
+    minWidth: 128,
+    maxWidth: 180,
     valueGetter: (_value, row) => librarySortColumns.manufacturer.value(row),
   },
   {

@@ -18,6 +18,7 @@ import {
   directorySortOptions,
 } from "../components/shared/directory/DirectoryToolbar";
 import { PageBreadcrumbs } from "../components/shared/PageBreadcrumbs";
+import { RankingTable } from "../components/shared/RankingTable";
 import { SectionHeader } from "../components/shared/SectionHeader";
 import { createPageMeta } from "../seo/meta";
 import { DeviceType } from "../types/DeviceType";
@@ -37,6 +38,7 @@ const sections = {
   directory: "Directory controls and cards",
   contributors: "Contributor cards and tiers",
   metrics: "Activity and impact",
+  rankings: "Ranking tables",
   labels: "Badges and labels",
   type: "Typography",
   colours: "Theme colours",
@@ -308,6 +310,27 @@ const StyleGuide = () => (
           description="AuthorOverview combines usage, device types and monthly contributions. The heatmap shows the exact number of profiles added each month. Below, MetricCard pairs a count with its unit and an optional action. All figures are examples."
         >
           <MetricExamples />
+        </Section>
+        <Section
+          id="rankings"
+          description="Keep the rank and name together. On narrow screens the share moves below the count so both values stay visible."
+        >
+          <RankingTable
+            title="Example manufacturer ranking"
+            nameLabel="Manufacturer"
+            countLabel="Profiles"
+            shareLabel="Share of library"
+            rows={items.slice(0, 2).map(({ name, to, count }) => ({
+              id: to,
+              name: (
+                <Link component={RouterLink} to={to}>
+                  {name}
+                </Link>
+              ),
+              count,
+              share: `${(count / 20) * 100}%`,
+            }))}
+          />
         </Section>
         <Section
           id="labels"

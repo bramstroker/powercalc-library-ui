@@ -15,6 +15,7 @@ import { useLibraryGridColumnVisibility } from "./useLibraryGridColumnVisibility
 
 export type LibraryDataGridProps = {
   rows: PowerProfile[];
+  panelOpen: boolean;
   sortModel: GridSortModel;
   usageAvailable: boolean;
   /** Lets the surrounding action bar open the column picker without a grid toolbar of its own. */
@@ -23,6 +24,7 @@ export type LibraryDataGridProps = {
 
 export const LibraryDataGrid = ({
   rows,
+  panelOpen,
   apiRef,
   sortModel,
   usageAvailable,
@@ -38,7 +40,8 @@ export const LibraryDataGrid = ({
       ),
     [usageAvailable],
   );
-  const { columnVisibilityModel, handleColumnVisibilityChange } = useLibraryGridColumnVisibility();
+  const { columnVisibilityModel, handleColumnVisibilityChange } =
+    useLibraryGridColumnVisibility(panelOpen);
 
   const handleRowClick = useCallback(
     (params: GridRowParams<PowerProfile>) => {
@@ -70,6 +73,7 @@ export const LibraryDataGrid = ({
           page: null,
         });
       }}
+      hideFooter={rows.length <= 1}
       pageSizeOptions={[25, 50, 100]}
       density="compact"
       disableColumnMenu

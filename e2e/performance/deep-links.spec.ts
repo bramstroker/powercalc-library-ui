@@ -8,7 +8,10 @@ test("hydrates shared catalogue links without replacing the document", async ({ 
   await page.goto("/?q=ZW117&manufacturer=Aeotec");
   await expect(page.getByRole("textbox", { name: "Search all profiles" })).toHaveValue("ZW117");
   await expect(page.getByText("ZW117", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("1–1 of 1", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: /^1 of \d+ (profiles|results)$/ }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Go to next page" })).toHaveCount(0);
   await expect(page).toHaveTitle("ZW117 · Powercalc profile library");
   await expect(page.locator('meta[property="og:title"]')).toHaveCount(1);
   await expect(page.locator('meta[name="twitter:title"]')).toHaveCount(1);
