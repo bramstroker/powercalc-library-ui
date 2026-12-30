@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { E2E_API_BASE_URL } from "../fixtures/api";
+
 test.use({ javaScriptEnabled: false });
 
 test("reserves space for the local tariff without showing a default cost", async ({ page }) => {
@@ -36,4 +38,17 @@ test("shows the initial profile attributes without JavaScript", async ({ page })
   await expect(page.getByRole("region", { name: "Measurement", exact: true })).toBeVisible();
   await expect(page.getByText("Zhurui PR10", { exact: true })).toBeVisible();
   await expect(page.getByText("Loading profile details…", { exact: true })).toHaveCount(0);
+});
+
+test("publishes the canonical Device API URL before hydration", async ({ page }) => {
+  await page.goto("/profiles/antela/antela-9w-rgb-cct");
+  const deviceUrl = E2E_API_BASE_URL + "/devices/antela/ANTELA-9W-RGB%2BCCT";
+  await expect(page.locator('head link[rel="alternate"][type="application/json"]')).toHaveAttribute(
+    "href",
+    deviceUrl,
+  );
+  await expect(page.getByRole("link", { name: /Device API .*JSON/ })).toHaveAttribute(
+    "href",
+    deviceUrl,
+  );
 });

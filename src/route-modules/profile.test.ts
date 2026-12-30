@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { API_ENDPOINTS } from "../config/api";
+import { API_BASE_URL, API_ENDPOINTS } from "../config/api";
 import { SITE_URL } from "../config/site";
 import {
   DATA_CATALOG_ID,
@@ -42,6 +42,36 @@ describe("profile titles", () => {
     const title = `${label} power consumption · Powercalc`;
     expect(metadata).toContainEqual({ title });
     expect(metadata).toContainEqual({ property: "og:title", content: title });
+  });
+});
+
+describe("Device API discovery", () => {
+  it("uses the original manufacturer directory and model ID independently of the page slug", () => {
+    const device = {
+      ...profile,
+      manufacturer: { ...profile.manufacturer, dirName: "My Brand", fullName: "Other name" },
+      modelId: "A&B + 2#",
+      linkedProfile: "other/model",
+      subProfileCount: 2,
+    };
+    const href = API_BASE_URL + "/devices/My%20Brand/A%26B%20%2B%202%23";
+    const descriptors = meta({ loaderData: { profile: device } } as never);
+    expect(descriptors).toContainEqual(
+      expect.objectContaining({
+        tagName: "link",
+        rel: "alternate",
+        type: "application/json",
+        href,
+      }),
+    );
+    expect(profileStructuredData(device)[1].distribution).toContainEqual(
+      expect.objectContaining({ contentUrl: href }),
+    );
+  });
+
+  it("does not advertise a device for a missing profile", () => {
+    const descriptors = meta({ location: { pathname: "/profiles/unknown/missing" } } as never);
+    expect(descriptors).not.toContainEqual(expect.objectContaining({ rel: "alternate" }));
   });
 });
 
@@ -90,11 +120,18 @@ describe("profileStructuredData", () => {
         identifier: "LCA001",
         additionalType: "Light",
       },
-      distribution: {
-        "@type": "DataDownload",
-        encodingFormat: "application/json",
-        contentUrl: `${API_ENDPOINTS.PROFILE}/signify/LCA001`,
-      },
+      distribution: [
+        {
+          "@type": "DataDownload",
+          encodingFormat: "application/json",
+          contentUrl: `${API_ENDPOINTS.PROFILE}/signify/LCA001`,
+        },
+        {
+          "@type": "DataDownload",
+          encodingFormat: "application/json",
+          contentUrl: `${API_BASE_URL}/devices/signify/LCA001`,
+        },
+      ],
     });
     expect(String(dataset.description).length).toBeGreaterThanOrEqual(50);
     expect(JSON.stringify(graph)).not.toContain('"@type":"Product"');

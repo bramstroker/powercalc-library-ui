@@ -10,6 +10,10 @@ export interface DownloadLink {
 const encodedProfilePath = (profile: PowerProfile) =>
   `${encodeURIComponent(profile.manufacturer.dirName)}/${encodeURIComponent(profile.modelId)}`;
 
+// The Device API identifies the base model by its case-sensitive directory and ID.
+export const deviceJsonUrl = (profile: PowerProfile) =>
+  `${API_ENDPOINTS.DEVICES}/${encodedProfilePath(profile)}`;
+
 export const profileJsonUrl = (profile: PowerProfile) =>
   `${API_ENDPOINTS.PROFILE}/${encodedProfilePath(profile)}`;
 

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { mockApi } from "./fixtures/api";
+import { E2E_API_BASE_URL, mockApi } from "./fixtures/api";
 
 test.beforeEach(async ({ page }) => {
   await mockApi(page);
@@ -77,11 +77,45 @@ test("shows the profile details for a deep linked profile", async ({ page }) => 
     isAccessibleForFree: true,
     publisher: { "@type": "Organization", name: "Powercalc" },
     isPartOf: "https://library.powercalc.nl/#dataset",
-    distribution: {
-      "@type": "DataDownload",
-      encodingFormat: "application/json",
-    },
+    distribution: [
+      {
+        "@type": "DataDownload",
+        encodingFormat: "application/json",
+        contentUrl: E2E_API_BASE_URL + "/profile/signify/LCA001",
+      },
+      {
+        "@type": "DataDownload",
+        encodingFormat: "application/json",
+        contentUrl: E2E_API_BASE_URL + "/devices/signify/LCA001",
+      },
+    ],
   });
+});
+
+test("updates the Device API link across profile navigation without fetching it", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().startsWith(E2E_API_BASE_URL + "/devices/")) requests.push(request.url());
+  });
+  const alternate = page.locator('head link[rel="alternate"][type="application/json"]');
+  const link = page.getByRole("link", { name: /Device API .*JSON/ });
+  await page.goto("/profiles/signify/lca001?variant=night");
+  const url = E2E_API_BASE_URL + "/devices/signify/LCA001";
+  await expect(alternate).toHaveAttribute("href", url);
+  await expect(link).toHaveAttribute("href", url);
+  await page.getByRole("tab", { name: "Measurement details" }).click();
+  await expect(alternate).toHaveAttribute("href", url);
+
+  await page.getByRole("link", { name: "View all Signify profiles" }).click();
+  await expect(page).toHaveURL("/manufacturers/signify");
+  await expect(alternate).toHaveCount(0);
+  await page.getByRole("link", { name: /LCT010/ }).click();
+  const next = E2E_API_BASE_URL + "/devices/signify/LCT010";
+  await expect(alternate).toHaveAttribute("href", next);
+  await expect(link).toHaveAttribute("href", next);
+  expect(requests).toEqual([]);
 });
 
 test("loads extended profile data only after opening its tab", async ({ page }) => {
