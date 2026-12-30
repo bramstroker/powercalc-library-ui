@@ -49,6 +49,13 @@ before committing. The site uses this snapshot during prerendering and client na
 Matches require the same vendor and model, allowing explicit vendor aliases and catalogue
 variants. Conflicting socket types and ambiguous results are skipped. Use `overrides` in
 `scripts/profile-resources.mjs` to choose a verified variant or suppress a match with `null`.
+
+The [Update profile resources](.github/workflows/update-profile-resources.yml) workflow runs
+daily at 06:47 UTC and can also be started manually on `master`. It runs `npm run resources:update`
+and opens or updates a single pull request from `automation/profile-resources` when the snapshot
+changes. Review the diff before merging. The workflow uses the built-in `GITHUB_TOKEN` and
+requires “Allow GitHub Actions to create and approve pull requests” in the repository settings.
+
 The weekly `npm run resources:check` flags existing links that no longer match their catalogue
 entries. It checks catalogue membership without requesting every individual device page.
 
