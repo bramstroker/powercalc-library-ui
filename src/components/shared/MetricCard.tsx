@@ -32,12 +32,13 @@ export const MetricCard = ({
         gap: 1,
         width: "100%",
         textAlign: "left",
+        overflowWrap: "anywhere",
       }}
     >
       <Box component="span" sx={{ display: "flex", color: "primary.main" }}>
         {icon}
       </Box>
-      <Box component="span" sx={{ flex: 1 }}>
+      <Box component="span" sx={{ flex: 1, minWidth: 0 }}>
         <Typography
           component="span"
           variant="h5"

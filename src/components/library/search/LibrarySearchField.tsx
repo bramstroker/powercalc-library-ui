@@ -83,7 +83,6 @@ export const LibrarySearchField = ({ value, onChange, onSubmit }: LibrarySearchF
     <TextField
       size="small"
       fullWidth
-      aria-label="Search all profiles"
       placeholder={narrow ? "Search" : "Search brand or model"}
       value={draft}
       inputRef={inputRef}

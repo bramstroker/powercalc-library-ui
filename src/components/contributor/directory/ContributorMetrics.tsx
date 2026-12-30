@@ -13,7 +13,14 @@ export const ContributorMetrics = ({
   recentContributorCount: number;
   onShowActiveContributors: () => void;
 }) => (
-  <Grid container spacing={2}>
+  <Grid
+    container
+    spacing={2}
+    sx={{
+      containerType: "inline-size",
+      "@container (max-width: 17.5rem)": { "& > *": { width: "100%" } },
+    }}
+  >
     <Grid size={{ xs: 6 }}>
       <MetricCard
         icon={<TrendingUpOutlinedIcon />}

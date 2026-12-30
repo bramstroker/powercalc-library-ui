@@ -36,6 +36,7 @@ export const ProfileStatsGrid = ({ rows, manufacturers }: Props) => {
           return (
             <MuiLink
               component={RouterLink}
+              sx={{ display: "inline-block", minHeight: 24, minWidth: 24 }}
               to={profilePath(params.row.manufacturer, params.row.model)}
             >
               {params.value}

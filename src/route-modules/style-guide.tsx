@@ -56,7 +56,12 @@ const Section = ({
   description: string;
   children: ReactNode;
 }) => (
-  <Box component="section" id={id} aria-labelledby={id + "-title"} sx={{ scrollMarginTop: 88 }}>
+  <Box
+    component="section"
+    id={id}
+    aria-labelledby={id + "-title"}
+    sx={{ scrollMarginTop: 88, overflowWrap: "anywhere" }}
+  >
     <SectionHeader id={id + "-title"} title={sections[id]} description={description} />
     {children}
   </Box>
@@ -182,7 +187,7 @@ const ContributorExamples = () => {
           <Button
             key={example.count}
             aria-pressed={count === example.count}
-            variant={count === example.count ? "outlined" : "text"}
+            variant="outlined"
             onClick={() => setCount(example.count)}
             sx={{
               justifyContent: "space-between",
@@ -190,6 +195,7 @@ const ContributorExamples = () => {
               flexWrap: "wrap",
               minHeight: 42,
               textTransform: "none",
+              "&[aria-pressed=false]": { borderColor: "transparent" },
               "&[aria-pressed=true]": { bgcolor: "action.hover" },
             }}
           >
@@ -389,7 +395,7 @@ const StyleGuide = () => (
             <Typography variant="h5" component="p" sx={{ fontWeight: 750 }}>
               Section heading
             </Typography>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700, mt: 1 }}>
+            <Typography variant="subtitle1" component="p" sx={{ fontWeight: 700, mt: 1 }}>
               Card title
             </Typography>
             <Typography variant="body2" color="text.secondary">

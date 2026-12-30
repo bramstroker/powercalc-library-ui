@@ -58,10 +58,10 @@ export const AuthorContributionsChart = ({ dates }: { dates: readonly Date[] }) 
             tableLayout: "fixed",
             borderSpacing: "3px 2px",
             fontSize: "0.6875rem",
-            lineHeight: "16px",
+            lineHeight: 1.45,
             textAlign: "center",
             "& th": { color: "text.secondary", fontWeight: 500, p: 0 },
-            "& th:first-of-type": { width: 34, textAlign: "left" },
+            "& th:first-of-type": { width: "3.1em", textAlign: "left" },
             "& td": { p: 0, borderRadius: "3px", fontWeight: 700 },
             "& .empty": { bgcolor: "action.selected" },
             "& .low": { bgcolor: "#c8e8e4", color: "#103936" },
@@ -71,7 +71,7 @@ export const AuthorContributionsChart = ({ dates }: { dates: readonly Date[] }) 
         >
           <thead>
             <tr>
-              <th aria-label="Year" />
+              <th scope="col">Year</th>
               {months.map((month) => (
                 <th key={month} scope="col" aria-label={month}>
                   {month[0]}

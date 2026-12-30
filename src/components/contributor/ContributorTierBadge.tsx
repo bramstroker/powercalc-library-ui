@@ -29,7 +29,7 @@ export const ContributorTierChip = ({ profileCount }: ContributorTierChipProps) 
   const { light, dark } = CONTRIBUTOR_TIER_COLORS[definition.medal];
 
   return (
-    <Tooltip title={contributorTierRange(definition.tier)} arrow placement="top">
+    <Tooltip describeChild title={contributorTierRange(definition.tier)} arrow placement="top">
       <Chip
         component="span"
         size="small"

@@ -17,6 +17,7 @@ export const SkipLink = () => (
       boxShadow: 4,
       transform: "translateY(calc(-100% - 16px))",
       transition: "transform 120ms ease-out",
+      "@media (prefers-reduced-motion: reduce)": { transition: "none" },
       "&:focus": { transform: "translateY(0)" },
     }}
   >

@@ -17,9 +17,11 @@ export const ScrollToTop = () => {
   latestNavigationType.current = navigationType;
 
   useEffect(() => {
-    if (latestNavigationType.current === "POP") {
+    if (latestNavigationType.current === "POP" || window.location.hash) {
       return;
     }
+    // A client-side navigation otherwise leaves keyboard focus on the old toolbar or body.
+    document.getElementById("main-content")?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }, [pathname]);
 
