@@ -118,7 +118,7 @@ test("updates the Device API link across profile navigation without fetching it"
   expect(requests).toEqual([]);
 });
 
-test("loads extended profile data only after opening its tab", async ({ page }) => {
+test("shares the graph file list and loads JSON only on demand", async ({ page }) => {
   let profileJsonRequests = 0;
   let downloadRequests = 0;
 
@@ -131,7 +131,7 @@ test("loads extended profile data only after opening its tab", async ({ page }) 
   await page.goto("/profiles/signify/LCA001");
 
   expect(profileJsonRequests).toBe(0);
-  expect(downloadRequests).toBe(0);
+  await expect.poll(() => downloadRequests).toBe(1);
 
   await page.getByRole("tab", { name: "JSON" }).click();
   await expect(page.getByRole("tabpanel").getByText(/"calculation_strategy": "lut"/)).toBeVisible();
@@ -140,7 +140,7 @@ test("loads extended profile data only after opening its tab", async ({ page }) 
     "/developers#api-examples",
   );
   expect(profileJsonRequests).toBe(1);
-  expect(downloadRequests).toBe(0);
+  await expect.poll(() => downloadRequests).toBe(1);
 
   await page.getByRole("tab", { name: "Graphs" }).click();
   await expect(page.getByText("No graphs are available for this profile.")).toBeVisible();
@@ -256,7 +256,7 @@ test("preserves the filtered library URL when navigating back to results", async
   await page.goto("/?q=LCA001&manufacturer=Signify");
   await page.getByRole("link", { name: "LCA001", exact: true }).click();
 
-  for (const name of ["JSON", "Graphs", "Power"]) {
+  for (const name of ["JSON", "Graphs", "Measurement details"]) {
     await page.getByRole("tab", { name, exact: true }).click();
     await expect(page.getByRole("link", { name: "Back to results" })).toBeVisible();
     await expect(
@@ -446,11 +446,14 @@ test("shows the fields the API publishes beyond the basics", async ({ page }) =>
 test("keeps the open tab in the URL and restores it on reload", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
 
-  await page.getByRole("tab", { name: "Graphs" }).click();
-  await expect(page).toHaveURL(/\?tab=graphs/);
+  await page.getByRole("tab", { name: "Measurement details" }).click();
+  await expect(page).toHaveURL(/\?tab=attributes/);
 
   await page.reload();
-  await expect(page.getByRole("tab", { name: "Graphs" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Measurement details" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
 });
 
 test("carries the tab through the canonical redirect", async ({ page }) => {
@@ -495,13 +498,13 @@ test("shows the device metadata a contributor filled in", async ({ page }) => {
 
   const attributes = page.getByTestId("profile-attribute");
 
-  const device = page.getByRole("region", { name: "Device", exact: true });
-  await expect(
-    device.getByTestId("profile-attribute").filter({ hasText: "Model ID" }).locator("dd"),
-  ).toHaveText("LCA001");
+  await expect(page.getByRole("button", { name: "Copy model ID LCA001" })).toContainText("LCA001");
+  await expect(attributes.filter({ hasText: "Model ID" })).toHaveCount(0);
   await expect(attributes.filter({ hasText: "Power range" })).toContainText("0.72 – 9 W");
-  await expect(attributes.filter({ hasText: "Rated power" })).toContainText("9.5 W claimed");
-  await expect(attributes.filter({ hasText: "Light output" })).toContainText("806 lm · 90 lm/W");
+  const specs = page.getByRole("region", { name: "Power consumption" });
+  await expect(specs).toContainText("9.5 W");
+  await expect(specs).toContainText("806 lm");
+  await expect(attributes.filter({ hasText: "Light efficacy" })).toContainText("90 lm/W");
   await expect(attributes.filter({ hasText: "Socket" })).toContainText("E27");
   await expect(page.getByRole("link", { name: "Zigbee", exact: true })).toHaveAttribute(
     "href",
@@ -542,4 +545,29 @@ test("separates the measurement date from the profile update date", async ({ pag
   await expect(
     page.getByTestId("profile-attribute").filter({ hasText: "Measurements updated" }),
   ).toContainText("May 3, 2024");
+});
+
+test("explains the power figures on hover and keyboard focus", async ({ page }) => {
+  await page.goto("/profiles/signify/lca001");
+  const rated = page.getByRole("button", { name: "Rated power", exact: true });
+  await rated.hover();
+  await expect(page.getByRole("tooltip")).toContainText("specified by the manufacturer");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
+  await rated.focus();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByRole("tooltip", { name: /Highest power recorded/ })).toBeVisible();
+  await page.keyboard.press("Shift+Tab");
+  await expect(page.getByRole("tooltip", { name: /off or idle/ })).toBeVisible();
+});
+
+test.describe("touch power definitions", () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 780 } });
+  test("opens on a tap and dismisses outside", async ({ page }) => {
+    await page.goto("/profiles/signify/lca001");
+    await page.getByRole("button", { name: "Standby", exact: true }).tap();
+    await expect(page.getByRole("tooltip", { name: /off or idle/ })).toBeVisible();
+    await page.getByRole("heading", { name: "Power consumption" }).tap();
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+  });
 });

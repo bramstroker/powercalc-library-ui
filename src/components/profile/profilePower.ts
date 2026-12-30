@@ -9,6 +9,7 @@ type Config = Record<string, unknown>;
 export type Variant = { name: string; url?: string };
 export type ProfilePower = {
   base: Config;
+  graphFiles?: DownloadLink[];
   variants: Variant[];
   initial?: { name: string; config: Config };
 };

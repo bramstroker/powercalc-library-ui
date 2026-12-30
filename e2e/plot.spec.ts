@@ -75,7 +75,7 @@ test("loads only the requested compressed curve and reuses it across settings", 
   });
   await page.goto("/profiles/signify/lca001");
   await expect(page.getByRole("heading", { name: "Power consumption" })).toBeVisible();
-  expect(requests).toEqual([]);
+  await expect.poll(() => requests).toEqual(["color_temp.csv.gz"]);
   await page.getByRole("tab", { name: "Graphs" }).click();
   const brightness = page.getByRole("slider", { name: "Brightness" });
   await expect(brightness).toBeVisible();
@@ -85,6 +85,6 @@ test("loads only the requested compressed curve and reuses it across settings", 
   await page.getByRole("button", { name: "Color", exact: true }).click();
   await expect(page.getByRole("img", { name: /Brightness/ })).toHaveAccessibleName(/5 W/);
   await page.getByRole("button", { name: "White", exact: true }).click();
-  await expect(page.getByRole("img", { name: /Brightness/ })).toHaveAccessibleName(/9 W/);
+  await expect(page.getByRole("img", { name: /Brightness/ })).toHaveAccessibleName(/1 W/);
   expect(requests).toEqual(["color_temp.csv.gz", "hs.csv.gz"]);
 });

@@ -1,5 +1,7 @@
 import CheckIcon from "@mui/icons-material/Check";
+import CloseIcon from "@mui/icons-material/Close";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import DownloadIcon from "@mui/icons-material/Download";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import {
   Accordion,
@@ -8,6 +10,10 @@ import {
   Alert,
   Box,
   Button,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  IconButton,
   Link,
   MenuItem,
   Stack,
@@ -22,7 +28,39 @@ import { HomeAssistantIcon } from "../shared/HomeAssistantIcon";
 import type { SetupProps } from "./ProfileSetup";
 import { buildSensorYaml, getExampleEntityId, MY_HA_CONFIG_FLOW_URL } from "./profileSetupYaml";
 
-export const ProfileSetupDetails = ({
+export const ProfileSetupDialog = ({
+  expanded,
+  onClose,
+  ...props
+}: SetupProps & { expanded: boolean; onClose: () => void }) => (
+  <Dialog keepMounted fullWidth open={expanded} onClose={onClose} aria-labelledby="setup-title">
+    <DialogTitle id="setup-title" sx={{ pr: 6 }}>
+      Use in Home Assistant
+      <IconButton
+        aria-label="Close setup"
+        onClick={onClose}
+        sx={{ position: "absolute", top: 10, right: 10 }}
+      >
+        <CloseIcon />
+      </IconButton>
+    </DialogTitle>
+    <DialogContent data-testid="setup-instructions">
+      <ProfileSetupDetails key={props.selected} {...props} />
+      <Button
+        sx={{ mt: 2 }}
+        variant="outlined"
+        startIcon={<DownloadIcon />}
+        href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=bramstroker&repository=homeassistant-powercalc&category=integration"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Install Powercalc
+      </Button>
+    </DialogContent>
+  </Dialog>
+);
+
+const ProfileSetupDetails = ({
   profile,
   selected,
   names: subProfileNames,
