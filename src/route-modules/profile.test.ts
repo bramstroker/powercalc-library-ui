@@ -100,3 +100,73 @@ describe("profileStructuredData", () => {
     expect(JSON.stringify(graph)).not.toContain('"@type":"Product"');
   });
 });
+
+it("keeps GTINs, aliases and source measurements associated with the right entity", () => {
+  const [, dataset] = profileStructuredData(
+    {
+      ...profile,
+      gtin: ["0123456789012", "0123456789012"],
+      aliases: ["LCA001", "0123456789012", "Hue A60"],
+      legacyIds: ["Hue A60", "Old ID"],
+      linkedProfile: "signify/LCA006",
+      measurementUpdatedAt: new Date("2025-01-21T18:00:00Z"),
+    },
+    [
+      { name: "GitHub", href: "https://github.com/example/library", description: "Source" },
+      {
+        name: "Zigbee2MQTT",
+        href: "https://www.zigbee2mqtt.io/devices/example.html",
+        description: "Pairing",
+      },
+    ],
+  );
+  expect(dataset).toMatchObject({
+    about: {
+      identifier: [
+        "LCA001",
+        { "@type": "PropertyValue", propertyID: "GTIN", value: "0123456789012" },
+      ],
+      alternateName: ["Philips Hue White and Color Ambiance A60", "Hue A60", "Old ID"],
+      subjectOf: [
+        {
+          "@type": "WebPage",
+          name: "Zigbee2MQTT",
+          url: "https://www.zigbee2mqtt.io/devices/example.html",
+        },
+      ],
+    },
+    dateModified: "2025-02-03T00:00:00.000Z",
+    hasPart: { name: "Power measurements", dateModified: "2025-01-21T18:00:00.000Z" },
+    isBasedOn: ["https://github.com/example/library", SITE_URL + "/profiles/signify/lca006"],
+    measurementTechnique: ["manual", "Power meter: Shelly Plug S"],
+  });
+  expect(dataset.variableMeasured).toContainEqual(
+    expect.objectContaining({
+      propertyID: "standby_power",
+      measurementTechnique: "Reused measurement",
+    }),
+  );
+});
+
+it("preserves zero estimates and separates measured, nominal and rated values", () => {
+  const [, dataset] = profileStructuredData({
+    ...profile,
+    standbyPower: 0,
+    standbyPowerEstimated: true,
+    deviceSpecs: { ratedPower: 10 },
+    mainsVoltage: 230,
+    voltageRange: { min: 224.2, max: 229.3 },
+  });
+  expect(dataset.variableMeasured).toMatchObject([
+    { propertyID: "standby_power", value: 0, unitCode: "WTT", measurementTechnique: "Estimate" },
+    { propertyID: "max_power", value: 9, measurementTechnique: "Manual measurement" },
+    {
+      propertyID: "device_specs.rated_power",
+      value: 10,
+      measurementTechnique: "Manufacturer specification",
+    },
+    { propertyID: "mains_voltage", value: 230, unitCode: "VLT" },
+    { propertyID: "voltage_range", minValue: 224.2, maxValue: 229.3, unitText: "V" },
+  ]);
+  expect(dataset.hasPart).toBeUndefined();
+});
