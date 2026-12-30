@@ -40,6 +40,40 @@ export const calibration = (config: Config): Sample[] => {
     .sort((a, b) => a.level - b.level);
 };
 
+// A composite fan can have a separate speed curve for each operating mode.
+// For additive profiles only use an unconditional base curve with optional features off.
+export const fanCurves = (config: Config) => {
+  const branches = strategies(config);
+  const additive = record(config.composite_config).mode === "sum_all";
+  if (additive && branches.filter((row) => !row.condition).length !== 1) return [];
+  return branches
+    .flatMap((row) => {
+      if (!row.linear || (additive && row.condition)) return [];
+      const points = calibration({ linear_config: row.linear });
+      if (points.length < 2 || points.some((p) => p.level > 100)) return [];
+      const condition = record(row.condition);
+      const conditions =
+        condition.condition === "and" && Array.isArray(condition.conditions)
+          ? condition.conditions.map(record)
+          : [condition];
+      const labels: string[] = [];
+      for (const item of conditions) {
+        if (item.attribute === "oscillating")
+          labels.push(item.state ? "Oscillating" : "Stationary");
+        else if (item.attribute === "direction" || item.attribute === "preset_mode")
+          labels.push(humanizeIdentifier(String(item.state)));
+        else if (typeof item.entity_id === "string" && item.entity_id.includes("display_backlight"))
+          labels.push("Display on");
+        else if (typeof item.entity_id === "string" && item.entity_id.includes("light_brightness"))
+          labels.push("Light on");
+        else if (row.condition) return [];
+      }
+      const label = additive ? "Fan only" : labels.join(" · ") || "Standard";
+      return [{ label, points }];
+    })
+    .reverse();
+};
+
 const stateName = (state: string) => {
   const [attribute, value] = state.split("|");
   if (attribute === "percentage" && value) return value + "% speed";
@@ -111,6 +145,7 @@ export const operatingStates = (profile: PowerProfile, config: Config): Reading[
     states.push(...dockStates(config));
   }
   if (profile.deviceType === DeviceType.COVER && profile.standbyPowerOn != null) {
+    if (profile.standbyPowerOn === 0 && profile.subProfileCount > 0) return [];
     return [
       ...(standby != null ? [{ label: "Standby", watts: standby }] : []),
       { label: "Actuator", watts: profile.standbyPowerOn },
@@ -118,7 +153,11 @@ export const operatingStates = (profile: PowerProfile, config: Config): Reading[
   }
   if (standby != null && states.length) {
     states.unshift({
-      label: profile.deviceType === DeviceType.VACUUM_ROBOT ? "Docked standby" : "Standby",
+      label:
+        profile.deviceType === DeviceType.VACUUM_ROBOT ||
+        profile.deviceType === DeviceType.LAWN_MOWER_ROBOT
+          ? "Docked standby"
+          : "Standby",
       watts: standby,
     });
   }

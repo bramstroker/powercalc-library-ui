@@ -12,6 +12,7 @@ import {
 } from "../components/profile/profilePower";
 import { libraryQuery } from "../queries/library.query";
 import { queryClient } from "../queryClient";
+import { CalculationStrategy } from "../types/CalculationStrategy";
 import type { PowerProfile } from "../types/PowerProfile";
 
 // A symlink (e.g. Tasmota → Shelly) can flatten all model.json paths in the
@@ -32,8 +33,12 @@ export const loadProfilePower = async (
   profile: PowerProfile,
 ): Promise<ProfilePower | undefined> => {
   const signal = AbortSignal.timeout(12_000);
+  // For strips we already need the file list to resolve the preferred length.
+  // Include its curves and plots in the same request for the interactive profile.
+  const includeGraphs =
+    profile.calculationStrategy === CalculationStrategy.LUT && profile.subProfileCount > 0;
   const files = profile.subProfileCount
-    ? resolveFiles(await fetchDownloadLinks(profile, false, signal))
+    ? resolveFiles(await fetchDownloadLinks(profile, includeGraphs, signal))
     : [];
   const variants = profileVariants(files);
   if (profile.subProfileCount && !variants.length) return undefined;
@@ -60,7 +65,10 @@ export const loadProfilePower = async (
       ].includes(key),
     ),
   );
-  return { base, variants, initial };
+  const graphFiles = includeGraphs
+    ? files.filter((f) => /\.(?:csv(?:\.gz)?|svg|png)$/u.test(f.path))
+    : undefined;
+  return { base, variants, initial, graphFiles };
 };
 
 // Both the build and hourly renderer visit routes serially. Share one bounded

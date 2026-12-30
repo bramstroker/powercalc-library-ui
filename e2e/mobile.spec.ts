@@ -245,7 +245,7 @@ test("keeps every profile tab reachable", async ({ page }) => {
   await page.getByRole("tab", { name: "Graphs" }).click();
 
   await expect(page.getByRole("tabpanel").getByText("Brightness", { exact: true })).toBeVisible();
-  for (const name of ["Measurement details", "JSON", "Power"]) {
+  for (const name of ["Measurement details", "JSON", "Graphs"]) {
     await page.getByRole("tab", { name, exact: true }).click();
     await expect(page.getByRole("tabpanel", { name, exact: true })).toBeVisible();
   }

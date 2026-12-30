@@ -6,18 +6,24 @@ import { colorModeLabel } from "../../utils/profilePresentation";
 import { Axis } from "./Axis";
 import { curveAxes, envelope, nearest, type Curve } from "./curves";
 import { lightModes, useCurves } from "./lightCurves";
+import type { ChartControls } from "./profileScenario";
 
 export const PowerChart = ({
   curves,
   axis = "Brightness",
   children,
+  controls,
 }: {
+  controls?: ChartControls;
   curves: Curve[];
   axis?: string;
   children?: React.ReactNode;
 }) => {
-  const [position, setPosition] = useState(75);
-  const [temperature, setTemperature] = useState(2700);
+  const [localPosition, setLocalPosition] = useState(75);
+  const [localTemperature, setTemperature] = useState(2700);
+  const position = controls?.position ?? localPosition;
+  const temperature = controls?.kelvin ?? localTemperature;
+  const setPosition = controls?.setPosition ?? setLocalPosition;
   const [color, setColor] = useState(240);
   const [sat, setSat] = useState(100);
   const [effect, setEffect] = useState(0);
@@ -25,17 +31,19 @@ export const PowerChart = ({
   const { temperatures, kelvin, hues, hue, saturations, saturation } = curveAxes(
     curves,
     temperature,
-    color,
-    sat,
+    controls?.hue ?? color,
+    controls?.saturation ?? sat,
   );
   const effects = curves.length > 1 && kelvin == null && hue == null;
   const curve = effects
     ? curves[effect]
     : curves.find((c) => c.kelvin === kelvin && c.hue === hue && c.saturation === saturation);
   if (!curve || range.length < 2) return null;
-  const levels = curve.samples.map((p) => p.level);
+  const samples = controls?.mode ? curve.samples.filter((p) => p.level > 0) : curve.samples;
+  if (!samples.length) return null;
+  const levels = samples.map((p) => p.level);
   const level = nearest(levels, position);
-  const point = curve.samples[levels.indexOf(level)];
+  const point = samples[levels.indexOf(level)];
   const peak = Math.max(...range.map((p) => p.max));
   const step = Math.pow(10, Math.floor(Math.log10(peak || 1)));
   const top = Math.max(step, Math.ceil(peak / step) * step);
@@ -105,49 +113,61 @@ export const PowerChart = ({
           <span style={{ transform: "translateX(-" + x(level) + "%)" }}>{point.watts} W</span>
         </div>
       </div>
-      <div className="pc-controls">
-        <Axis name={axis} values={levels} value={level} change={setPosition} unit="%" />
-        {kelvin != null && (
-          <Axis
-            name="Color temperature"
-            values={temperatures}
-            value={kelvin}
-            change={setTemperature}
-            unit=" K"
-          />
-        )}
-        {hue != null && <Axis name="Hue" values={hues} value={hue} change={setColor} unit="°" />}
-        {saturation != null && (
-          <Axis
-            name="Saturation"
-            values={saturations}
-            value={saturation}
-            change={setSat}
-            unit="%"
-          />
-        )}
-        {effects && (
-          <label>
-            Effect{" "}
-            <select value={effect} onChange={(e) => setEffect(Number(e.target.value))}>
-              {curves.map((c, i) => (
-                <option key={c.name} value={i}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-      </div>
+      {!controls && (
+        <div className="pc-controls">
+          <Axis name={axis} values={levels} value={level} change={setPosition} unit="%" />
+          {kelvin != null && (
+            <Axis
+              name="Color temperature"
+              values={temperatures}
+              value={kelvin}
+              change={setTemperature}
+              unit=" K"
+            />
+          )}
+          {hue != null && <Axis name="Hue" values={hues} value={hue} change={setColor} unit="°" />}
+          {saturation != null && (
+            <Axis
+              name="Saturation"
+              values={saturations}
+              value={saturation}
+              change={setSat}
+              unit="%"
+            />
+          )}
+          {effects && (
+            <label>
+              Effect{" "}
+              <select value={effect} onChange={(e) => setEffect(Number(e.target.value))}>
+                {curves.map((c, i) => (
+                  <option key={c.name} value={i}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      )}
       <div className="pc-readout" aria-live="polite">
+        {controls && "Nearest measurement · "}
         <strong>{point.watts} W</strong> at {pct}
         {curves.length > 1 ? " · " + curve.name : ""}
+        {controls && (
+          <span className="pc-hint">Drag the marker to adjust {axis.toLowerCase()}.</span>
+        )}
       </div>
     </section>
   );
 };
 
-export const LightChart = ({ files }: { files: DownloadLink[] }) => {
+export const LightChart = ({
+  files,
+  controls,
+}: {
+  files: DownloadLink[];
+  controls?: ChartControls;
+}) => {
   const modes = lightModes(files);
   const [selected, setSelected] = useState("");
   const current = modes.find((m) => m.mode === selected) ?? modes[0];
@@ -177,7 +197,11 @@ export const LightChart = ({ files }: { files: DownloadLink[] }) => {
       </>
     );
   return (
-    <PowerChart key={current.file.url} curves={data}>
+    <PowerChart
+      key={current.file.url}
+      curves={data}
+      controls={current.mode === controls?.mode ? controls : undefined}
+    >
       {picker}
     </PowerChart>
   );

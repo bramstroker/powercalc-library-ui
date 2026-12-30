@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 
 import { E2E_API_BASE_URL } from "../fixtures/api";
@@ -27,7 +28,7 @@ test("reserves the subprofile selector before options arrive", async ({ page }) 
   const response = await page.goto(profile);
   expect(await response!.text()).toContain('class="pc-variant"');
   const select = page.getByRole("combobox", { name: "Subprofile" });
-  const panel = page.getByRole("tabpanel", { name: "Power", exact: true });
+  const panel = page.getByRole("region", { name: "Power consumption", exact: true });
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await expect(select).toBeVisible();
   await expect(select).toBeDisabled();
@@ -55,6 +56,9 @@ test("keeps a stable disabled selector if the subprofile list is empty", async (
 test("hydrates precomputed power and the preferred variant without late requests or layout shifts", async ({
   page,
 }) => {
+  await page.route("**/yeelight/YLDD04YL/*/hs.csv.gz", (route) =>
+    route.fulfill({ body: gzipSync("bri,hue,sat,watt\n1,0,255,1\n255,0,255,5") }),
+  );
   const requests: string[] = [];
   page.on("request", (request) => {
     if (/\/(profile|download)\/|\/model\.json$/u.test(request.url())) requests.push(request.url());
@@ -78,7 +82,7 @@ test("hydrates precomputed power and the preferred variant without late requests
     const response = await page.goto(path);
     expect(await response!.text()).toContain(initial);
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
-    await expect(page.locator(".pc-facts")).toHaveAttribute("aria-busy", "false");
+    await expect(page.locator(".pc-energy")).toHaveAttribute("aria-busy", "false");
     await page.waitForLoadState("networkidle");
     expect(
       await page.evaluate(

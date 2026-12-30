@@ -1,19 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
 
+import type { DownloadLink } from "../../api/profileDetails.api";
 import { graphFilesQuery } from "../../queries/profileDetails.query";
 import type { PowerProfile } from "../../types/PowerProfile";
 
 import { curveAxes, nearest, ordered } from "./curves";
 import { lightModes, useCurves, variantFiles } from "./lightCurves";
 
-// Fetch only after the user asks for active use. Share both queries with the Graphs tab.
+// The calculator and graph share the same measurement files.
 export const useLightSetting = (
   profile: PowerProfile,
   variant: string | undefined,
   enabled: boolean,
   params: URLSearchParams,
+  initialData?: DownloadLink[],
 ) => {
-  const files = useQuery({ ...graphFilesQuery(profile), enabled, retry: false });
+  const files = useQuery({ ...graphFilesQuery(profile), initialData, enabled, retry: false });
   const modes = lightModes(variantFiles(files.data ?? [], variant));
   const white = modes.find((m) => m.mode === "color_temp");
   // For color-only bulbs show the actual hue and saturation at the measured brightness.
@@ -38,9 +40,9 @@ export const useLightSetting = (
   );
   const samples = curve?.samples.filter((s) => s.level > 0) ?? [];
   const levels = ordered(samples.map((s) => s.level));
-  const level = levels.length
-    ? nearest(levels, Number(params.get("brightness")) || 100)
-    : undefined;
+  const requested = Number(params.get("brightness"));
+  const target = requested >= 1 && requested <= 100 ? Math.round(requested) : 75;
+  const level = levels.length ? nearest(levels, target) : undefined;
   const measured = samples.find((s) => s.level === level)?.watts;
   const loading = enabled && (files.isLoading || temperature.isLoading || plain.isLoading);
   // A catalogue peak covering several strip lengths cannot describe the chosen length.
@@ -50,6 +52,8 @@ export const useLightSetting = (
       : undefined;
   return {
     loading,
+    brightness: target,
+    mode: temperature.data?.length ? white?.mode : brightness?.mode,
     ...axes,
     levels,
     level,

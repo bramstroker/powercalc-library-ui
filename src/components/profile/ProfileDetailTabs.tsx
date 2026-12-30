@@ -15,6 +15,7 @@ import { variantFiles } from "./lightCurves";
 import { Plot } from "./Plot";
 import { PowerChart, LightChart } from "./PowerChart";
 import type { Sample } from "./powerStates";
+import type { ChartControls } from "./profileScenario";
 
 const LoadingDetails = () => (
   <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", py: 2 }}>
@@ -90,7 +91,11 @@ export const ProfilePlotsTab = ({
   profile,
   subProfile,
   points,
+  controls,
+  axis: scenarioAxis,
 }: {
+  axis?: string;
+  controls?: ChartControls;
   profile: PowerProfile;
   subProfile?: string;
   points: Sample[];
@@ -101,13 +106,14 @@ export const ProfilePlotsTab = ({
   const plots = plotsFromDownloadLinks(files);
   const type = profile.deviceType;
   const axis =
-    type === DeviceType.FAN
+    scenarioAxis ??
+    (type === DeviceType.FAN
       ? "Fan speed"
       : type === DeviceType.SMART_SPEAKER || type === DeviceType.TELEVISION
         ? "Volume"
         : type === DeviceType.VACUUM_ROBOT || type === DeviceType.LAWN_MOWER_ROBOT
           ? "Battery level"
-          : null;
+          : null);
   const linear = axis && points.length >= 2;
   const lut = files.some((f) => /^(hs|brightness|color_temp|effect)\.csv(\.gz)?$/u.test(f.path));
   const originals = (
@@ -121,8 +127,10 @@ export const ProfilePlotsTab = ({
   );
   return (
     <>
-      {linear && <PowerChart curves={[{ name: axis, samples: points }]} axis={axis} />}
-      {lut && <LightChart files={files} />}
+      {linear && (
+        <PowerChart curves={[{ name: axis, samples: points }]} axis={axis} controls={controls} />
+      )}
+      {lut && <LightChart files={files} controls={controls} />}
       {isPending ? (
         <LoadingDetails />
       ) : isError ? (

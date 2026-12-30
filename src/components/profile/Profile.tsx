@@ -27,11 +27,12 @@ import { ManufacturerLogo } from "../manufacturer/logo/ManufacturerLogo";
 
 import { FilterLink } from "./attributes/ProfileAttributeGrid";
 import attributeStyles from "./attributes/ProfileAttributeGrid.css?inline";
-import { EnergyEstimate, OperatingCosts } from "./EnergyEstimate";
+import { EnergyEstimate } from "./EnergyEstimate";
 import { ExternalResources } from "./ExternalResources";
-import { calibration, operatingStates, power } from "./powerStates";
+import { calibration, fanCurves, operatingStates, power } from "./powerStates";
 import styles from "./Profile.css?inline";
 import { DeviceDetails, ProfileAttributesTab } from "./ProfileAttributesTab";
+import { Contributors, ModelId } from "./ProfileIdentity";
 import { ProfileMetrics } from "./ProfileMetrics";
 import {
   needsProfileConfig,
@@ -39,8 +40,9 @@ import {
   selectVariant,
   type ProfilePower,
 } from "./profilePower";
-import { profileScenario } from "./profileScenario";
+import { profileScenario, chartControls } from "./profileScenario";
 import { ProfileSetup } from "./ProfileSetup";
+import { useLightSetting } from "./useLightSetting";
 
 const Json = lazy(() => import("./ProfileDetailTabs").then((m) => ({ default: m.ProfileJsonTab })));
 const Graphs = lazy(() =>
@@ -125,22 +127,26 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
     searchParams.get("variant"),
     powerData,
   );
-  const { manufacturer, modelId, calculationStrategy: strategy, usageStats } = profile;
-  const points = calibration(config);
+  const { manufacturer, modelId, calculationStrategy: strategy } = profile;
+  const fans =
+    profile.deviceType === DeviceType.FAN && strategy === CalculationStrategy.COMPOSITE
+      ? fanCurves(config)
+      : [];
+  const fan = fans.find((row) => row.label === searchParams.get("fan")) ?? fans[0];
+  const points = fan?.points ?? calibration(config);
   const light = strategy === CalculationStrategy.LUT;
   const graphs =
     light ||
     (!hasSwitchStates(profile) &&
       (strategy === CalculationStrategy.LINEAR || strategy === CalculationStrategy.COMPOSITE));
   const tabs = [
-    { key: "power", label: "Power" },
     ...(graphs ? [{ key: "graphs", label: "Graphs" }] : []),
     { key: "attributes", label: "Measurement details" },
     { key: "json", label: "JSON" },
   ];
   const tab = searchParams.get("tab");
   const selectedTab =
-    tabs.find((t) => t.key === (tab === "sub-profiles" ? "json" : tab))?.key ?? "power";
+    tabs.find((t) => t.key === (tab === "sub-profiles" ? "json" : tab))?.key ?? tabs[0].key;
   const group = comparisonGroup(effective);
   const comparisonPath = "/compare/" + group;
   const catalogue =
@@ -149,7 +155,13 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
     searchParams.get("basis") === "catalogue";
   const estimateProfile = catalogue ? profile : effective;
   const states = operatingStates(estimateProfile, catalogue ? {} : config);
-  const scenario = profileScenario(estimateProfile, states, points, searchParams);
+  const scenario = profileScenario(
+    estimateProfile,
+    states,
+    points,
+    searchParams,
+    fans.map((row) => row.label),
+  );
   const comparisonLink = results && back.startsWith(comparisonPath + "?") ? back : comparisonPath;
   const hours = dailyHours(searchParams);
   const backToPlugs =
@@ -157,8 +169,34 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
     /^\/compare\/(smart-plugs|zigbee-vs-wifi)(?:\?|$)/u.test(back) &&
     group === "smart-plugs";
   const { product, hasModel } = profileHeading(profile);
-  const open = (tab: string) => updateSearchParams({ tab: tab === "power" ? null : tab });
+  const open = (tab: string) => updateSearchParams({ tab: tab === tabs[0].key ? null : tab });
+  const needsVariant = profile.subProfileCount > 0 && !catalogue;
+  const unavailable = needsVariant && (error || (!loading && !selected));
+  const pendingVariant = needsVariant && loading;
+  const setting = useLightSetting(
+    estimateProfile,
+    selected,
+    scenario.light && !pendingVariant && !unavailable,
+    searchParams,
+    powerData?.graphFiles,
+  );
+  const controls = chartControls(scenario, setting, params);
   const brandPath = manufacturerPath(manufacturer.dirName);
+  const relatedDevices = related.length > 0 && (
+    <section className="pc-related">
+      <h2>Related devices</h2>
+      {related.map((d) => (
+        <Link key={d.path} to={d.path}>
+          {d.brand} · {d.model}
+          <small>
+            {d.name}{" "}
+            {d.standby != null &&
+              " · " + d.standby + " W standby" + (d.estimated ? " (estimated)" : "")}
+          </small>
+        </Link>
+      ))}
+    </section>
+  );
   const pending = <p role="status">Loading profile details…</p>;
   return (
     <article className="pc-profile">
@@ -166,7 +204,7 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
       <noscript>
         <style>
           {
-            "#pc-panel-attributes[hidden]{display:block}.pc-panels .MuiTabs-root,.pc-variant,.pc-settings{display:none}"
+            "#pc-panel-attributes[hidden]{display:block}.pc-panels .MuiTabs-root,.pc-variant,.pc-card:has(.pc-loading),.pc-invite,.pc-inputs:has(.pc-slider),#pc-panel-graphs{display:none}"
           }
         </style>
       </noscript>
@@ -194,6 +232,7 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
             )}
           </h1>
           <div className="pc-meta">
+            <ModelId id={modelId} />
             <Link to={deviceTypePath(profile.deviceType)}>
               {humanizeIdentifier(profile.deviceType)}
             </Link>
@@ -212,12 +251,6 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
               </FilterLink>
             )}
           </div>
-          <a className="pc-usage-jump" href="#community">
-            {usageStats.available !== false && usageStats.installationCount > 0
-              ? usageStats.installationCount + " installations · "
-              : ""}
-            Community usage ↓
-          </a>
         </div>
         <ProfileSetup
           profile={profile}
@@ -248,20 +281,21 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
         </label>
       )}
       {error && <p role="status">Some profile details could not be loaded.</p>}
-      <EnergyEstimate
-        profile={estimateProfile}
-        states={states}
-        scenario={scenario}
-        points={points}
-        tariff={tariff}
-        variant={selected}
-        params={params}
-        catalogue={catalogue}
-        loading={loading}
-        error={error}
-      />
       <div className="pc-columns">
         <div className="pc-panels">
+          <EnergyEstimate
+            profile={estimateProfile}
+            states={states}
+            scenario={scenario}
+            points={points}
+            tariff={tariff}
+            params={params}
+            catalogue={catalogue}
+            pending={pendingVariant}
+            unavailable={unavailable}
+            setting={setting}
+            controls={controls}
+          />
           <Tabs
             aria-label="Profile sections"
             value={selectedTab}
@@ -291,23 +325,6 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
             >
               {key === "attributes" ? (
                 <ProfileAttributesTab profile={effective} />
-              ) : key === "power" ? (
-                <>
-                  {states.length > 0 && profile.description && (
-                    <p className="pc-device-description">{profile.description}</p>
-                  )}
-                  {states.length ? (
-                    <OperatingCosts
-                      key={selected}
-                      profile={estimateProfile}
-                      states={states}
-                      scenario={scenario}
-                      tariff={tariff}
-                    />
-                  ) : (
-                    <PowerOverview profile={effective} graphs={graphs} open={open} />
-                  )}
-                </>
               ) : (
                 selectedTab === key && (
                   <Suspense fallback={pending}>
@@ -317,6 +334,8 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
                       pending
                     ) : (
                       <Graphs
+                        axis={scenario.axis}
+                        controls={controls}
                         key={selected}
                         profile={profile}
                         points={points}
@@ -328,6 +347,13 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
               )}
             </div>
           ))}
+        </div>
+        <aside className="pc-sidebar">
+          <ProfileMetrics profile={profile} summary={summary} />
+          <DeviceDetails profile={profile} />
+          <Contributors authors={profile.authors} />
+          <ExternalResources links={resources} />
+          {relatedDevices}
           {group && (
             <Link
               className="pc-compare"
@@ -346,96 +372,8 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
               →
             </Link>
           )}
-        </div>
-        <aside className="pc-sidebar">
-          <ProfileMetrics profile={profile} summary={summary} />
-          <DeviceDetails profile={profile} />
-          <ExternalResources links={resources} />
         </aside>
       </div>
-      {related.length > 0 && (
-        <section className="pc-related">
-          <h2>Related devices</h2>
-          {related.map((d) => (
-            <Link key={d.path} to={d.path}>
-              {d.brand} · {d.model}
-              <small>
-                {d.name}{" "}
-                {d.standby != null &&
-                  " · " + d.standby + " W standby" + (d.estimated ? " (estimated)" : "")}
-              </small>
-            </Link>
-          ))}
-        </section>
-      )}
     </article>
-  );
-};
-
-const PowerOverview = ({
-  profile,
-  graphs,
-  open,
-}: {
-  profile: PowerProfile;
-  graphs: boolean;
-  open: (key: string) => void;
-}) => {
-  const levels = [
-    { label: "Standby", watts: profile.standbyPower },
-    { label: "Maximum", watts: profile.maxPower },
-    { label: "Rated power", watts: profile.deviceSpecs?.ratedPower },
-  ].filter((r): r is { label: string; watts: number } => r.watts != null);
-  const limit = Math.max(1, ...levels.map((r) => r.watts));
-  return (
-    <section className="pc-overview">
-      <h2>Power consumption</h2>
-      {profile.description && <p>{profile.description}</p>}
-      {levels.length > 0 ? (
-        <div>
-          {levels.map((r) => (
-            <div className="pc-bar" key={r.label}>
-              <span>{r.label}</span>
-              <span>
-                <span style={{ width: (r.watts / limit) * 100 + "%" }} />
-              </span>
-              <b>{r.watts} W</b>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="pc-power-context">
-          {!profile.description?.trim() && (
-            <p>
-              Powercalc estimates consumption from the current device state in Home Assistant.
-              {profile.typicalPower == null && " This profile has no single power reading."}
-            </p>
-          )}
-          {!!profile.inputLabels?.length && (
-            <>
-              <h3>Settings used by Powercalc</h3>
-              <ul>
-                {profile.inputLabels.map((label) => (
-                  <li key={label}>{label}</li>
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
-      )}
-      {profile.deviceType === DeviceType.VACUUM_ROBOT && (
-        <p>Standby covers the fully charged robot resting on its idle dock.</p>
-      )}
-      {profile.onlySelfUsage && <p>Power figures exclude connected appliances.</p>}
-      {graphs ? (
-        <button type="button" className="pc-invite" onClick={() => open("graphs")}>
-          Explore power graphs →
-        </button>
-      ) : (
-        <button type="button" className="pc-invite" onClick={() => open("attributes")}>
-          View measurement details →
-        </button>
-      )}
-    </section>
   );
 };

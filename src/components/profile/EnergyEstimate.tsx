@@ -1,23 +1,17 @@
-import type { CSSProperties } from "react";
+import CalculateOutlinedIcon from "@mui/icons-material/CalculateOutlined";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
 
 import type { useScenarioParams } from "../../hooks/useScenarioParams";
-import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
-import { annualKwh, hasSwitchStates, isPlug } from "../../utils/energy";
+import { annualKwh } from "../../utils/energy";
 import { dailySchedule, formatEnergy } from "../../utils/energyScenario";
-import { DailyHours } from "../shared/DailyHours";
 import { PriceField, type Tariff } from "../shared/PriceField";
 
-import { Axis } from "./Axis";
+import { EnergySlider } from "./EnergySlider";
+import { PowerFacts } from "./PowerFacts";
 import type { Reading, Sample } from "./powerStates";
-import { type profileScenario, shortActivity } from "./profileScenario";
-import { useLightSetting } from "./useLightSetting";
-
-const watts = (w: number) => w + " W";
-const energyPerPeriod = (average: number) => [
-  { label: "Per day", value: (average * 24).toFixed(2) + " Wh" },
-  { label: "Per month", value: formatEnergy(annualKwh(average) / 12) },
-];
+import { type ChartControls, type profileScenario, shortActivity } from "./profileScenario";
+import type { useLightSetting } from "./useLightSetting";
 
 type Props = {
   profile: PowerProfile;
@@ -26,370 +20,405 @@ type Props = {
   states: Reading[];
   points: Sample[];
   params: ReturnType<typeof useScenarioParams>;
-  variant?: string;
   catalogue: boolean;
-  loading: boolean;
-  error: boolean;
+  pending: boolean;
+  unavailable: boolean;
+  setting: ReturnType<typeof useLightSetting>;
+  controls?: ChartControls;
 };
 
-export const EnergyEstimate = ({
-  profile,
-  tariff,
-  states,
-  points,
-  params,
-  scenario,
-  variant,
-  catalogue,
-  loading,
-  error,
-}: Props) => {
-  const { deviceSpecs: specs, typicalPower: typical } = profile;
+const MeasuredSlider = ({
+  label,
+  values,
+  value,
+  unit,
+  change,
+  tone,
+}: {
+  label: string;
+  values: number[];
+  value?: number;
+  unit: string;
+  change: (n: number) => void;
+  tone?: string;
+}) =>
+  value != null &&
+  values.length > 1 && (
+    <EnergySlider
+      label={label}
+      max={values.length - 1}
+      value={values.indexOf(value)}
+      display={value + unit}
+      change={(i) => change(values[i])}
+      tone={tone}
+    />
+  );
+
+const Settings = ({ scenario, params, controls, setting, tariff, profile, catalogue }: Props) => {
   const {
-    idle,
-    constant,
-    plug,
-    dock,
+    activeLabel,
     light,
     toggle,
     axis,
+    level,
+    levels,
+    count,
     modes,
     mode,
-    interactive,
     minutes,
     hours,
-    count,
-    levels,
-    level,
-    activeLabel,
-    activeWatts,
+    defaultHours,
+    defaultMinutes,
+    interactive,
+    constant,
+    idle,
   } = scenario;
-  const { searchParams, change } = params;
-  const needsVariant = profile.subProfileCount > 0 && !catalogue;
-  const unavailable = needsVariant && (error || (!loading && !variant));
-  const pending = needsVariant && loading;
-  const setting = useLightSetting(
-    profile,
-    variant,
-    light && hours > 0 && !pending && !unavailable,
-    searchParams,
-  );
-  const active = light ? setting.watts : activeWatts;
-  const busy = pending || setting.loading;
-  const schedule = busy || unavailable ? null : dailySchedule(idle?.watts, active, hours, count);
-  const facts: { label: string; value: string; note?: string }[] = [];
-  if (idle)
-    facts.push({
-      label: idle.label,
-      value: watts(idle.watts),
-      note:
-        profile.standbyPowerEstimated && typical == null && !constant
-          ? "estimated, not measured"
-          : undefined,
-    });
-  if (typical != null) facts.push(...energyPerPeriod(typical));
-  if (hasSwitchStates(profile))
-    facts.push({ label: "Switch on", value: watts(profile.standbyPowerOn!) });
-  const away = states.find((row) => row.label === "Robot away");
-  if (away) facts.push({ label: "Empty dock", value: watts(away.watts) });
-  const peak = points.length ? Math.max(...points.map((p) => p.watts)) : profile.maxPower;
-  if (peak != null && !plug && peak !== idle?.watts && (!dock || points.length))
-    facts.push({
-      label: dock ? "Charging peak" : light && needsVariant ? "Profile peak" : "Max power",
-      value: watts(peak),
-    });
-  if (specs?.lumens) facts.push({ label: "Light output", value: specs.lumens + " lm" });
-  else if (specs?.maxLoadWatts != null)
-    facts.push({ label: "Maximum load", value: watts(specs.maxLoadWatts) });
-  else if (plug && specs?.powerMonitoring != null)
-    facts.push({ label: "Power monitoring", value: specs.powerMonitoring ? "Yes" : "No" });
-  else if (states.length > 1 && !plug)
-    facts.push({ label: "States", value: String(states.length) });
-  else if (constant) facts.push(...energyPerPeriod(constant.watts));
-  else if (points.length > 1)
-    facts.push({ label: "Measured settings", value: String(points.length) });
-  else if (profile.subProfileCount)
-    facts.push({ label: "Subprofiles", value: String(profile.subProfileCount) });
-  if (!facts.length && !states.length && !interactive) return null;
-  const visible = facts.slice(0, 3);
-  const hasAnnual = interactive || idle != null;
-  const hasTariff = hasAnnual || states.length > 0;
-  // Reserve the price field and its source before the browser receives their markup.
-  const layout = {
-    "--pc-fact-columns": [
-      ...visible.map(() => "minmax(0, 1fr)"),
-      hasAnnual && "minmax(0, 1.4fr)",
-      hasTariff && "calc(10rem + 2 * clamp(12px, 1.8vw, 26px))",
-    ]
-      .filter(Boolean)
-      .join(" "),
-    "--pc-fact-row": hasTariff ? "minmax(5.5rem, auto)" : undefined,
-  } as CSSProperties;
+  const { change } = params;
+  const setHours = (n: number) => change("hours", String(n), String(defaultHours));
+  const { kelvin, temperatures, hue, hues, saturation, saturations } = setting;
   return (
-    <section className="pc-energy" aria-label="Energy use">
-      <div className="pc-facts" aria-busy={!tariff.ready} style={layout}>
-        {visible.map(({ label, value, note }) => (
-          <div key={label}>
-            <small>{label}</small>
-            <strong>{value}</strong>
-            {note && <small>{note}</small>}
-          </div>
-        ))}
-        {hasAnnual && (
-          <div className="pc-year" aria-busy={busy} aria-live="polite" aria-atomic="true">
-            <small>
-              {typical != null
-                ? "Typical annual use"
-                : count > 1
-                  ? "Year · " + count + " lights"
-                  : "Annual estimate"}
-            </small>
-            <strong>
-              {schedule ? formatEnergy(schedule.total) : "—"}{" "}
-              <span>{schedule ? tariff.cost(schedule.total) : "—"}</span>
-            </strong>
-          </div>
-        )}
-        {hasTariff && <PriceField tariff={tariff} />}
-      </div>
-      {(hasAnnual || dock) && (
-        <div className={toggle ? "pc-assumption pc-switch" : "pc-assumption"}>
-          {interactive && (
-            <div className="pc-settings">
-              {minutes ? (
-                <label>
-                  {activeLabel} per day <b>{Math.round(hours * 60)} min</b>
-                  <input
-                    type="range"
-                    min="0"
-                    max="60"
-                    value={Math.round(hours * 60)}
-                    onChange={(e) => change("minutes", e.target.value, "0")}
-                  />
-                </label>
-              ) : (
-                <DailyHours
-                  presets={toggle}
-                  label={toggle ? "Switched on" : activeLabel}
-                  hours={hours}
-                  change={(h) => change("hours", String(h), toggle ? "24" : "0")}
+    <div className="pc-inputs">
+      {interactive ? (
+        <>
+          {minutes ? (
+            <EnergySlider
+              label={activeLabel + " per day"}
+              max={60}
+              value={Math.round(hours * 60)}
+              display={Math.round(hours * 60) + " min"}
+              change={(n) => change("minutes", String(n), String(defaultMinutes))}
+            />
+          ) : (
+            <EnergySlider
+              label={(toggle ? "Switched on" : activeLabel) + " per day"}
+              max={24}
+              step={0.5}
+              value={hours}
+              display={hours + " h"}
+              change={setHours}
+            />
+          )}
+          {toggle && (
+            <div className="pc-modes pc-presets">
+              {[0, 8, 24].map((h) => (
+                <button
+                  type="button"
+                  key={h}
+                  aria-pressed={hours === h}
+                  onClick={() => setHours(h)}
+                >
+                  {h} h
+                </button>
+              ))}
+            </div>
+          )}
+          {light &&
+            (setting.loading ? (
+              <p className="pc-loading" role="status">
+                Loading measurements…
+              </p>
+            ) : controls ? (
+              <>
+                <EnergySlider
+                  label="Brightness"
+                  tone="brightness"
+                  min={1}
+                  max={100}
+                  value={controls.position}
+                  display={controls.position + "%"}
+                  change={controls.setPosition}
                 />
-              )}
-              {light && (
-                <label>
-                  Number of lights
-                  <select value={count} onChange={(e) => change("count", e.target.value, "1")}>
-                    {Array.from({ length: 99 }, (_, i) => (
-                      <option key={i}>{i + 1}</option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              {light && setting.level != null && (
-                <Axis
-                  name="Light brightness"
-                  values={setting.levels}
-                  value={setting.level}
-                  unit="%"
-                  change={(n) => change("brightness", String(Number(n.toFixed(3))))}
-                />
-              )}
-              {light && setting.kelvin != null && (
-                <Axis
-                  name="Color temperature"
-                  values={setting.temperatures}
-                  value={setting.kelvin}
+                <MeasuredSlider
+                  label="Color temperature"
+                  tone="kelvin"
+                  values={temperatures}
+                  value={kelvin}
                   unit=" K"
                   change={(n) => change("kelvin", String(n))}
                 />
-              )}
-              {setting.hue != null && (
-                <Axis
-                  name="Light hue"
-                  values={setting.hues}
-                  value={setting.hue}
+                <MeasuredSlider
+                  label="Light hue"
+                  values={hues}
+                  value={hue}
                   unit="°"
                   change={(n) => change("hue", String(n))}
                 />
-              )}
-              {setting.saturation != null && (
-                <Axis
-                  name="Light saturation"
-                  values={setting.saturations}
-                  value={setting.saturation}
+                <MeasuredSlider
+                  label="Light saturation"
+                  values={saturations}
+                  value={saturation}
                   unit="%"
                   change={(n) => change("saturation", String(n))}
                 />
-              )}
-              {axis && level != null && (
-                <Axis
-                  name={axis}
-                  values={levels}
-                  value={level}
-                  unit="%"
-                  change={(n) => change("level", String(n))}
-                />
-              )}
-              {modes.length > 1 && (
-                <label>
-                  Operating mode
-                  <select value={mode.label} onChange={(e) => change("mode", e.target.value)}>
-                    {modes.map((m) => (
-                      <option key={m.label}>{m.label}</option>
-                    ))}
-                  </select>
-                </label>
-              )}
-            </div>
+                {hue != null && (
+                  <small>
+                    Uses {hue}° hue and {saturation}% saturation.
+                  </small>
+                )}
+              </>
+            ) : (
+              hours > 0 &&
+              setting.atPeak && (
+                <p>No usable dimming curve. Assumes the measured maximum while on.</p>
+              )
+            ))}
+          {axis && controls && (
+            <MeasuredSlider
+              label={axis}
+              values={levels}
+              value={level}
+              unit="%"
+              change={controls.setPosition}
+            />
           )}
-          <div className="pc-summary">
-            <div>
-              {busy ? (
-                "Loading measurements…"
-              ) : unavailable ? (
-                "Subprofile measurements unavailable."
-              ) : typical != null ? (
-                <>
-                  <b>Estimated 24-hour average.</b> {profile.typicalPowerDescription}
-                </>
-              ) : constant ? (
-                "Continuous use · 24 h/day."
-              ) : (
-                <>
-                  {hours > 0 && active != null && (
-                    <>
-                      <b>
-                        {activeLabel} · {watts(active)}
-                      </b>
-                      {light && count > 1 && " each"} ·{" "}
-                      {minutes ? Math.round(hours * 60) + " min" : hours + " h"}/day.{" "}
-                    </>
-                  )}
-                  {hours < 24 &&
-                    (idle ? (
-                      <>
-                        {idle.label} · {Number((24 - hours).toFixed(2))} h/day.{" "}
-                      </>
-                    ) : (
-                      "No idle reading for the remaining hours. "
-                    ))}
-                  {hours > 0 && active == null && "Active power unavailable. "}
-                  {light &&
-                    (hours === 0
-                      ? "Set time on to include active use."
-                      : setting.atPeak
-                        ? "No usable dimming curve. Assumes the measured maximum while on."
-                        : setting.level != null && (
-                            <>
-                              Uses the nearest measured brightness
-                              {setting.kelvin && " at " + setting.kelvin + " K"}
-                              {setting.hue != null &&
-                                " at " +
-                                  setting.hue +
-                                  "° hue and " +
-                                  setting.saturation +
-                                  "% saturation"}
-                              .
-                            </>
-                          ))}
-                  {plug && "Excludes connected appliances."}
-                  {dock &&
-                    (idle
-                      ? "Only the listed dock states are included."
-                      : "No docked standby reading. Annual use is unavailable.")}
-                </>
-              )}
-            </div>
-            {catalogue && (
-              <div>
-                Uses base readings from the comparison.{" "}
-                <button type="button" className="pc-invite" onClick={() => change("basis", "")}>
-                  Use selected subprofile
-                </button>
-              </div>
-            )}
-            {schedule && hours > 0 && hours < 24 && idle && (
-              <details>
-                <summary>Annual breakdown</summary>
-                {[
-                  { label: activeLabel, kwh: schedule.active },
-                  { label: idle.label, kwh: schedule.idle },
-                ].map(({ label, kwh }) => (
-                  <div key={label}>
-                    {label} · {formatEnergy(kwh)} · {tariff.cost(kwh)}
-                    {schedule.total > 0 && " · " + Math.round((100 * kwh) / schedule.total) + "%"}
-                  </div>
+          {scenario.fanModes.length === 1 && (
+            <small>
+              {scenario.fanModes[0] === "Fan only"
+                ? "Fan only, with optional features off."
+                : "Mode · " + scenario.fanModes[0]}
+            </small>
+          )}
+          {scenario.fanModes.length > 1 && (
+            <label className="pc-mode">
+              Fan mode
+              <select
+                value={
+                  scenario.fanModes.find((mode) => mode === params.searchParams.get("fan")) ??
+                  scenario.fanModes[0]
+                }
+                onChange={(e) => change("fan", e.target.value, scenario.fanModes[0])}
+              >
+                {scenario.fanModes.map((mode) => (
+                  <option key={mode}>{mode}</option>
                 ))}
-              </details>
-            )}
-          </div>
+              </select>
+            </label>
+          )}
+          {modes.length > 1 && (
+            <label className="pc-mode">
+              Operating mode
+              <select value={mode.label} onChange={(e) => change("mode", e.target.value)}>
+                {modes.map((m) => (
+                  <option key={m.label}>{m.label}</option>
+                ))}
+              </select>
+            </label>
+          )}
+        </>
+      ) : (
+        <div>
+          {profile.typicalPower != null ? (
+            <>
+              <b>Estimated 24-hour average</b>
+              {profile.typicalPowerDescription && <p>{profile.typicalPowerDescription}</p>}
+            </>
+          ) : constant ? (
+            <>
+              <b>Continuous energy use</b>
+              <p>Powered on 24 hours a day.</p>
+            </>
+          ) : idle ? (
+            <>
+              <b>{idle.label} only</b>
+              <p>Based on 24 hours a day in this state.</p>
+            </>
+          ) : (
+            <p>Costs are shown per operating mode below.</p>
+          )}
         </div>
       )}
-    </section>
+      {catalogue && (
+        <div>
+          Uses base readings from the comparison.{" "}
+          <button type="button" className="pc-invite" onClick={() => change("basis", "")}>
+            Use selected subprofile
+          </button>
+        </div>
+      )}
+      <div className="pc-fields">
+        {light && (
+          <label>
+            Number of lights
+            <select value={count} onChange={(e) => change("count", e.target.value, "1")}>
+              {Array.from({ length: 99 }, (_, i) => (
+                <option key={i}>{i + 1}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        <PriceField tariff={tariff} />
+      </div>
+    </div>
   );
 };
 
-export const OperatingCosts = ({
-  profile,
-  states,
-  tariff,
-  scenario,
-}: Pick<Props, "profile" | "states" | "tariff" | "scenario">) => {
-  const { constant, plug, dock, hours, toggle } = scenario;
-  const brief = shortActivity(profile.deviceType);
-  const rows = constant
-    ? [
-        { label: "Day", hours: 24 },
-        { label: "Month", hours: 730 },
-      ].map((r) => ({ ...r, watts: constant.watts }))
-    : states.map((r) => ({
-        ...r,
-        hours: toggle ? (r.label === "On" ? hours : 24 - hours) : brief ? 1 / 60 : 1,
-      }));
+const Estimate = ({ scenario, profile, setting, tariff }: Props) => {
+  const { idle, hours, minutes, activeWatts, light, activeLabel, count, interactive, toggle } =
+    scenario;
+  const active = light ? setting.watts : activeWatts;
+  const energy = dailySchedule(idle?.watts, active, hours, count);
+  const ownTime = minutes ? Math.round(hours * 60) + " min" : hours + " h";
+  const rest = 1440 - Math.round(hours * 60);
+  const remaining =
+    minutes && rest % 60 ? Math.floor(rest / 60) + " h " + (rest % 60) + " min" : 24 - hours + " h";
+  const cost = tariff.cost;
   return (
-    <section className="pc-costs">
-      <h2>
-        {plug
-          ? "Device consumption"
-          : dock
-            ? "Power at the dock"
-            : constant
-              ? "Continuous energy use"
-              : "Operating modes"}
-      </h2>
-      {isPlug(profile) && profile.deviceSpecs?.maxLoadWatts == null && (
-        <p>This profile has no load rating.</p>
+    <div className="pc-result" aria-live="polite" aria-busy={setting.loading}>
+      <h3>
+        {profile.typicalPower != null ? "Typical annual use" : "Annual estimate"}
+        {count > 1 && " for " + count + " lights"}
+      </h3>
+      {energy ? (
+        <>
+          <div className="pc-year">
+            <strong>{formatEnergy(energy.total)}</strong> <span>{cost(energy.total)}</span>
+          </div>
+          <div className="pc-month">{cost(energy.total / 12)} / month</div>
+          {interactive ? (
+            <>
+              <div className="pc-split" aria-hidden="true">
+                <div
+                  style={{ width: (energy.total ? (energy.active / energy.total) * 100 : 0) + "%" }}
+                />
+              </div>
+              <div className="pc-part">
+                <span>{activeLabel}</span>
+                <b>{formatEnergy(energy.active)}</b>
+              </div>
+              <small>
+                {ownTime}/day
+                {hours > 0 && !toggle && " at " + active + " W" + (count > 1 ? " each" : "")} ·{" "}
+                {cost(energy.active)}/yr
+              </small>
+              {(idle || hours < 24) && (
+                <>
+                  <div className="pc-part idle">
+                    <span>{idle?.label}</span>
+                    <b>{formatEnergy(energy.idle)}</b>
+                  </div>
+                  <small>
+                    {remaining}/day · {cost(energy.idle)}/yr
+                  </small>
+                </>
+              )}
+            </>
+          ) : (
+            <div className="pc-periods">
+              <div className="pc-line">
+                Per day<b>{((energy.total * 1000) / 365).toFixed(2)} Wh</b>
+              </div>
+              <div className="pc-line">
+                Per month<b>{formatEnergy(energy.total / 12)}</b>
+              </div>
+            </div>
+          )}
+        </>
+      ) : setting.loading ? (
+        <div className="pc-year">
+          <strong>—</strong>
+          <span>—</span>
+        </div>
+      ) : (
+        <p>
+          {hours > 0 && active == null ? "Active power unavailable. " : ""}
+          {hours < 24 && !idle && "No idle reading for the remaining hours."}
+        </p>
       )}
-      {constant && <p>Monthly use assumes 730 hours.</p>}
-      {dock && <p>Standby covers the fully charged robot resting on its idle dock.</p>}
-      {profile.deviceType === DeviceType.COVER && <p>Excludes the connected motor.</p>}
-      <table>
-        <thead>
-          <tr>
-            <th>{constant ? "Period" : "State"}</th>
-            <th>{constant ? "Energy" : "Power"}</th>
-            {toggle && <th>Time / day</th>}
-            <th>
-              {constant ? "Cost" : toggle ? "Cost / month" : brief ? "Cost / min" : "Cost / hour"}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, i) => {
-            const kwh = toggle
-              ? annualKwh(row.watts, row.hours) / 12
-              : (row.watts * row.hours) / 1000;
-            return (
-              <tr key={i}>
-                <td>{row.label}</td>
-                <td>{constant ? formatEnergy(kwh) : watts(row.watts)}</td>
-                {toggle && <td>{row.hours} h</td>}
-                <td>{tariff.ready && tariff.cost(kwh)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+    </div>
+  );
+};
+
+export const EnergyEstimate = (props: Props) => {
+  const { profile, scenario, states, tariff, params, pending, unavailable } = props;
+  const { interactive, idle, constant, toggle, dock } = scenario;
+  const annual = interactive || !!idle;
+  const modes =
+    states.length > 0 &&
+    !constant &&
+    !toggle &&
+    (scenario.modes.length > 1 ||
+      !annual ||
+      profile.typicalPower != null ||
+      (dock && interactive) ||
+      scenario.minutes);
+  const brief = shortActivity(profile.deviceType);
+  return (
+    <section className="pc-energy" aria-label="Energy use" aria-busy={!tariff.ready}>
+      <PowerFacts {...props} />
+      {scenario.light && idle && !pending && !unavailable && (
+        <noscript>
+          <p className="pc-static">
+            {formatEnergy(annualKwh(idle.watts))}/year in standby. Enable JavaScript to estimate
+            active use.
+          </p>
+        </noscript>
+      )}
+      {pending || unavailable ? (
+        <p role="status">
+          {pending ? "Loading measurements…" : "Subprofile measurements unavailable."}
+        </p>
+      ) : (
+        (annual || modes) && (
+          <section className="pc-card" aria-labelledby="pc-calculator">
+            <div className="pc-line">
+              <h2 id="pc-calculator">
+                <CalculateOutlinedIcon />
+                Energy &amp; costs
+              </h2>
+              {interactive && (
+                <button
+                  type="button"
+                  className="pc-invite"
+                  onClick={() =>
+                    params.updateSearchParams({
+                      brightness: null,
+                      hours: null,
+                      kelvin: null,
+                      count: null,
+                      hue: null,
+                      saturation: null,
+                      level: null,
+                      fan: null,
+                      mode: null,
+                      minutes: null,
+                    })
+                  }
+                >
+                  <RestartAltIcon />
+                  Reset scenario
+                </button>
+              )}
+            </div>
+            <div className={annual ? "pc-calculator" : "pc-rates"}>
+              <Settings {...props} />
+              {annual && <Estimate {...props} />}
+            </div>
+            {modes && (
+              <div className="pc-costs">
+                <h3>{dock ? "Power at the dock" : "Operating modes"}</h3>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>State</th>
+                      <th>Power</th>
+                      <th>{brief ? "Cost / min" : "Cost / hour"}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {states.map((row, i) => (
+                      <tr key={i}>
+                        <td>{row.label}</td>
+                        <td>{row.watts} W</td>
+                        <td>{tariff.ready && tariff.cost(row.watts / (brief ? 60000 : 1000))}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )
+      )}
     </section>
   );
 };

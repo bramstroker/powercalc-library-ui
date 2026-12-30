@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
 
-import { calibration, operatingStates } from "./powerStates";
+import { calibration, fanCurves, operatingStates } from "./powerStates";
 
 describe("power measurements", () => {
   const vacuum = { deviceType: DeviceType.VACUUM_ROBOT, standbyPower: 2 } as PowerProfile;
@@ -60,4 +60,43 @@ describe("power measurements", () => {
       { label: "Sleep", watts: 0 },
     ]);
   });
+});
+
+describe("fan operating modes", () => {
+  const linear = { calibrate: ["0 -> 1", "50 -> 5", "100 -> 10"] };
+  it("uses only the unconditional base speed curve for additive fans", () => {
+    const conditional = { condition: { state: "on" }, linear };
+    expect(fanCurves({ composite_config: { mode: "sum_all", strategies: [conditional] } })).toEqual(
+      [],
+    );
+    const base = fanCurves({
+      composite_config: { mode: "sum_all", strategies: [{ linear }, conditional] },
+    });
+    expect(base.map((row) => row.label)).toEqual(["Fan only"]);
+    expect(base[0].points[1].watts).toBe(5);
+  });
+  it("keeps measured mode curves separate", () => {
+    const composite_config = [
+      { condition: { attribute: "oscillating", state: true }, linear },
+      { linear: { calibrate: ["0 -> 1", "50 -> 3"] } },
+    ];
+    expect(fanCurves({ composite_config }).map((row) => [row.label, row.points[1].watts])).toEqual([
+      ["Standard", 3],
+      ["Oscillating", 5],
+    ]);
+  });
+});
+
+it("exposes movement on a cover only for its moving variants", () => {
+  const cover = {
+    deviceType: DeviceType.COVER,
+    standbyPower: 0.12,
+    standbyPowerOn: 0,
+    subProfileCount: 3,
+  } as PowerProfile;
+  expect(operatingStates(cover, {})).toEqual([]);
+  expect(operatingStates({ ...cover, standbyPowerOn: 0.4 }, {})).toEqual([
+    { label: "Standby", watts: 0.12 },
+    { label: "Actuator", watts: 0.4 },
+  ]);
 });

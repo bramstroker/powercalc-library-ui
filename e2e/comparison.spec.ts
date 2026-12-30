@@ -74,10 +74,10 @@ test("separates switch readings, costs and connected load", async ({ page }) => 
   await expect(schedule).toHaveValue("24");
   await estimate.getByRole("button", { name: "8 h", exact: true }).click();
   await expect(estimate).toContainText("2.66 kWh");
-  await expect(page.getByRole("row", { name: /^On / })).toContainText("8 h");
-  await expect(page.getByRole("row", { name: /^Off / })).toContainText("16 h");
-  await estimate.getByText("Annual breakdown").click();
-  await expect(estimate.locator("details")).toContainText("Switch off · 1.28 kWh");
+  await expect(estimate.locator(".pc-part").first()).toContainText("Switch on");
+  await expect(estimate.getByText(/^8 h\/day/)).toBeVisible();
+  await expect(estimate.getByText(/^16 h\/day/)).toBeVisible();
+  await expect(estimate.locator(".pc-part.idle")).toContainText("1.28 kWh");
   await schedule.press("Home");
   await expect(estimate).toContainText("1.93 kWh");
   await schedule.press("End");

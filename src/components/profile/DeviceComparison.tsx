@@ -369,7 +369,9 @@ export const DeviceComparison = ({
                   to={
                     plugs || switches
                       ? withPlugHours(row.path + (row.hasVariants ? "?basis=catalogue" : ""), hours)
-                      : row.path
+                      : network || vacuums
+                        ? row.path
+                        : row.path + "?hours=0"
                   }
                   state={{ libraryPath }}
                   underline="hover"

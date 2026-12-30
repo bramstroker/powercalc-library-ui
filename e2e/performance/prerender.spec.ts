@@ -19,7 +19,7 @@ test("shows the first page of profiles and their links before hydration", async 
 test("reserves space for the local tariff without showing a default cost", async ({ page }) => {
   await page.goto("/profiles/signify/lca001");
   const bar = page.getByRole("region", { name: "Energy use" });
-  await expect(bar.locator(".pc-year strong")).toBeVisible();
+  await expect(bar.locator(".pc-static")).toContainText("kWh/year in standby");
   await expect(bar.locator(".pc-year span")).toHaveCSS("visibility", "hidden");
   await expect(bar.locator(".pc-price input")).toHaveCSS("visibility", "hidden");
 });
@@ -66,7 +66,7 @@ test("publishes the canonical Device API URL before hydration", async ({ page })
 });
 
 test("keeps the first columns in place when the HTML arrives in chunks", async ({ page }) => {
-  const response = await page.request.get("/profiles/yeelight/yldl01yl");
+  const response = await page.request.get("/profiles/yeelight/yldd04yl");
   const html = await response.text();
   // Pause inside the search field, after Explore and before the setup and price controls.
   // Paint each prefix independently so the test doesn't depend on TCP timing.
@@ -76,7 +76,7 @@ test("keeps the first columns in place when the HTML arrives in chunks", async (
     ["#explore-button .MuiButton-startIcon", html.indexOf("</svg>", explore) + "</svg>".length],
     ["#explore-button", html.indexOf("</button>", explore) + "</button>".length],
     [".pc-title h1", html.indexOf('data-testid="profile-setup"')],
-    [".pc-year", html.indexOf("<label", html.indexOf('class="pc-facts"'))],
+    [".pc-specs", html.indexOf('id="pc-calculator"')],
   ];
   await page.setContent(html);
   for (const [selector, cut] of cuts) {
