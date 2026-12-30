@@ -74,6 +74,13 @@ export const authorRank = (library: LibraryData, githubUsername: string) => {
   return { rank: ahead + 1, total: counts.size };
 };
 
+export const browseLibraryQuery = () => ({
+  queryKey: ["library", "browse"] as const,
+  queryFn: fetchLibrary,
+  staleTime: Infinity,
+  gcTime: Infinity,
+});
+
 export const libraryQuery = () => ({
   queryKey: ["library"] as const,
   staleTime: Infinity,

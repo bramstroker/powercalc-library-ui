@@ -27,9 +27,11 @@ import { manufacturerPath, deviceTypePath } from "../../utils/urlSlugs.mjs";
 import { ManufacturerLogo } from "../manufacturer/logo/ManufacturerLogo";
 
 import { FilterLink } from "./attributes/ProfileAttributeGrid";
+import attributeStyles from "./attributes/ProfileAttributeGrid.css?inline";
 import { EnergyEstimate } from "./EnergyEstimate";
 import { ExternalResources } from "./ExternalResources";
 import { calibration, fanCurves, operatingStates, power } from "./powerStates";
+import profileStyles from "./Profile.css?inline";
 import { DeviceDetails, ProfileAttributesTab } from "./ProfileAttributesTab";
 import { Contributors, ModelId } from "./ProfileIdentity";
 import { ProfileMetrics } from "./ProfileMetrics";
@@ -42,9 +44,6 @@ import {
 import { profileScenario, chartControls } from "./profileScenario";
 import { ProfileSetup } from "./ProfileSetup";
 import { useLightSetting } from "./useLightSetting";
-
-import "./Profile.css";
-import "./attributes/ProfileAttributeGrid.css";
 
 const Json = lazy(() => import("./ProfileDetailTabs").then((m) => ({ default: m.ProfileJsonTab })));
 const Graphs = lazy(() =>
@@ -202,6 +201,7 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
   const pending = <p role="status">Loading profile details…</p>;
   return (
     <article className="pc-profile">
+      <style>{profileStyles + attributeStyles}</style>
       <noscript>
         <style>
           {

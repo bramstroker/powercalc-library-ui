@@ -20,12 +20,9 @@ export const WeeklyContributions = () => {
     const weekCounts: Record<string, number> = {};
 
     powerProfiles.forEach((profile) => {
-      const day = profile.createdAt.getDay();
-      const diff = profile.createdAt.getDate() - day;
+      // ISO weeks start on Monday. Use UTC for both the boundary and the date key.
       const weekStart = new Date(profile.createdAt);
-      weekStart.setDate(diff);
-
-      // Format as YYYY-MM-DD
+      weekStart.setUTCDate(weekStart.getUTCDate() - ((weekStart.getUTCDay() + 6) % 7));
       const weekKey = weekStart.toISOString().split("T")[0];
 
       weekCounts[weekKey] = (weekCounts[weekKey] || 0) + 1;
@@ -48,7 +45,7 @@ export const WeeklyContributions = () => {
       />
       <DirectoryHeader
         title="Weekly contributions"
-        summary="Profiles in the current library, grouped by the week they were added."
+        summary="Profiles in the current library, grouped by the week they were added (Monday to Sunday, UTC)."
       />
       {weeklyData.length > 0 ? (
         <TimeSeriesChart

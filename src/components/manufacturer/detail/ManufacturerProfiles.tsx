@@ -13,6 +13,7 @@ import {
 import { ProfileCardGrid } from "../../library/cards/ProfileCardGrid";
 import { getDeviceTypeIcon } from "../../profile/DeviceTypeIcon";
 import { ProfileSortControl } from "../../profile/ProfileSortControl";
+import { PendingResults } from "../../shared/PendingResults";
 import { ResponsiveFilters } from "../../shared/ResponsiveFilters";
 
 import type { DeviceTypeCount } from "./useManufacturerViewModel";
@@ -54,7 +55,7 @@ export const ManufacturerProfiles = ({
       component="h2"
       sx={{ fontWeight: 700, fontSize: { xs: "1.1rem", md: "1.35rem" }, mb: 2 }}
     >
-      <span role="status">
+      <span role="status" className="pending-count">
         {isFiltered
           ? `Showing ${numberFormat.format(profiles.length)} of ${plural(profileCount, "profile")}`
           : `${plural(profileCount, "profile")} across ${plural(deviceTypeCounts.length, "device type")}`}
@@ -66,6 +67,7 @@ export const ManufacturerProfiles = ({
     >
       {showProfileSearch && (
         <TextField
+          name="q"
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder={`Search within ${manufacturerName}`}
@@ -169,6 +171,7 @@ export const ManufacturerProfiles = ({
       )}
     </Stack>
 
+    <PendingResults filters="q deviceType sort" />
     {profiles.length === 0 ? (
       <Typography color="text.secondary" sx={{ p: 3, textAlign: "center" }}>
         No profiles match the current filters.

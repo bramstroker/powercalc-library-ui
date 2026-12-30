@@ -5,12 +5,11 @@ import { useMemo } from "react";
 import { Link as RouterLink } from "react-router";
 
 import type { ProfileStats } from "../../api/analytics.api";
-import type { LibraryData } from "../../queries/library.query";
 import { profilePath } from "../../utils/urlSlugs.mjs";
 
 type Props = {
   rows: ProfileStats[];
-  manufacturers: LibraryData["manufacturers"];
+  manufacturers: Record<string, string>;
 };
 
 export const ProfileStatsGrid = ({ rows, manufacturers }: Props) => {
@@ -23,7 +22,7 @@ export const ProfileStatsGrid = ({ rows, manufacturers }: Props) => {
         flex: 1.5,
         minWidth: 200,
         valueFormatter: (value: string) => {
-          return manufacturers[value]?.fullName || value;
+          return manufacturers[value] || value;
         },
       },
       {

@@ -58,7 +58,7 @@ export const ManufacturerLogo = ({
   plate = false,
 }: ManufacturerLogoProps) => {
   const source = getManufacturerLogoSource(manufacturer.dirName, variant);
-  const asset = useManufacturerLogoAsset(source);
+  const { asset, slotRef } = useManufacturerLogoAsset(source);
   const maxWidth = variant === "wide" ? size * MAX_ASPECT : size;
   const inset = plate ? Math.max(4, Math.round(size * 0.18)) : 0;
 
@@ -104,7 +104,7 @@ export const ManufacturerLogo = ({
     // A logo that exists but has not arrived yet holds its slot empty; swapping a monogram in and
     // straight back out again would flicker.
     if (source) {
-      return <Box sx={slot} aria-hidden />;
+      return <Box ref={slotRef} sx={slot} aria-hidden />;
     }
     return (
       <Box sx={[slot, { height: size + inset * 2, width: size + inset * 2 }]}>

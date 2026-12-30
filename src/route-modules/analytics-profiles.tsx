@@ -1,10 +1,18 @@
 import type { LinksFunction, MetaFunction } from "react-router";
 
+import { analyticsPage } from "../components/analytics/AnalyticsSnapshot";
 import { Profiles } from "../components/analytics/Profiles";
-import { libraryPreloadLinks } from "../seo/apiLinks";
+import { analyticsLoader } from "../loaders/analyticsLoader";
+import { prerenderedOrLiveClientLoader, revalidateCollection } from "../loaders/clientLoader";
+import { apiPreconnectLinks } from "../seo/apiLinks";
 import { createPageMeta } from "../seo/meta";
 
-export const links: LinksFunction = () => libraryPreloadLinks;
+const loadReport = analyticsLoader("profiles");
+export const loader = loadReport;
+export const clientLoader = prerenderedOrLiveClientLoader(loadReport);
+export const shouldRevalidate = revalidateCollection;
+
+export const links: LinksFunction = () => apiPreconnectLinks;
 
 export const meta: MetaFunction = () =>
   createPageMeta({
@@ -14,4 +22,4 @@ export const meta: MetaFunction = () =>
       "Compare Powercalc profiles by sensor count and the share of reporting installations using each model.",
   });
 
-export default Profiles;
+export default analyticsPage(Profiles);

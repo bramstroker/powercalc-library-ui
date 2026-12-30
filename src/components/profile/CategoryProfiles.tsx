@@ -8,6 +8,7 @@ import { createProfileMatcher } from "../../utils/libraryFiltering";
 import { plural } from "../../utils/plural";
 import { PROFILE_SORT_OPTIONS, sortProfiles } from "../../utils/profileSort";
 import { ProfileCardGrid } from "../library/cards/ProfileCardGrid";
+import { PendingResults } from "../shared/PendingResults";
 import { ResponsiveFilters } from "../shared/ResponsiveFilters";
 
 export type CategoryProfile = ProfileSummary & Pick<PowerProfile, "deviceSpecs">;
@@ -131,6 +132,7 @@ export const CategoryProfiles = ({ profiles }: { profiles: CategoryProfile[] }) 
             Search within this category
             <input
               type="search"
+              name="q"
               placeholder="Brand, model or barcode"
               value={query}
               onChange={(e) => updateSearchParams({ q: e.target.value || null })}
@@ -179,6 +181,7 @@ export const CategoryProfiles = ({ profiles }: { profiles: CategoryProfile[] }) 
           </label>
         </Box>
       )}
+      <PendingResults filters="q sort manufacturer socket connectivity standbyMax" />
       <Stack direction="row" sx={{ alignItems: "center", flexWrap: "wrap", gap: 1.5, mb: 2 }}>
         <Typography
           id="category-profiles-heading"

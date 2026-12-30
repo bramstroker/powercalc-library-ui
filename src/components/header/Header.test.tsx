@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -10,7 +10,7 @@ import { Header } from "./Header";
 describe("Header", () => {
   afterEach(cleanup);
 
-  it("renders the Explore navigation and marks the current route", async () => {
+  it("renders the Explore navigation and marks the current route", () => {
     render(
       <MemoryRouter initialEntries={["/manufacturers"]}>
         <CurrencyProvider>
@@ -19,10 +19,12 @@ describe("Header", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Explore" }));
-
-    const navigation = await screen.findByRole("navigation", { name: "Explore Powercalc" });
-    const items = within(navigation).getAllByRole("menuitem");
+    // jsdom does not implement native popover activation. Playwright exercises opening it.
+    const trigger = screen.getByRole("button", { name: "Explore" });
+    expect(trigger).toHaveAttribute("popovertarget", "explore-menu");
+    const navigation = document.getElementById("explore-menu")!;
+    expect(navigation).toHaveAttribute("popover", "auto");
+    const items = within(navigation).getAllByRole("menuitem", { hidden: true });
     expect(items.map((item) => item.textContent)).toEqual([
       "Browse profiles",
       "Manufacturers",
@@ -38,13 +40,8 @@ describe("Header", () => {
       "Developers",
       "About",
     ]);
-    expect(within(navigation).getByRole("menuitem", { name: "Manufacturers" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(
-      within(navigation).getByRole("menuitem", { name: "Browse profiles" }),
-    ).not.toHaveAttribute("aria-current");
+    expect(within(navigation).getByText("Manufacturers")).toHaveAttribute("aria-current", "page");
+    expect(within(navigation).getByText("Browse profiles")).not.toHaveAttribute("aria-current");
   });
 
   it.each([

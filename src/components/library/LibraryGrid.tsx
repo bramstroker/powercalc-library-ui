@@ -7,9 +7,10 @@ import { useLibrary } from "../../context/LibraryContext";
 import { useHydratedSearchParams } from "../../hooks/useHydratedSearchParams";
 import { DESKTOP_MEDIA_QUERY, useViewport } from "../../hooks/useIsDesktop";
 import { useLibraryFilters } from "../../hooks/useLibraryFilters";
-import { countActiveFilters } from "../../types/LibraryFilters";
+import { countActiveFilters, FACET_KEYS, RANGE_KEYS } from "../../types/LibraryFilters";
 import { applyFilters } from "../../utils/libraryFiltering";
 import { Header } from "../header/Header";
+import { PendingResults } from "../shared/PendingResults";
 
 import { LibraryCardList } from "./cards/LibraryCardList";
 import { ActiveFilterChips } from "./filters/ActiveFilterChips";
@@ -18,6 +19,7 @@ import {
   DesktopProfilePreview,
   DesktopFilterPanelSkeleton,
 } from "./grid/DesktopLibraryLoadingState";
+import { SharedFilterPreview } from "./grid/SharedFilterPreview";
 import { librarySortModel, sortLibraryRows } from "./librarySort";
 import { MobileLibrarySort } from "./MobileLibrarySort";
 import { LibraryEmptyState } from "./search/LibraryEmptyState";
@@ -180,6 +182,7 @@ export const LibraryGrid = () => {
           <Typography
             variant="body2"
             color="text.secondary"
+            className="pending-count"
             role="status"
             aria-live="polite"
             aria-atomic="true"
@@ -269,6 +272,20 @@ export const LibraryGrid = () => {
             </>
           )}
         </Box>
+        <PendingResults
+          filters={[
+            "q",
+            "page",
+            "pageSize",
+            "sort",
+            "direction",
+            "createdAfter",
+            ...FACET_KEYS,
+            ...RANGE_KEYS,
+          ].join(" ")}
+        >
+          <SharedFilterPreview profiles={powerProfiles} />
+        </PendingResults>
         <Box
           sx={{ gridColumn: 2, gridRow: 2, minWidth: 0, display: "flex", flexDirection: "column" }}
         >

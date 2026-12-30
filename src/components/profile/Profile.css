@@ -541,10 +541,14 @@
   gap: 16px;
 }
 /* Reserve both white-light sliders while the profile measurements are loading. */
+.pc-light-inputs[data-hs] {
+  /* One more slider, its gap and the hue/saturation description. */
+  --extra-controls: 98px;
+}
 .pc-light-inputs {
   display: flex;
   flex-direction: column;
-  min-height: 278px;
+  min-height: calc(278px + var(--extra-controls, 0px));
 }
 .pc-light-inputs .pc-fields {
   /* Price label, 38px input, two 2px gaps and source line. The price follows the count in HTML. */
@@ -903,7 +907,7 @@
 }
 @container (max-width:640px) {
   .pc-light-inputs {
-    min-height: 255px;
+    min-height: calc(255px + var(--extra-controls, 0px));
   }
   .pc-result[aria-busy="true"],
   .pc-result:has(.pc-split) {
@@ -913,7 +917,7 @@
 @container (max-width:335px) {
   /* The tariff label wraps to a second line here. */
   .pc-light-inputs {
-    min-height: 275px;
+    min-height: calc(275px + var(--extra-controls, 0px));
   }
   .pc-light-inputs .pc-fields {
     min-height: calc(2.4rem + 42px + 1lh);

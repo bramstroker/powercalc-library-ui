@@ -17,6 +17,7 @@ import { numberFormat } from "../../../utils/formatters";
 import { plural } from "../../../utils/plural";
 import { DirectoryEmpty } from "../../shared/directory/DirectoryEmpty";
 import { directorySortOptions, DirectoryToolbar } from "../../shared/directory/DirectoryToolbar";
+import { PendingResults } from "../../shared/PendingResults";
 
 import { ContributorCard } from "./ContributorCards";
 import type { ContributorSort, ContributorsViewModel } from "./useContributorsViewModel";
@@ -122,6 +123,7 @@ export const ContributorDirectory = ({
         )
       }
     />
+    <PendingResults filters="q sort tier active show" />
     {totalMatches === 0 ? (
       <DirectoryEmpty
         title="No contributors found"

@@ -9,6 +9,7 @@ describe("shared formatters", () => {
   });
 
   it("turns country codes into readable names", () => {
+    expect(formatCountryName("hk")).toBe("Hong Kong");
     expect(formatCountryName("nl")).toBe("Netherlands");
   });
 

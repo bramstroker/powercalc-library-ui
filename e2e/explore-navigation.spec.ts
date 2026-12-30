@@ -28,8 +28,7 @@ for (const width of [320, 1280]) {
       await expect(nav.getByRole("menu", { name: "Data & research" })).toBeVisible();
       await expect(nav.getByRole("menuitem").first()).toBeInViewport({ ratio: 1 });
       await expect(nav.getByRole("menuitem").last()).toBeInViewport({ ratio: 1 });
-      const paper = popover.locator(".MuiPopover-paper");
-      expect(await paper.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      expect(await popover.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         width,
       );
@@ -38,7 +37,6 @@ for (const width of [320, 1280]) {
       await expect(
         page.getByRole("heading", { name: heading, level: 1, exact: true }),
       ).toBeVisible();
-      // The navigation leaves the accessibility tree before the popover backdrop stops blocking clicks.
       await expect(popover).toBeHidden();
       await exploreButton.click();
       await expect(nav.getByRole("menuitem", { name, exact: true })).toHaveAttribute(

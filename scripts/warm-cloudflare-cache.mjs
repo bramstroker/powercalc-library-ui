@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 
 const DEFAULT_SITE_URL = "https://library.powercalc.nl";
-const LOADER_PATH_PREFIXES = ["/contributors/", "/manufacturers/", "/profiles/"];
+const LOADER_PATH_PREFIXES = ["/analytics/", "/contributors/", "/manufacturers/", "/profiles/"];
 
 const decodeXml = (value) =>
   value
@@ -16,7 +16,11 @@ export const extractSitemapUrls = (xml) =>
 
 export const dataUrlForPage = (pageUrl) => {
   const url = new URL(pageUrl);
-  if (!LOADER_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) return undefined;
+  if (
+    !["/analytics", "/manufacturers", "/whats-new"].includes(url.pathname) &&
+    !LOADER_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))
+  )
+    return undefined;
 
   url.pathname = `${url.pathname.replace(/\/$/u, "")}.data`;
   url.search = "";

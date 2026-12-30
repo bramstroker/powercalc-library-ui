@@ -1,18 +1,14 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import type { LibraryChangesPage } from "../../../api/library.api";
-import { libraryQuery, type LibraryData } from "../../../queries/library.query";
+import { resolveChanges } from "../../../loaders/changes";
 import { queryClient } from "../../../queryClient";
 import type { PowerProfile } from "../../../types/PowerProfile";
 
 import { WhatsNew } from "./WhatsNew";
-
-vi.mock("../../../context/LibraryContext", () => ({
-  useLibrary: () => queryClient.getQueryData(libraryQuery().queryKey),
-}));
 
 const page: LibraryChangesPage = {
   items: [
@@ -81,17 +77,12 @@ describe("WhatsNew", () => {
       name: "X50 Ultra Complete",
       deviceType: "vacuum_robot",
     } as unknown as PowerProfile;
-    queryClient.setQueryData(libraryQuery().queryKey, {
-      powerProfilesBySlugKey: new Map([
-        ["dreame/rlx85ce-5", currentProfile],
-        ["dreame/x50-ultra", currentProfile],
-      ]),
-    } as LibraryData);
+    const resolved = resolveChanges(page, new Map([["dreame/x50-ultra", currentProfile]]));
 
     render(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>
-          <WhatsNew initialPage={page} />
+          <WhatsNew initialPage={resolved} />
         </MemoryRouter>
       </QueryClientProvider>,
     );
@@ -123,10 +114,6 @@ describe("WhatsNew", () => {
   });
 
   it("filters added profiles and updated measurements", () => {
-    queryClient.setQueryData(libraryQuery().queryKey, {
-      powerProfilesBySlugKey: new Map(),
-    } as LibraryData);
-
     render(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>
@@ -151,10 +138,6 @@ describe("WhatsNew", () => {
   });
 
   it("restores a filter from the URL", () => {
-    queryClient.setQueryData(libraryQuery().queryKey, {
-      powerProfilesBySlugKey: new Map(),
-    } as LibraryData);
-
     render(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter initialEntries={["/whats-new?type=measurement_updated"]}>
@@ -172,9 +155,6 @@ describe("WhatsNew", () => {
   });
 
   it("summarizes mixed batches using only supported changes and respects the filter", () => {
-    queryClient.setQueryData(libraryQuery().queryKey, {
-      powerProfilesBySlugKey: new Map(),
-    } as LibraryData);
     const mixedBatch: LibraryChangesPage = {
       ...page,
       items: [
@@ -214,10 +194,6 @@ describe("WhatsNew", () => {
   });
 
   it("renders an untrusted pull request URL as plain text", () => {
-    queryClient.setQueryData(libraryQuery().queryKey, {
-      powerProfilesBySlugKey: new Map(),
-    } as LibraryData);
-
     render(
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>

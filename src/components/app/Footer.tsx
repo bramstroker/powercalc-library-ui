@@ -3,6 +3,7 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import { Box, Button, Link, Paper, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router";
 
+import { useHydrated } from "../../hooks/useHydratedSearchParams";
 import { DATASET_TERMS_PATH } from "../../seo/dataset";
 import { EXPLORE_NAVIGATION } from "../header/exploreNavigation";
 import { SupportPowercalcButton } from "../shared/SupportPowercalc";
@@ -11,6 +12,9 @@ const links = EXPLORE_NAVIGATION.flatMap((section) => section.items);
 const shortcuts = new Set(["/compare", "/research", "/contribute", "/whats-new", "/about"]);
 const primary = links.filter(({ path }) => shortcuts.has(path));
 const secondary = links.filter(({ path }) => !shortcuts.has(path));
+
+// A cached document can still contain last year's copyright on January 1.
+const CopyrightYear = () => (useHydrated() ? new Date().getUTCFullYear() : __BUILD_YEAR__);
 
 export const Footer = () => (
   <Box
@@ -153,7 +157,7 @@ export const Footer = () => (
       </Link>
       <SupportPowercalcButton size="small" subtle />
       <Typography variant="caption" color="text.secondary">
-        © {new Date().getFullYear()} Bram Gerritsen
+        © <CopyrightYear /> Bram Gerritsen
         <br />
         <Link component={RouterLink} to={DATASET_TERMS_PATH} color="inherit">
           Profile data · CC BY 4.0

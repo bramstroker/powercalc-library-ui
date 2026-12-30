@@ -19,23 +19,22 @@ import { useMemo, useState } from "react";
 import { Link as RouterLink } from "react-router";
 
 import {
-  fetchLibraryChanges,
   SUPPORTED_LIBRARY_CHANGE_TYPES,
   type LibraryChange,
   type LibraryChangesPage,
   type LibraryProfileChange,
   type SupportedLibraryChangeType,
 } from "../../../api/library.api";
-import { useLibrary } from "../../../context/LibraryContext";
 import { useUrlSearchParams } from "../../../hooks/useUrlSearchParams";
-import type { PowerProfile } from "../../../types/PowerProfile";
+import { loadChanges } from "../../../loaders/changes";
 import { formatDateUtc } from "../../../utils/dateFormat";
 import { safeGithubPullRequestUrl } from "../../../utils/externalUrls";
 import { humanizeIdentifier } from "../../../utils/profilePresentation";
-import { authorPath, profilePath, slugifyPathSegment } from "../../../utils/urlSlugs.mjs";
+import { authorPath, profilePath } from "../../../utils/urlSlugs.mjs";
 import { DeviceTypeIcon } from "../../profile/DeviceTypeIcon";
 import { DirectoryHeader } from "../../shared/directory/DirectoryHeader";
 import { PageBreadcrumbs } from "../../shared/PageBreadcrumbs";
+import { PendingResults } from "../../shared/PendingResults";
 
 interface WhatsNewProps {
   initialPage: LibraryChangesPage;
@@ -145,26 +144,17 @@ const measurementChanges = (fields: string[]) => {
   return [...new Set(labels)].filter(Boolean).join(" · ");
 };
 
-const ProfileChange = ({
-  change,
-  currentProfiles,
-}: {
-  change: VisibleProfileChange;
-  currentProfiles: Map<string, PowerProfile>;
-}) => {
+const ProfileChange = ({ change }: { change: VisibleProfileChange }) => {
   const presentation = changePresentation(change.type);
   const { profile } = change;
   const updates =
     change.type === "measurement_updated" && measurementChanges(change.changed_fields ?? []);
-  const currentProfile = currentProfiles.get(
-    `${slugifyPathSegment(profile.manufacturer.dir_name)}/${slugifyPathSegment(profile.id)}`,
-  );
-  const manufacturerDirName = currentProfile?.manufacturer.dirName ?? profile.manufacturer.dir_name;
-  const manufacturerFullName =
-    currentProfile?.manufacturer.fullName ?? profile.manufacturer.full_name;
-  const modelId = currentProfile?.modelId ?? profile.id;
-  const name = currentProfile?.name ?? profile.name;
-  const deviceType = currentProfile?.deviceType ?? profile.device_type;
+  const {
+    manufacturer: { dir_name: manufacturerDirName, full_name: manufacturerFullName },
+    id: modelId,
+    name,
+    device_type: deviceType,
+  } = profile;
 
   return (
     <Box sx={{ alignItems: "flex-start", display: "flex", gap: 1.25, py: 0.75 }}>
@@ -211,13 +201,7 @@ const ProfileChange = ({
   );
 };
 
-const PullRequestChange = ({
-  change,
-  currentProfiles,
-}: {
-  change: VisibleLibraryChange;
-  currentProfiles: Map<string, PowerProfile>;
-}) => {
+const PullRequestChange = ({ change }: { change: VisibleLibraryChange }) => {
   const pullRequestUrl = safeGithubPullRequestUrl(change.source.pull_request_url);
   const isBatch = change.changes.length > 5;
   const addedCount = change.changes.filter((item) => item.type === "profile_added").length;
@@ -235,7 +219,7 @@ const PullRequestChange = ({
         <Box
           key={`${profileChange.type}-${profileChange.profile.manufacturer.dir_name}-${profileChange.profile.id}-${index}`}
         >
-          <ProfileChange change={profileChange} currentProfiles={currentProfiles} />
+          <ProfileChange change={profileChange} />
         </Box>
       ))}
     </Stack>
@@ -307,7 +291,6 @@ const PullRequestChange = ({
 };
 
 export const WhatsNew = ({ initialPage }: WhatsNewProps) => {
-  const { powerProfilesBySlugKey } = useLibrary();
   const { searchParams, updateSearchParams } = useUrlSearchParams();
   const [pages, setPages] = useState([initialPage]);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -322,7 +305,7 @@ export const WhatsNew = ({ initialPage }: WhatsNewProps) => {
     setIsLoadingMore(true);
     setLoadError(false);
     try {
-      const page = await fetchLibraryChanges({ cursor: nextCursor });
+      const page = await loadChanges({ cursor: nextCursor });
       setPages((current) => [...current, page]);
     } catch {
       setLoadError(true);
@@ -382,6 +365,7 @@ export const WhatsNew = ({ initialPage }: WhatsNewProps) => {
         ))}
       </ToggleButtonGroup>
 
+      <PendingResults filters="type" />
       {groups.length === 0 && (
         <Typography color="text.secondary">
           {changeTypeFilter === "all"
@@ -415,11 +399,7 @@ export const WhatsNew = ({ initialPage }: WhatsNewProps) => {
           </Typography>
           <Stack divider={<Divider flexItem />}>
             {dayChanges.map((change) => (
-              <PullRequestChange
-                key={`${change.id}-${changeTypeFilter}`}
-                change={change}
-                currentProfiles={powerProfilesBySlugKey}
-              />
+              <PullRequestChange key={`${change.id}-${changeTypeFilter}`} change={change} />
             ))}
           </Stack>
         </Paper>
