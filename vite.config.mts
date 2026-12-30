@@ -87,6 +87,22 @@ export default defineConfig({
   plugins: [
     isUnitTest ? react() : reactRouter(),
     selfHostedFlags(),
+    {
+      // The same files feed the charts via ?raw and remain downloadable at stable URLs.
+      name: "research-datasets",
+      generateBundle() {
+        if (this.environment.name !== "client") return;
+        for (const file of readdirSync(new URL("./datasets/", import.meta.url))) {
+          if (!file.endsWith(".csv")) continue;
+          const fileName = "datasets/" + file;
+          this.emitFile({
+            type: "asset",
+            fileName,
+            source: readFileSync(new URL(fileName, import.meta.url)),
+          });
+        }
+      },
+    },
     ...(isTestRun || !isBuild
       ? []
       : [

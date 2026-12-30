@@ -4,7 +4,6 @@ import { Link as RouterLink, type MetaFunction } from "react-router";
 import { PageBreadcrumbs } from "../components/shared/PageBreadcrumbs";
 import { STUDY_PATH } from "../config/comparisons.mjs";
 import { SITE_URL } from "../config/site";
-import download from "../data/smart-plugs-2026-12.csv?url";
 import { breadcrumbStructuredData } from "../seo/breadcrumbs";
 import { DATASET_LICENSE_URL, POWERCALC_PUBLISHER } from "../seo/dataset";
 import { createPageMeta } from "../seo/meta";
@@ -14,6 +13,7 @@ import { medianOff, medianOn, networkSample, sample, scheduledUse } from "../uti
 
 import styles from "./plug-study.css?inline";
 
+const download = "/datasets/smart-plugs-2026-12.csv";
 const title = "How much electricity does a smart plug use?";
 const description =
   "Across 57 smart plugs, median power was 0.378 W off and 0.91 W on. Compare Zigbee and Wi-Fi, see when a timer saves energy and download the readings.";

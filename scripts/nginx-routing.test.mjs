@@ -36,6 +36,8 @@ test(
       const canonical = "/profiles/shelly/snpl-00112eu";
       await mkdir(join(root, canonical), { recursive: true });
       await writeFile(join(root, canonical, "index.html"), "<h1>Shelly Plus Plug S</h1>");
+      await mkdir(join(root, "datasets"));
+      await writeFile(join(root, "datasets/example.csv"), "model,watts");
       await mkdir(join(root, "integrations"));
       await writeFile(join(root, "integrations/zigbee2mqtt.json"), "{}");
       for (const name of pages) {
@@ -90,6 +92,15 @@ test(
         await new Promise((resolve) => setTimeout(resolve, 20));
       }
       assert.ok(ready, "Nginx did not start");
+      const oldCsv = await fetch(`${base}/assets/smart-plugs-2026-12-Ceh-Pi3J.csv`, {
+        redirect: "manual",
+      });
+      assert.equal(oldCsv.status, 301);
+      assert.equal(oldCsv.headers.get("location"), "/datasets/smart-plugs-2026-12.csv");
+      const csv = await fetch(`${base}/datasets/example.csv`);
+      assert.equal(csv.status, 200);
+      assert.match(csv.headers.get("content-type"), /^text\/csv/);
+      assert.equal(await csv.text(), "model,watts");
       const profiles = await fetch(`${base}/integrations/zigbee2mqtt.json`);
       assert.equal(profiles.status, 200);
       assert.match(profiles.headers.get("content-type"), /application\/json/);
@@ -122,6 +133,7 @@ test(
       for (const path of [
         "/profiles/unknown/model",
         "/integrations/unknown.json",
+        "/datasets/unknown.csv",
         "/manufacturers/unknown",
         "/compare/unknown",
         "/research/unknown",

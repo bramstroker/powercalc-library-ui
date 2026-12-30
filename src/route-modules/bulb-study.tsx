@@ -5,7 +5,6 @@ import { Link as RouterLink, type MetaFunction } from "react-router";
 import { PageBreadcrumbs } from "../components/shared/PageBreadcrumbs";
 import { BULB_STUDY_PATH } from "../config/comparisons.mjs";
 import { SITE_URL } from "../config/site";
-import download from "../data/smart-bulbs-2026-12.csv?url";
 import { breadcrumbStructuredData } from "../seo/breadcrumbs";
 import { DATASET_LICENSE_URL, POWERCALC_PUBLISHER } from "../seo/dataset";
 import { createPageMeta } from "../seo/meta";
@@ -16,6 +15,7 @@ import { annualKwh } from "../utils/energy";
 import chartStyles from "./bulb-study.css?inline";
 import styles from "./plug-study.css?inline";
 
+const download = "/datasets/smart-bulbs-2026-12.csv";
 const title = "How much electricity do smart bulbs use when turned off?";
 const description = `Across ${sample.length} smart bulbs, median standby power was ${medianWatts} W. See when a bulb uses more energy waiting than lighting a room and download the measurements.`;
 const breadcrumbs = [
