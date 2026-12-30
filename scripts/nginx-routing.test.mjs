@@ -14,6 +14,7 @@ import { collectLegacyRedirects, renderNginxRedirectMap } from "./generate-sitem
 const pages = [
   "compare",
   "research",
+  "developers",
   ...Object.values(studies).map(({ path }) => path.slice(1)),
   ...Object.keys(comparisons).map((group) => "compare/" + group),
 ];
@@ -37,6 +38,8 @@ test(
       const canonical = "/profiles/shelly/snpl-00112eu";
       await mkdir(join(root, canonical), { recursive: true });
       await writeFile(join(root, canonical, "index.html"), "<h1>Shelly Plus Plug S</h1>");
+      const llms = await readFile(new URL("../public/llms.txt", import.meta.url), "utf8");
+      await writeFile(join(root, "llms.txt"), llms);
       await mkdir(join(root, "datasets"));
       await writeFile(join(root, "datasets/example.csv"), "model,watts");
       await mkdir(join(root, "integrations"));
@@ -93,6 +96,12 @@ test(
         await new Promise((resolve) => setTimeout(resolve, 20));
       }
       assert.ok(ready, "Nginx did not start");
+      const guide = await fetch(`${base}/llms.txt`, { redirect: "manual" });
+      assert.equal(guide.status, 200);
+      assert.match(guide.headers.get("content-type"), /^text\/plain/);
+      assert.equal(await guide.text(), llms);
+      assert.ok(llms.includes("https://library.powercalc.nl/developers"));
+      assert.ok(llms.includes("https://api.powercalc.nl/openapi.json"));
       const csv = await fetch(`${base}/datasets/example.csv`);
       assert.equal(csv.status, 200);
       assert.match(csv.headers.get("content-type"), /^text\/csv/);

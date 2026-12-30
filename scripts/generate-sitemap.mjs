@@ -177,6 +177,7 @@ export const collectSitemapEntries = (library) => {
 
   for (const path of [
     "/about",
+    "/developers",
     "/contribute",
     "/measurement-quality",
     "/statistics",
