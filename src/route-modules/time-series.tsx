@@ -10,7 +10,8 @@ export const meta: MetaFunction = () =>
   createPageMeta({
     path: "/analytics/time-series",
     title: "Usage over time",
-    description: "Powercalc opt-ins, new installations and sensor counts over time.",
+    description:
+      "Track new Powercalc installations, analytics opt-ins and net changes in reported sensor counts over time.",
   });
 
 export default TimeSeries;

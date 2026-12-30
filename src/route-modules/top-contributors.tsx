@@ -9,7 +9,7 @@ export const links: LinksFunction = () => libraryPreloadLinks;
 export const meta: MetaFunction = () =>
   createPageMeta({
     path: "/statistics/top-contributors",
-    title: "Top Most Active Contributors",
+    title: "Top contributors by profile count",
     description: "The community members who contributed the most Powercalc device profiles.",
   });
 

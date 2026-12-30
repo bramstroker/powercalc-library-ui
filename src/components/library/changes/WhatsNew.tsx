@@ -118,6 +118,32 @@ const ContributorLinks = ({ change }: { change: VisibleLibraryChange }) => {
   ));
 };
 
+const measurementLabels = new Map([
+  ["standby_power", "Standby power"],
+  ["standby_power_on", "Standby power on"],
+  ["mains_voltage", "Mains voltage"],
+  ["measure_device", "Power meter"],
+  ["measure_device_firmware", "Meter firmware"],
+  ["measure_method", "Measurement method"],
+  ["measure_description", "Measurement notes"],
+  ["measure_settings", "Measurement settings"],
+  ["calculation_strategy", "Calculation strategy"],
+  ["fixed_config", "Fixed power settings"],
+  ["linear_config", "Linear power settings"],
+  ["measurements.color_temp", "Color temperature readings"],
+  ["measurements.hs", "Hue and saturation readings"],
+  ["measurements.brightness", "Brightness readings"],
+]);
+
+const measurementChanges = (fields: string[]) => {
+  const labels = fields.map(
+    (field) =>
+      measurementLabels.get(field) ??
+      (field.startsWith("measurements.") || field === "lut.csv" ? "Measurement data" : undefined),
+  );
+  return [...new Set(labels)].filter(Boolean).join(" · ");
+};
+
 const ProfileChange = ({
   change,
   currentProfiles,
@@ -127,6 +153,8 @@ const ProfileChange = ({
 }) => {
   const presentation = changePresentation(change.type);
   const { profile } = change;
+  const updates =
+    change.type === "measurement_updated" && measurementChanges(change.changed_fields ?? []);
   const currentProfile = currentProfiles.get(
     `${slugifyPathSegment(profile.manufacturer.dir_name)}/${slugifyPathSegment(profile.id)}`,
   );
@@ -167,6 +195,11 @@ const ProfileChange = ({
             label={presentation.label}
           />
         </Stack>
+        {updates && (
+          <Typography variant="body2" sx={{ mt: 0.25 }}>
+            {updates}
+          </Typography>
+        )}
         {(name || deviceType) && (
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
             {[name, deviceType && humanizeIdentifier(deviceType)].filter(Boolean).join(" · ")}
@@ -288,8 +321,8 @@ export const WhatsNew = ({ initialPage }: WhatsNewProps) => {
         What&apos;s new
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 3, maxWidth: 760 }}>
-        Follow newly added profiles and improved measurements, grouped by the merged pull requests
-        that brought them into the library.
+        Find new device profiles and updated measurements. Follow the pull request link to see what
+        changed.
       </Typography>
 
       <ToggleButtonGroup

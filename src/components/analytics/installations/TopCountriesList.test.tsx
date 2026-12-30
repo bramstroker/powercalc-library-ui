@@ -25,6 +25,9 @@ describe("TopCountriesList", () => {
     const { container } = render(<TopCountriesList data={data} limit={2} />);
     const flags = container.querySelectorAll("img");
 
+    expect(
+      screen.getByRole("progressbar", { name: "Netherlands share of installations" }),
+    ).toHaveAttribute("aria-valuenow", "60");
     expect(flags).toHaveLength(2);
     for (const flag of flags) {
       expect(flag).toHaveAttribute("loading", "lazy");

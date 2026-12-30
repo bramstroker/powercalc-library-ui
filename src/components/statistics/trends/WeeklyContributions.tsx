@@ -47,30 +47,24 @@ export const WeeklyContributions = () => {
       />
       <Box sx={{ mb: 4 }}>
         <Typography variant="h4" component="h1" gutterBottom>
-          Contributions Per Week
+          Weekly contributions
         </Typography>
         <Typography variant="body1" gutterBottom>
-          This chart shows the number of power profiles contributed each week.
+          Profiles in the current library, grouped by the week they were added.
         </Typography>
       </Box>
 
       {weeklyData.length > 0 ? (
         <TimeSeriesChart
           series={weeklyData}
-          label="Contributions"
+          label="New profiles"
           chartType="bar"
           grouping={Grouping.Week}
           height={400}
         />
       ) : (
-        <Typography variant="body1">Loading data...</Typography>
+        <Typography variant="body1">No profiles to show.</Typography>
       )}
-
-      <Box sx={{ mt: 4, mb: 4 }}>
-        <Typography variant="body2" color="text.secondary">
-          Based on data from {powerProfiles.length} power profiles in the library.
-        </Typography>
-      </Box>
     </>
   );
 };

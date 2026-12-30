@@ -10,7 +10,7 @@ import { StructuredData } from "../seo/StructuredData";
 
 const title = "Smart home energy research";
 const description =
-  "Explore Powercalc studies of smart bulbs, plugs and speakers. Download the readings and follow each measurement back to its device profile.";
+  "Our smart bulb, plug and speaker studies use fixed sets of measurements. Download the CSV for each study. Live comparisons can include newer profiles.";
 const breadcrumbs = [{ label: "Home", to: "/" }, { label: "Research" }];
 const articles = Object.values(studies);
 

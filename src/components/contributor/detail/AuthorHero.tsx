@@ -2,7 +2,7 @@ import DevicesOtherIcon from "@mui/icons-material/DevicesOther";
 import FactoryIcon from "@mui/icons-material/Factory";
 import GitHubIcon from "@mui/icons-material/GitHub";
 import LibraryBooksIcon from "@mui/icons-material/LibraryBooks";
-import { Box, Button, Chip, Paper, Stack, Typography } from "@mui/material";
+import { Box, Button, Chip, Link, Paper, Stack, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router";
 
 import { plural } from "../../../utils/plural";
@@ -162,11 +162,13 @@ export const AuthorHero = ({
         borderColor: "divider",
       }}
     >
-      <InlineHeroStat
-        icon={<LibraryBooksIcon fontSize="small" />}
-        value={contributionCount}
-        label="Profiles"
-      />
+      <Link href="#contributed-profiles" underline="always" aria-label="View contributed profiles">
+        <InlineHeroStat
+          icon={<LibraryBooksIcon fontSize="small" />}
+          value={contributionCount}
+          label="Profiles"
+        />
+      </Link>
       <InlineHeroStat
         icon={<FactoryIcon fontSize="small" />}
         value={manufacturerCount}

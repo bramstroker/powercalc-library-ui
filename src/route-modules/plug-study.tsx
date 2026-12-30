@@ -136,7 +136,7 @@ const PlugStudy = () => (
       cannot isolate the effect of the radio. A dedicated hub would add its own consumption.
     </p>
     <Link component={RouterLink} to="/compare/zigbee-vs-wifi">
-      Compare Zigbee and Wi-Fi models →
+      Compare Zigbee and Wi-Fi plugs in the live library →
     </Link>
     <h2>How we analysed the profiles</h2>
     <p>

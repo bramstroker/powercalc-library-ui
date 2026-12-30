@@ -68,7 +68,7 @@ const Comparisons = () => {
         {title}
       </Typography>
       <Typography sx={{ mt: 1 }} color="text.secondary">
-        Choose a comparison and enter your electricity price to see annual costs for each model.
+        Compare models in the current library. Enter your electricity price to see annual costs.
       </Typography>
       <Stack
         component="nav"

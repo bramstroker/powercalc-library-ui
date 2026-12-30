@@ -15,7 +15,7 @@ const ProfileStatsGrid = lazy(() =>
 
 const loading = (
   <Box role="status" sx={{ minHeight: 320 }}>
-    Loading profile statistics…
+    Loading profile usage…
   </Box>
 );
 
@@ -28,8 +28,8 @@ export const Profiles = () => {
   return (
     <>
       <AnalyticsHeader
-        title="Profile statistics"
-        description="Profile usage across opted-in Powercalc installations."
+        title="Profile usage"
+        description="The percentage shows how many reporting installations use each profile. One installation can use several profiles."
         breadcrumbItems={[
           { label: "Home", to: "/" },
           { label: "Analytics", to: "/analytics" },

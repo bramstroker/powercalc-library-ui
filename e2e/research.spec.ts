@@ -102,6 +102,7 @@ test("aligns all research articles with the comparison directory on desktop", as
 test("opens the study and downloads all 63 profiles on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 780 });
   await page.goto("/research");
+  await expect(page.getByText(/Live comparisons can include newer profiles/)).toBeVisible();
   await page.getByRole("link", { name: /How much electricity does a smart plug use/ }).click();
   await expect(page).toHaveURL(/research\/smart-plug-standby-power$/);
   const article = page.getByRole("article");

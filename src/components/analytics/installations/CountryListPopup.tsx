@@ -48,7 +48,7 @@ export const CountryListPopup = ({ open, onClose, data }: CountryListPopupProps)
       aria-labelledby="country-list-dialog-title"
     >
       <DialogTitle id="country-list-dialog-title">
-        All Countries ({data.length} unique)
+        Installations by country ({data.length})
         <IconButton
           aria-label="close"
           onClick={onClose}
@@ -68,8 +68,8 @@ export const CountryListPopup = ({ open, onClose, data }: CountryListPopupProps)
               <TableRow>
                 <TableCell>Rank</TableCell>
                 <TableCell>Country</TableCell>
-                <TableCell align="right">Installation Count</TableCell>
-                <TableCell align="right">Percentage</TableCell>
+                <TableCell align="right">Installations</TableCell>
+                <TableCell align="right">Share of installations</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>

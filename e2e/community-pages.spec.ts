@@ -4,9 +4,9 @@ test("offers a focused path to contribute or request a device", async ({ page })
   await page.goto("/contribute");
 
   await expect(
-    page.getByRole("heading", { level: 1, name: "Contribute or request a device" }),
+    page.getByRole("heading", { level: 1, name: "Contribute a device profile" }),
   ).toBeVisible();
-  await expect(page).toHaveTitle("Contribute or request a device · Powercalc profile library");
+  await expect(page).toHaveTitle("Contribute a device profile · Powercalc profile library");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     "https://library.powercalc.nl/contribute",
@@ -15,7 +15,11 @@ test("offers a focused path to contribute or request a device", async ({ page })
     "href",
     "https://docs.powercalc.nl/contributing/measure/",
   );
-  await expect(page.getByText(/exact same physical model/)).toBeVisible();
+  await page.getByRole("link", { name: "see how to request a profile" }).click();
+  await expect(
+    page.getByRole("link", { name: "Request a light profile", exact: true }),
+  ).toBeInViewport();
+  await expect(page.getByText(/exact same model/)).toBeVisible();
 });
 
 test("documents the library data and links to its public sources", async ({ page }) => {
@@ -48,6 +52,9 @@ test("explains how to assess measurement quality", async ({ page }) => {
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     "https://library.powercalc.nl/measurement-quality",
+  );
+  await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText(
+    "Before using a profile",
   );
   await expect(page.getByRole("heading", { level: 2, name: "LUT quality bands" })).toBeVisible();
   await expect(page.getByText("Excellent: 95–100")).toBeVisible();

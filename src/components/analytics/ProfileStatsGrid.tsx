@@ -46,26 +46,24 @@ export const ProfileStatsGrid = ({ rows, manufacturers }: Props) => {
       {
         field: "count",
         type: "number",
-        headerName: "Number of sensors",
-        description: "The total number of sensors which were setup using this profile.",
+        headerName: "Sensors",
+        description: "Powercalc sensors using this profile.",
         flex: 1.5,
         minWidth: 200,
       },
       {
         field: "installation_count",
         type: "number",
-        headerName: "Number of installations",
-        description:
-          "The total number of unique installations having at least one sensor with this profile.",
+        headerName: "Installations",
+        description: "Reporting installations with at least one sensor using this profile.",
         flex: 1.5,
         minWidth: 200,
       },
       {
         field: "percentage",
         type: "number",
-        headerName: "Percentage",
-        description:
-          "Percentage of installations using this profile, calculated against total installations",
+        headerName: "Share of installations",
+        description: "Percentage of reporting installations using this profile.",
         flex: 1.5,
         minWidth: 200,
         valueFormatter: (value?: number) => {

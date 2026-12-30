@@ -100,7 +100,7 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData, location, error 
   if (error || !loaderData) {
     return createPageMeta({
       path: location.pathname,
-      title: "Author not found",
+      title: "Contributor not found",
       description: "This contributor does not exist in the current Powercalc library.",
       noIndex: true,
     });

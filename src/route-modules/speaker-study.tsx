@@ -143,7 +143,7 @@ const SpeakerStudy = () => (
     <p>
       For a speaker you rarely use, each extra watt in standby adds {annualKwh(1, 22).toFixed(2)}{" "}
       kWh a year at 22 idle hours a day. Multiply by your price per kWh, then add up the speakers in
-      each room. Check the readings for{" "}
+      each room. Check the live comparisons for{" "}
       <Link component={RouterLink} to="/compare/echo-vs-nest">
         Echo and Nest models
       </Link>{" "}

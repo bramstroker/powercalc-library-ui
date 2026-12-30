@@ -104,6 +104,9 @@ export const ContributorActivity = ({
         </Typography>
       </Box>
       <Stack direction="row" sx={{ gap: 2, flexWrap: "wrap" }}>
+        <Link component={RouterLink} to="/whats-new">
+          View library changes
+        </Link>
         <Link component={RouterLink} to="/statistics/top-contributors">
           View top contributors
         </Link>

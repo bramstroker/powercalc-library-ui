@@ -130,7 +130,9 @@ test("does not scroll sideways", async ({ page }) => {
 
 test("keeps time-series controls and charts within the phone viewport", async ({ page }) => {
   await page.goto("/analytics/time-series");
-  await expect(page.getByRole("heading", { name: "Install Date", level: 1 })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "New installations over time", level: 1 }),
+  ).toBeVisible();
 
   const layout = await page.evaluate(() => {
     const clientWidth = document.documentElement.clientWidth;

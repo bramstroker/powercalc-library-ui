@@ -158,7 +158,7 @@ const BulbStudy = () => (
       shows how much peak power can vary between bulbs with the same rating.
     </p>
     <Link component={RouterLink} to="/compare/smart-bulbs">
-      Compare smart bulbs by fitting and power →
+      Compare smart bulbs by fitting and power in the live library →
     </Link>
     <h2>How we analysed the profiles</h2>
     <p>

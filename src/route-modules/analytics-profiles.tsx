@@ -9,8 +9,9 @@ export const links: LinksFunction = () => libraryPreloadLinks;
 export const meta: MetaFunction = () =>
   createPageMeta({
     path: "/analytics/profiles",
-    title: "Profile statistics",
-    description: "Which Powercalc device profiles are most used across opted-in installations.",
+    title: "Profile usage",
+    description:
+      "Compare Powercalc profiles by sensor count and the share of reporting installations using each model.",
   });
 
 export default Profiles;

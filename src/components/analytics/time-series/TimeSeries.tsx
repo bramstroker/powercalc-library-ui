@@ -46,11 +46,20 @@ interface MetricOption {
 const METRIC_OPTIONS: MetricOption[] = [
   {
     value: "optin_date",
-    label: "Opt-in Date",
-    description: "Number of installations that have opted in to analytics.",
+    label: "New opt-ins",
+    description: "Grouped by the date each installation first reported to Powercalc (UTC).",
   },
-  { value: "install_date", label: "Install Date", description: "Number of new installations." },
-  { value: "sensors", label: "Sensors", description: "Number of sensors created." },
+  {
+    value: "install_date",
+    label: "New installations",
+    description: "Grouped by the date Powercalc was installed (UTC).",
+  },
+  {
+    value: "sensors",
+    label: "Net sensor change",
+    description:
+      "Change in the reported sensor total per period (UTC). A negative value means fewer sensors were reported.",
+  },
 ];
 
 export const TimeSeries = () => {
@@ -111,7 +120,7 @@ export const TimeSeries = () => {
         gridTemplateColumns: {
           xs: "minmax(0, 1fr)",
           sm: "repeat(2, minmax(0, 1fr))",
-          lg: "150px 110px 150px 150px auto",
+          lg: "200px 110px 150px 150px auto",
         },
         gap: 2,
         width: { xs: "100%", lg: "auto" },
@@ -204,7 +213,7 @@ export const TimeSeries = () => {
   return (
     <>
       <AnalyticsHeader
-        title={metricOption.label}
+        title={`${metricOption.label} over time`}
         description={metricOption.description ?? ""}
         breadcrumbItems={[
           { label: "Home", to: "/" },
@@ -223,7 +232,9 @@ export const TimeSeries = () => {
             grouping={selectedGrouping}
           />
         ) : (
-          <Box sx={{ textAlign: "center", p: 4 }}>Loading data...</Box>
+          <Box sx={{ textAlign: "center", p: 4 }}>
+            No data for this period. Try a different date range.
+          </Box>
         )}
       </Box>
     </>

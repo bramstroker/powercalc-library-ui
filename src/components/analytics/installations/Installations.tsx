@@ -115,7 +115,7 @@ export const Installations = () => {
     <>
       <AnalyticsHeader
         title="Installation statistics"
-        description="Overview of Home Assistant and PowerCalc versions used in installations."
+        description="The charts cover up to 10 versions per product. The trend lines track daily opt-ins and net changes in reported sensors over 30 days."
         breadcrumbItems={[
           { label: "Home", to: "/" },
           { label: "Analytics", to: "/analytics" },
@@ -126,8 +126,8 @@ export const Installations = () => {
       <Grid container spacing={4} sx={{ alignItems: "stretch" }}>
         <Grid size={{ xs: 12, md: 8 }}>
           <Stack spacing={4}>
-            <VersionChart title="Home Assistant Versions" data={haVersions} color="#7986cb" />
-            <VersionChart title="PowerCalc Versions" data={pcVersions} color="#f50057" />
+            <VersionChart title="Home Assistant versions" data={haVersions} color="#7986cb" />
+            <VersionChart title="Powercalc versions" data={pcVersions} color="#f50057" />
           </Stack>
         </Grid>
 
@@ -136,16 +136,16 @@ export const Installations = () => {
             <Grid container spacing={2}>
               <Grid size={{ xs: 12, md: 6 }}>
                 <StatCard
-                  title="Opt-ins"
+                  title="Reporting installations"
                   value={
                     summaryData.sampled_installations != null
                       ? compactNumberFormat.format(summaryData.sampled_installations)
                       : "0"
                   }
-                  interval={`${optinsLastMonth} in last 30 days`}
+                  interval={`${optinsLastMonth} new opt-ins in 30 days`}
                   trend="up"
                   hideTrendIcon
-                  tooltip="Number of users who have opted in for analytics"
+                  tooltip="Home Assistant installations that reported on at least two days"
                   data={optinsSeries}
                 />
               </Grid>
@@ -161,7 +161,7 @@ export const Installations = () => {
                   interval={`avg ${avgSensorsPerInstallation.toFixed(0)} per installation`}
                   trend="up"
                   hideTrendIcon
-                  tooltip="Total number of PowerCalc sensors created across all installations"
+                  tooltip="Powercalc sensors across reporting installations"
                   data={sensorsSeries}
                 />
               </Grid>

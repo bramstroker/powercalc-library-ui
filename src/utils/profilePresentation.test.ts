@@ -10,6 +10,7 @@ describe("humanizeIdentifier", () => {
 
   it("keeps acronyms spelled the way people write them", () => {
     expect(humanizeIdentifier("generic_iot")).toBe("Generic IoT");
+    expect(humanizeIdentifier("ups")).toBe("UPS");
     expect(humanizeIdentifier("lut")).toBe("LUT");
   });
 });

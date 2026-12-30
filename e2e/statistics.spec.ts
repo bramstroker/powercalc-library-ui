@@ -21,7 +21,7 @@ test("navigates to a statistics page through the Explore menu and overview", asy
   await expect(page.getByRole("heading", { name: "Top manufacturers", level: 1 })).toBeVisible();
 });
 
-test("links Contributors to the overview and its top-ten ranking", async ({ page }) => {
+test("links Contributors to the profile ranking", async ({ page }) => {
   await page.goto("/");
 
   await page.getByRole("button", { name: "Explore" }).click();
@@ -33,13 +33,15 @@ test("links Contributors to the overview and its top-ten ranking", async ({ page
   await page.getByRole("link", { name: "View top contributors" }).click();
 
   await expect(page).toHaveURL("/statistics/top-contributors");
-  await expect(page.getByRole("heading", { name: /Most Active Contributors/ })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Top contributors by profile count" }),
+  ).toBeVisible();
 });
 
 test("aggregates the profiles per manufacturer, most common first", async ({ page }) => {
   await page.goto("/statistics/top-manufacturers");
 
-  await expect(page.getByText("3 total manufacturers")).toBeVisible();
+  await expect(page.getByText("3 manufacturers · 4 profiles in the library")).toBeVisible();
 
   const rows = page.getByRole("row");
   await expect(rows.nth(1)).toContainText("Signify");
@@ -49,10 +51,16 @@ test("aggregates the profiles per manufacturer, most common first", async ({ pag
 test("aggregates the profiles per device type", async ({ page }) => {
   await page.goto("/statistics/top-device-types");
 
-  await expect(page.getByText("2 total device types")).toBeVisible();
+  await expect(page.getByText("2 device types · 4 profiles in the library")).toBeVisible();
 
   const rows = page.getByRole("row");
-  await expect(rows.nth(1)).toContainText("light");
+  await expect(rows.nth(1)).toContainText("Light");
+  await expect(page.getByRole("columnheader", { name: "Share of library" })).toBeVisible();
+  await expect(rows.nth(1)).toContainText("75.0%");
+  await expect(page.getByRole("link", { name: "Smart Switch" })).toHaveAttribute(
+    "href",
+    "/?deviceType=smart_switch",
+  );
   await expect(rows.nth(1)).toContainText("3");
 });
 
@@ -61,7 +69,7 @@ test("places the ranking selector below the heading on a narrow screen", async (
   await page.goto("/statistics/top-manufacturers");
 
   const heading = page.getByRole("heading", { name: "Top manufacturers", level: 1 });
-  const total = page.getByText("3 total manufacturers");
+  const total = page.getByText("3 manufacturers · 4 profiles in the library");
   const selector = page.getByRole("combobox", { name: "Show" });
   await expect(heading).toBeVisible();
   await expect(selector).toBeVisible();

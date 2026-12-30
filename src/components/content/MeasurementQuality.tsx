@@ -62,7 +62,7 @@ const qualityRange = (index: number) => {
 
 const CHECKS = [
   "The manufacturer and exact model ID match your device",
-  "The measurement device, method and firmware are recorded",
+  "The power meter, measurement method and firmware are recorded",
   "The measured or nominal voltage fits your region",
   "The calculation strategy and available power range suit your use case",
   "Any value marked estimated is acceptable for your needs",
@@ -77,9 +77,8 @@ export const MeasurementQuality = () => (
         Measurement quality
       </Typography>
       <Typography color="text.secondary" sx={{ mt: 1.5, lineHeight: 1.7, maxWidth: 800 }}>
-        Powercalc profiles are built from community measurements. This page explains how those
-        measurements become a profile, what the quality indicators mean, and which limitations to
-        consider before using one.
+        Start with the exact model ID and mains voltage. Then check how the profile was measured and
+        which values are estimates.
       </Typography>
     </Box>
 
@@ -90,6 +89,33 @@ export const MeasurementQuality = () => (
 
     <Grid container spacing={3}>
       <Grid size={{ xs: 12, md: 6 }}>
+        <QualitySection
+          id="assessment-heading"
+          title="Before using a profile"
+          icon={<CheckCircleOutlineIcon />}
+        >
+          <List dense disablePadding aria-label="Profile quality checklist">
+            {CHECKS.map((check) => (
+              <ListItem key={check} disableGutters sx={{ alignItems: "flex-start" }}>
+                <ListItemIcon sx={{ minWidth: 32, mt: 0.25 }}>
+                  <CheckCircleOutlineIcon color="primary" fontSize="small" />
+                </ListItemIcon>
+                <Typography color="text.secondary">{check}</Typography>
+              </ListItem>
+            ))}
+          </List>
+          <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: "wrap", mt: 1.5 }}>
+            <Link component={RouterLink} to="/">
+              Browse profiles
+            </Link>
+            <Link component={RouterLink} to="/contribute">
+              Improve the library
+            </Link>
+          </Stack>
+        </QualitySection>
+      </Grid>
+
+      <Grid size={{ xs: 12, md: 6 }}>
         <QualitySection id="methodology-heading" title="Methodology" icon={<ScienceOutlinedIcon />}>
           <Typography color="text.secondary">
             Contributors use the Powercalc measure tool to control a physical device, wait for each
@@ -99,8 +125,8 @@ export const MeasurementQuality = () => (
           </Typography>
           <Typography color="text.secondary" sx={{ mt: 1.5 }}>
             Profiles can record the meter, method, firmware, settings and measurement notes. These
-            details help you judge provenance; their absence does not prove that a measurement is
-            poor, but leaves less information to verify it.
+            details help you check how contributors collected the readings. Missing details make the
+            results harder to verify.
           </Typography>
           <Button
             href={MEASURE_GUIDE_URL}
@@ -180,9 +206,9 @@ export const MeasurementQuality = () => (
             region.
           </Typography>
           <Typography color="text.secondary" sx={{ mt: 1.5 }}>
-            A missing voltage means it was not recorded—not that the result is universal. The 120 V
-            and 230 V library filters are broad context bands, not guarantees of compatibility.
-            Dummy-load calibration for very low power also requires voltage readings.
+            The library filters group profiles into 120 V and 230 V bands. Comparisons filter by the
+            nominal voltage listed in each profile. If the voltage is missing, check the device
+            specifications before choosing a profile.
           </Typography>
           <Button
             href={LOW_POWER_GUIDE_URL}
@@ -209,33 +235,6 @@ export const MeasurementQuality = () => (
             preferred. No estimate label should be read as a precision guarantee for every other
             value.
           </Typography>
-        </QualitySection>
-      </Grid>
-
-      <Grid size={{ xs: 12, md: 6 }}>
-        <QualitySection
-          id="assessment-heading"
-          title="Before using a profile"
-          icon={<CheckCircleOutlineIcon />}
-        >
-          <List dense disablePadding aria-label="Profile quality checklist">
-            {CHECKS.map((check) => (
-              <ListItem key={check} disableGutters sx={{ alignItems: "flex-start" }}>
-                <ListItemIcon sx={{ minWidth: 32, mt: 0.25 }}>
-                  <CheckCircleOutlineIcon color="primary" fontSize="small" />
-                </ListItemIcon>
-                <Typography color="text.secondary">{check}</Typography>
-              </ListItem>
-            ))}
-          </List>
-          <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: "wrap", mt: 1.5 }}>
-            <Link component={RouterLink} to="/">
-              Browse profiles
-            </Link>
-            <Link component={RouterLink} to="/contribute">
-              Improve the library
-            </Link>
-          </Stack>
         </QualitySection>
       </Grid>
     </Grid>

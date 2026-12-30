@@ -9,6 +9,10 @@ test.beforeEach(async ({ page }) => {
 test("exposes every usage dashboard from the analytics overview", async ({ page }) => {
   await page.goto("/analytics");
 
+  await expect(page.getByRole("heading", { name: "Usage analytics" })).toBeVisible();
+  await expect(page.getByText(/Current sample/)).toHaveText(
+    "Current sample · 3,840 installations reporting on at least two days. Learn how to opt in",
+  );
   const dashboards = [
     ["View sensor usage", "/analytics/sensor-dimensions"],
     ["View installation statistics", "/analytics/installations"],
@@ -24,14 +28,18 @@ test("exposes every usage dashboard from the analytics overview", async ({ page 
   await page.getByRole("link", { name: "View usage over time", exact: true }).click();
 
   await expect(page).toHaveURL("/analytics/time-series");
-  await expect(page.getByRole("heading", { name: "Install Date" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "New installations over time" })).toBeVisible();
+  await page.getByRole("combobox", { name: "Metric" }).click();
+  await page.getByRole("option", { name: "Net sensor change" }).click();
+  await expect(page.getByText(/A negative value means fewer sensors were reported/)).toBeVisible();
 });
 
 test("shows the sortable profile grid by default on desktop", async ({ page }) => {
   await page.goto("/analytics/profiles");
 
+  await expect(page.getByText(/One installation can use several profiles/)).toBeVisible();
   const grid = page.getByRole("grid");
-  const percentage = grid.getByRole("columnheader", { name: /Percentage/ });
+  const percentage = grid.getByRole("columnheader", { name: "Share of installations" });
   await expect(percentage).toHaveAttribute("aria-sort", "descending");
   const model = grid.getByRole("columnheader", { name: /Model/ });
   await model.click();
