@@ -1,3 +1,5 @@
+import type { QueryFunctionContext } from "@tanstack/react-query";
+
 import type { ProfileStats } from "../api/analytics.api";
 import { fetchProfiles } from "../api/analytics.api";
 import type { LibraryJson } from "../api/library.api";
@@ -85,9 +87,9 @@ export const libraryQuery = () => ({
   queryKey: ["library"] as const,
   staleTime: Infinity,
   gcTime: Infinity,
-  queryFn: async (): Promise<LibraryData> => {
+  queryFn: async ({ client }: QueryFunctionContext): Promise<LibraryData> => {
     const [library, analyticsData] = await Promise.all([
-      fetchLibrary(),
+      client.ensureQueryData(browseLibraryQuery()),
       fetchProfiles().catch(() => undefined),
     ]);
     return buildLibraryData(library, analyticsData);

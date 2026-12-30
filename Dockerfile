@@ -38,7 +38,7 @@ COPY src/config/sensorDimensions.mjs ./src/config/sensorDimensions.mjs
 ENV PRERENDER_OUT=/documents/next \
     SITEMAP_OUTPUT=/documents/next/sitemap.xml \
     NGINX_REDIRECTS_OUTPUT=/documents/nginx-redirects.conf
-CMD ["sh", "-c", "node scripts/prerender.mjs --out \"$PRERENDER_OUT\" && node scripts/generate-sitemap.mjs && node scripts/content-refresh.mjs prepare /documents"]
+CMD ["sh", "-c", "node scripts/prerender.mjs --out \"$PRERENDER_OUT\" && node scripts/content-refresh.mjs prepare /documents"]
 
 # production environment
 FROM nginx:stable-perl

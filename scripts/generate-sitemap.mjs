@@ -226,18 +226,20 @@ export const renderSitemap = (entries, siteUrl = DEFAULT_SITE_URL) => {
   ].join("\n");
 };
 
+export const fetchLibrary = async (apiUrl = DEFAULT_LIBRARY_API_URL) => {
+  const response = await fetch(apiUrl, { signal: AbortSignal.timeout(30_000) });
+  if (!response.ok) throw new Error(`Unable to load the library: HTTP ${response.status}`);
+  return response.json();
+};
+
 export const generateSitemap = async ({
-  apiUrl = DEFAULT_LIBRARY_API_URL,
+  apiUrl,
+  library: snapshot,
   siteUrl = DEFAULT_SITE_URL,
   outputPath = resolve("build/client/sitemap.xml"),
   redirectsOutputPath = resolve("build/nginx-redirects.conf"),
 } = {}) => {
-  const response = await fetch(apiUrl, { signal: AbortSignal.timeout(30_000) });
-  if (!response.ok) {
-    throw new Error(`Unable to generate sitemap: ${apiUrl} returned HTTP ${response.status}`);
-  }
-
-  const library = await response.json();
+  const library = snapshot ?? (await fetchLibrary(apiUrl));
   const entries = collectSitemapEntries(library);
   const redirects = collectLegacyRedirects(library);
   if (entries.length === 0) throw new Error("Unable to generate sitemap: library is empty");

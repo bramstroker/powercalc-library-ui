@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import {
   buildRouteTree,
   collectPrerenderPaths,
   dataPath,
+  prerender,
   refreshPrerenderAllowlist,
   renderPath,
   renderSpaFallback,
@@ -203,5 +207,77 @@ describe("renderSpaFallback", () => {
     const { handler } = recordingHandler(() => html("<html>no scripts here</html>"));
 
     await assert.rejects(() => renderSpaFallback(handler), { message: /cannot hydrate/u });
+  });
+});
+
+describe("content refresh", () => {
+  const serverBuild = (seedPrerenderLibrary, render) => ({
+    entry: { module: { seedPrerenderLibrary, default: render } },
+    prerender: [],
+    routes: { root: { id: "root", path: "*", module: { default: () => null } } },
+    routeDiscovery: { mode: "initial" },
+    future: {},
+  });
+
+  it("uses one library snapshot and completes the documents before starting social cards", async (t) => {
+    const outDir = await mkdtemp(join(tmpdir(), "powercalc-refresh-"));
+    t.after(() => rm(outDir, { recursive: true, force: true }));
+    let requests = 0;
+    const api = createServer((_request, response) => {
+      response.writeHead(++requests === 1 ? 200 : 503);
+      response.end(JSON.stringify(library));
+    });
+    await new Promise((resolve) => api.listen(0, "127.0.0.1", resolve));
+    t.after(() => api.close());
+    let snapshot;
+    const files = [];
+    const log = [];
+    const count = await prerender({
+      serverBuild: serverBuild(
+        (data) => {
+          snapshot = data;
+        },
+        () => {
+          assert.deepEqual(snapshot, library);
+          return html("window.__reactRouterContext = {}");
+        },
+      ),
+      outDir,
+      apiUrl: `http://127.0.0.1:${api.address().port}/library/full?secret=hidden`,
+      sitemap: {
+        outputPath: join(outDir, "sitemap.xml"),
+        redirectsOutputPath: join(outDir, "redirects.conf"),
+      },
+      onFile: (path) => files.push(path),
+      log: (message) => log.push(message),
+    });
+    assert.equal(requests, 1);
+    assert.equal(count, collectPrerenderPaths(library).length);
+    assert.match(await readFile(join(outDir, "sitemap.xml"), "utf8"), /profiles\/signify\/lct010/);
+    assert.equal(files.at(-2), join(outDir, "__spa-fallback.html"));
+    assert.match(files.at(-1), /lct010\.png$/);
+    const output = log.join("\n");
+    assert.match(output, /API .*\/library\/full 200 in \d+ ms/);
+    assert.doesNotMatch(output, /secret|hidden/);
+    assert.match(output, /Render \/ completed in \d+ ms/);
+    assert.match(output, /Documents .*completed[\s\S]*Social cards completed/);
+  });
+
+  it("logs the failed path and skips social cards on a failed render", async () => {
+    const log = [];
+    const build = serverBuild(
+      () => {},
+      () => new Response(null, { status: 500 }),
+    );
+    await assert.rejects(
+      prerender({
+        serverBuild: build,
+        apiUrl: "data:application/json," + encodeURIComponent(JSON.stringify(library)),
+        log: (message) => log.push(message),
+      }),
+      /HTTP 500/,
+    );
+    assert.match(log.join("\n"), /Render \/ failed in \d+ ms/);
+    assert.ok(log.every((line) => !line.includes("Social cards")));
   });
 });

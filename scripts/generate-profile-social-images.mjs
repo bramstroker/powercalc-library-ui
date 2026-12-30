@@ -6,7 +6,7 @@ import sharp from "sharp";
 
 import { profileSocialImagePath } from "../src/utils/urlSlugs.mjs";
 
-import { DEFAULT_LIBRARY_API_URL } from "./generate-sitemap.mjs";
+import { fetchLibrary } from "./generate-sitemap.mjs";
 
 const CARD_WIDTH = 1200;
 const CARD_HEIGHT = 630;
@@ -182,14 +182,6 @@ export const generateProfileSocialImages = async ({
   return profiles.length;
 };
 
-const fetchLibrary = async (apiUrl) => {
-  const response = await fetch(apiUrl, { signal: AbortSignal.timeout(30_000) });
-  if (!response.ok) {
-    throw new Error(`Unable to generate social images: ${apiUrl} returned ${response.status}`);
-  }
-  return response.json();
-};
-
 const parseOutputDirectory = (argv) => {
   const outputIndex = argv.findIndex((argument) => argument === "--out");
   const inlineOutput = argv.find((argument) => argument.startsWith("--out="))?.split("=")[1];
@@ -200,7 +192,7 @@ const isMainModule = process.argv[1] && resolve(process.argv[1]) === fileURLToPa
 if (isMainModule) {
   const outDir = parseOutputDirectory(process.argv.slice(2));
   const count = await generateProfileSocialImages({
-    library: await fetchLibrary(process.env.LIBRARY_API_URL ?? DEFAULT_LIBRARY_API_URL),
+    library: await fetchLibrary(process.env.LIBRARY_API_URL),
     outDir,
     onFile: (outputPath) => console.log(`Generated ${outputPath}`),
   });

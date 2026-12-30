@@ -1,32 +1,20 @@
-import { spawn } from "node:child_process";
-import { cp, mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import { resolve } from "node:path";
 
-const children = new Set();
+import { generateProfileSocialImages } from "./generate-profile-social-images.mjs";
+import { fetchLibrary, generateSitemap } from "./generate-sitemap.mjs";
 
-const run = (command, args) =>
-  new Promise((resolve, reject) => {
-    const child = spawn(command, args, { stdio: "inherit" });
-    children.add(child);
-    child.on("error", reject);
-    child.on("exit", (code, signal) => {
-      children.delete(child);
-      if (code === 0) resolve();
-      else reject(new Error(`${command} ${args.join(" ")} exited with ${signal ?? code}`));
-    });
-  });
+// Finish HTML before starting Sharp workers. React Router has finished writing
+// the client directory, so the cards can go directly into their final location.
+execFileSync("react-router", ["build"], { stdio: "inherit" });
 
-const socialCardsDir = await mkdtemp(join(tmpdir(), "powercalc-social-cards-"));
-try {
-  await Promise.all([
-    run("react-router", ["build"]).then(() => run("node", ["scripts/generate-sitemap.mjs"])),
-    run("node", ["scripts/generate-profile-social-images.mjs", "--out", socialCardsDir]),
-  ]);
-  await cp(socialCardsDir, "build/client", { recursive: true });
-} catch (error) {
-  for (const child of children) child.kill();
-  throw error;
-} finally {
-  await rm(socialCardsDir, { recursive: true, force: true });
-}
+const library = await fetchLibrary(process.env.LIBRARY_API_URL);
+const urls = await generateSitemap({
+  library,
+  siteUrl: process.env.SITE_URL,
+  outputPath: process.env.SITEMAP_OUTPUT,
+  redirectsOutputPath: process.env.NGINX_REDIRECTS_OUTPUT,
+});
+console.log(`Generated sitemap.xml with ${urls} URLs`);
+const cards = await generateProfileSocialImages({ library, outDir: resolve("build/client") });
+console.log(`Generated ${cards} profile social images`);

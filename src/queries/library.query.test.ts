@@ -1,3 +1,4 @@
+import { QueryClient } from "@tanstack/react-query";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ProfileStats } from "../api/analytics.api";
@@ -6,7 +7,7 @@ import type { LibraryJson, LibraryModel } from "../api/library.api";
 import { fetchLibrary } from "../api/library.api";
 import { CalculationStrategy } from "../types/CalculationStrategy";
 
-import { libraryQuery } from "./library.query";
+import { browseLibraryQuery, libraryQuery } from "./library.query";
 
 vi.mock("../api/library.api", () => ({ fetchLibrary: vi.fn() }));
 vi.mock("../api/analytics.api", () => ({ fetchProfiles: vi.fn() }));
@@ -56,13 +57,22 @@ const analytics: ProfileStats[] = [
   { manufacturer: "signify", model: "LCA001", count: 100, installation_count: 40, percentage: 2.5 },
 ];
 
-const runQuery = () => libraryQuery().queryFn();
+const runQuery = () => new QueryClient().fetchQuery(libraryQuery());
 
 describe("libraryQuery", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     fetchLibraryMock.mockResolvedValue(library);
     fetchProfilesMock.mockResolvedValue(analytics);
+  });
+
+  it("enriches the prerendered catalogue without requesting it again", async () => {
+    const client = new QueryClient();
+    client.setQueryData(browseLibraryQuery().queryKey, library);
+    const data = await client.fetchQuery(libraryQuery());
+    expect(fetchLibraryMock).not.toHaveBeenCalled();
+    expect(data.total).toBe(3);
+    expect(data.powerProfiles[0].usageStats.installationCount).toBe(40);
   });
 
   it("flattens all manufacturer models into power profiles", async () => {
