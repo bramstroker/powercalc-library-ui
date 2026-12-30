@@ -61,7 +61,8 @@ test("filters the manufacturer index and sorts it by name", async ({ page }) => 
   await page.getByPlaceholder("Search manufacturers").fill("");
   await expect(page.getByText("Also known as Philips")).toBeHidden();
   await expect(page.getByRole("status")).toBeEmpty();
-  await page.getByRole("button", { name: "Name" }).click();
+  await page.getByLabel("Sort by").click();
+  await page.getByRole("option", { name: "Name A–Z" }).click();
 
   await expect(cards.first()).toContainText("IKEA");
   await expect(cards.last()).toContainText("Sonoff");
@@ -70,7 +71,8 @@ test("filters the manufacturer index and sorts it by name", async ({ page }) => 
 test("keeps the sorting when returning from a manufacturer page", async ({ page }) => {
   await page.goto("/manufacturers");
 
-  await page.getByRole("button", { name: "Name" }).click();
+  await page.getByLabel("Sort by").click();
+  await page.getByRole("option", { name: "Name A–Z" }).click();
   await expect(page).toHaveURL("/manufacturers?sort=name");
 
   await page.getByRole("link", { name: /Signify/ }).click();
@@ -79,7 +81,7 @@ test("keeps the sorting when returning from a manufacturer page", async ({ page 
   await page.goBack();
 
   await expect(page).toHaveURL("/manufacturers?sort=name");
-  await expect(page.getByRole("button", { name: "Name" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Sort by")).toHaveText("Name A–Z");
   await expect(page.getByTestId("manufacturer-list").getByRole("link").first()).toContainText(
     "IKEA",
   );

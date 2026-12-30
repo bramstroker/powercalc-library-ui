@@ -131,6 +131,8 @@ export const useContributorsViewModel = (now: Date) => {
     totalMatches: sortedMatches.length,
     visibleContributors: sortedMatches.slice(0, visibleCount),
     visibleCount,
+    resetFilters: () =>
+      updateFilters({ [PARAM.search]: null, [PARAM.active]: null, [PARAM.tier]: null }),
     clearActiveFilter: () => updateFilters({ [PARAM.active]: null }),
     loadMore: () =>
       updateSearchParams({ [PARAM.show]: String(visibleCount + CONTRIBUTOR_PAGE_SIZE) }),

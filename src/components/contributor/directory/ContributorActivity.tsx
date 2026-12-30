@@ -79,7 +79,12 @@ export const ContributorActivity = ({
   recentContributors: RecentContributor[];
   onShowActiveContributors: () => void;
 }) => (
-  <Box component="section" aria-labelledby="recent-activity-heading" sx={{ mb: 5 }}>
+  <Box
+    component="section"
+    id="recent-activity"
+    aria-labelledby="recent-activity-heading"
+    sx={{ mt: 5, scrollMarginTop: 80 }}
+  >
     <Stack
       direction={{ xs: "column", sm: "row" }}
       spacing={1}
@@ -98,9 +103,14 @@ export const ContributorActivity = ({
           New profiles and active contributors during the last {RECENT_ACTIVITY_DAYS} days.
         </Typography>
       </Box>
-      <Link component={RouterLink} to="/statistics/weekly-contributions" prefetch="intent">
-        View weekly contribution trends
-      </Link>
+      <Stack direction="row" sx={{ gap: 2, flexWrap: "wrap" }}>
+        <Link component={RouterLink} to="/statistics/top-contributors">
+          View top contributors
+        </Link>
+        <Link component={RouterLink} to="/statistics/weekly-contributions" prefetch="intent">
+          View weekly contribution trends
+        </Link>
+      </Stack>
     </Stack>
 
     <Grid container spacing={2} sx={{ mb: 2 }}>

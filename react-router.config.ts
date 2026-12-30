@@ -1,6 +1,6 @@
 import type { Config } from "@react-router/dev/config";
 
-import { collectSitemapEntries } from "./scripts/generate-sitemap.mjs";
+import { collectDocumentPaths } from "./scripts/generate-sitemap.mjs";
 import { API_ENDPOINTS } from "./src/config/api";
 
 type LibraryJson = {
@@ -24,7 +24,7 @@ const fetchPrerenderPaths = async (): Promise<string[]> => {
   }
 
   const library = (await response.json()) as LibraryJson;
-  const paths = collectSitemapEntries(library).map(({ path }: { path: string }) => decodeURI(path));
+  const paths = collectDocumentPaths(library);
   if (paths.length === 0) throw new Error("Unable to collect prerender paths: library is empty");
 
   return paths;

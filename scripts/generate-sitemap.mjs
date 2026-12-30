@@ -204,6 +204,12 @@ export const collectSitemapEntries = (library) => {
     .sort((a, b) => a.path.localeCompare(b.path));
 };
 
+// Include the noindex component reference in both static builds and content refreshes.
+export const collectDocumentPaths = (library) => [
+  ...collectSitemapEntries(library).map(({ path }) => decodeURI(path)),
+  "/style-guide",
+];
+
 export const renderSitemap = (entries, siteUrl = DEFAULT_SITE_URL) => {
   const baseUrl = siteUrl.replace(/\/+$/, "");
   const urls = entries.map(({ path, lastModified }) => {

@@ -21,6 +21,12 @@ npm run dev
 The development server prints its local URL. To use another API, set `VITE_API_BASE_URL` before
 starting the server.
 
+## Shared components
+
+Open `/style-guide` locally or follow **Developers → Library style guide** to try the directory
+controls, cards, empty state, badges and theme colours. The examples use the same components
+as the site. Directory components live in `src/components/shared/directory/`.
+
 ## External resources on profiles
 
 The product page comes from the library's `product_url`. For Zigbee profiles, run
