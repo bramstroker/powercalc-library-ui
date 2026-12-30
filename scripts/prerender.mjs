@@ -18,9 +18,15 @@
 
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
+import { PerformanceObserver } from "node:perf_hooks";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { DEFAULT_LIBRARY_API_URL, collectDocumentPaths } from "./generate-sitemap.mjs";
+import {
+  DEFAULT_LIBRARY_API_URL,
+  collectDocumentPaths,
+  fetchLibrary,
+  generateSitemap,
+} from "./generate-sitemap.mjs";
 import { generateProfileSocialImages } from "./generate-profile-social-images.mjs";
 
 // Must be set before anything React-adjacent is loaded, which is why `react-router` is imported
@@ -132,11 +138,39 @@ const writeFiles = async (outDir, files, onFile) => {
   }
 };
 
-const fetchLibrary = async (apiUrl) => {
-  const response = await fetch(apiUrl, { signal: AbortSignal.timeout(30_000) });
-  if (!response.ok)
-    throw new Error(`Unable to load the library: ${apiUrl} returned ${response.status}`);
-  return response.json();
+const timed = async (label, run, log) => {
+  const started = performance.now();
+  let completed = false;
+  try {
+    const result = await run();
+    completed = true;
+    return result;
+  } finally {
+    log?.(
+      `[refresh] ${label} ${completed ? "completed" : "failed"} in ${Math.round(performance.now() - started)} ms`,
+    );
+  }
+};
+
+// Observe native fetch in the server bundle too, without replacing fetch or
+// logging query strings. Resource timings include downloading the response body.
+const observeRequests = (log) => {
+  const report = (entries) => {
+    for (const entry of entries) {
+      if (entry.initiatorType !== "fetch") continue;
+      const url = new URL(entry.name);
+      if (url.protocol !== "http:" && url.protocol !== "https:") continue;
+      log(
+        `[refresh] API ${url.host}${url.pathname} ${entry.responseStatus || "failed"} in ${Math.round(entry.duration)} ms`,
+      );
+    }
+  };
+  const observer = new PerformanceObserver((list) => report(list.getEntries()));
+  observer.observe({ type: "resource" });
+  return () => {
+    report(observer.takeRecords());
+    observer.disconnect();
+  };
 };
 
 /**
@@ -145,12 +179,14 @@ const fetchLibrary = async (apiUrl) => {
  * the loaders run a second time for the document and the SPA fallback comes back as a fully
  * rendered home page instead of the empty shell.
  */
-const withBuildRequests = async (run) => {
+const withBuildRequests = async (log, run) => {
+  const stop = log && observeRequests(log);
   const previous = process.env.IS_RR_BUILD_REQUEST;
   process.env.IS_RR_BUILD_REQUEST = "yes";
   try {
     return await run();
   } finally {
+    stop?.();
     if (previous === undefined) delete process.env.IS_RR_BUILD_REQUEST;
     else process.env.IS_RR_BUILD_REQUEST = previous;
   }
@@ -161,9 +197,12 @@ export const prerender = async ({
   outDir,
   apiUrl = DEFAULT_LIBRARY_API_URL,
   onFile,
+  log,
+  sitemap,
 }) =>
-  withBuildRequests(async () => {
-    const library = await fetchLibrary(apiUrl);
+  withBuildRequests(log, async () => {
+    const library = await timed("Library snapshot", () => fetchLibrary(apiUrl), log);
+    serverBuild.entry.module.seedPrerenderLibrary(library);
     const paths = collectPrerenderPaths(library);
     refreshPrerenderAllowlist(serverBuild, paths);
 
@@ -181,16 +220,25 @@ export const prerender = async ({
         const withData = matches.some(
           (match) => serverBuild.routes[match.route.id]?.module?.loader,
         );
-        await writeFiles(outDir, await renderPath(handler, path, { withData }), onFile);
+        const files = await timed(
+          `Render ${path}`,
+          () => renderPath(handler, path, { withData }),
+          log,
+        );
+        await writeFiles(outDir, files, onFile);
       }
 
       await writeFiles(outDir, await renderSpaFallback(handler), onFile);
     };
 
-    await Promise.all([
-      renderDocuments(),
-      generateProfileSocialImages({ library, outDir, onFile }),
-    ]);
+    await timed(`Documents (${paths.length} routes)`, renderDocuments, log);
+    if (sitemap)
+      await timed("Sitemap and redirects", () => generateSitemap({ ...sitemap, library }), log);
+    await timed(
+      "Social cards",
+      () => generateProfileSocialImages({ library, outDir, onFile }),
+      log,
+    );
 
     return paths.length;
   });
@@ -216,7 +264,12 @@ if (isMainModule) {
     serverBuild: await import(pathToFileURL(serverPath).href),
     outDir,
     apiUrl: process.env.LIBRARY_API_URL ?? DEFAULT_LIBRARY_API_URL,
-    onFile: (outputPath) => console.log(`Prerendered ${outputPath}`),
+    log: console.log,
+    sitemap: process.env.SITEMAP_OUTPUT && {
+      outputPath: process.env.SITEMAP_OUTPUT,
+      redirectsOutputPath: process.env.NGINX_REDIRECTS_OUTPUT,
+      siteUrl: process.env.SITE_URL,
+    },
   });
 
   console.log(`Prerendered ${count} paths into ${outDir}`);

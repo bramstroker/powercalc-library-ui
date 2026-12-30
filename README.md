@@ -178,6 +178,13 @@ In production this runs as the `renderer` image built from the same commit as th
 recreate, and leaves every content-hashed asset URL — and the tabs holding them open — intact. The
 `Refresh content` workflow does this hourly.
 
+Each refresh fetches the catalogue once and seeds the renderer’s query cache before the first
+route. Documents, the sitemap, redirects, integration links and social cards use that same snapshot.
+Both builds and refreshes finish rendering HTML before starting the social card workers.
+The renderer allows 30 seconds per HTML render. The refresh log reports the snapshot time, API
+request durations and HTTP statuses, elapsed time per route (including loader data), and totals
+for the document, sitemap and social card stages. A failed stage stops publication.
+
 Direct page requests only serve published HTML; unknown and removed entities return HTTP 404.
 New profiles become directly accessible after the next successful content refresh. Previous model
 IDs supplied as `legacy_ids` redirect permanently to the current profile, preserving query strings.

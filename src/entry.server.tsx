@@ -5,9 +5,21 @@ import { renderToPipeableStream } from "react-dom/server";
 import type { EntryContext, RouterContextProvider } from "react-router";
 import { ServerRouter } from "react-router";
 
+import type { LibraryJson } from "./api/library.api";
+import { browseLibraryQuery } from "./queries/library.query";
+import { queryClient } from "./queryClient";
 import { provideEarlyStyles } from "./utils/prerenderStyles";
 
-export const streamTimeout = 10_000;
+const renderTimeout = 30_000;
+// Give React Router one second to flush a timed-out loader before aborting React.
+export const streamTimeout = renderTimeout - 1000;
+
+// The refresh script runs outside Vite. Seed the query client inside the compiled
+// server bundle so every route sees the same catalogue that supplied its paths.
+export const seedPrerenderLibrary = (library: LibraryJson) => {
+  queryClient.clear();
+  queryClient.setQueryData(browseLibraryQuery().queryKey, library);
+};
 
 /**
  * Copied from the React Router default entry to change one thing: this build never streams.
@@ -35,10 +47,13 @@ export default function handleRequest(
   }
 
   return new Promise((resolve, reject) => {
-    let timeoutId: ReturnType<typeof setTimeout> | undefined = setTimeout(
-      () => abort(),
-      streamTimeout + 1000,
-    );
+    const timeoutId = setTimeout(() => {
+      abort(
+        new Error(
+          `Render timed out after ${renderTimeout} ms for ${new URL(request.url).pathname}`,
+        ),
+      );
+    }, renderTimeout);
 
     const { pipe, abort } = renderToPipeableStream(
       <ServerRouter context={routerContext} url={request.url} />,
@@ -47,7 +62,6 @@ export default function handleRequest(
           const body = new PassThrough({
             final(callback) {
               clearTimeout(timeoutId);
-              timeoutId = undefined;
               callback();
             },
           });
@@ -69,6 +83,7 @@ export default function handleRequest(
           );
         },
         onShellError(error: unknown) {
+          clearTimeout(timeoutId);
           reject(error);
         },
         onError(error: unknown) {
