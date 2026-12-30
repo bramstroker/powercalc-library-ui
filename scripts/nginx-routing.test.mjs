@@ -93,11 +93,6 @@ test(
         await new Promise((resolve) => setTimeout(resolve, 20));
       }
       assert.ok(ready, "Nginx did not start");
-      const oldCsv = await fetch(`${base}/assets/smart-plugs-2026-12-Ceh-Pi3J.csv`, {
-        redirect: "manual",
-      });
-      assert.equal(oldCsv.status, 301);
-      assert.equal(oldCsv.headers.get("location"), "/datasets/smart-plugs-2026-12.csv");
       const csv = await fetch(`${base}/datasets/example.csv`);
       assert.equal(csv.status, 200);
       assert.match(csv.headers.get("content-type"), /^text\/csv/);
@@ -134,6 +129,7 @@ test(
       for (const path of [
         "/profiles/unknown/model",
         "/integrations/unknown.json",
+        "/assets/smart-plugs-2026-12-Ceh-Pi3J.csv",
         "/datasets/unknown.csv",
         "/manufacturers/unknown",
         "/compare/unknown",
@@ -144,7 +140,7 @@ test(
         "/__spa-fallback.html",
         "/.redirects.json",
       ]) {
-        const response = await fetch(`${base}${path}`);
+        const response = await fetch(`${base}${path}`, { redirect: "manual" });
         assert.equal(response.status, 404, path);
         const body = await response.text();
         assert.ok(!body.includes("Loading Powercalc"));
