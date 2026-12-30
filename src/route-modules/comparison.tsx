@@ -3,7 +3,7 @@ import { useLoaderData } from "react-router";
 
 import { DeviceComparison } from "../components/profile/DeviceComparison";
 import { comparisons } from "../config/comparisons.mjs";
-import { prerenderedOrLiveClientLoader } from "../loaders/clientLoader";
+import { prerenderedOrLiveClientLoader, revalidateCollection } from "../loaders/clientLoader";
 import { libraryQuery } from "../queries/library.query";
 import { queryClient } from "../queryClient";
 import { createPageMeta } from "../seo/meta";
@@ -70,6 +70,7 @@ const loadComparison = async ({ params }: LoaderFunctionArgs) => {
 };
 
 export const loader = loadComparison;
+export const shouldRevalidate = revalidateCollection;
 export const clientLoader = prerenderedOrLiveClientLoader(loadComparison);
 export type ComparisonData = Awaited<ReturnType<typeof loadComparison>>;
 

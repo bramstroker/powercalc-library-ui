@@ -140,6 +140,7 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
   const selectedTab =
     tabs.find((t) => t.key === (tab === "sub-profiles" ? "json" : tab))?.key ?? "power";
   const group = comparisonGroup(effective);
+  const comparisonPath = "/compare/" + group;
   const { product, hasModel } = profileHeading(profile);
   const open = (tab: string) => updateSearchParams({ tab: tab === "power" ? null : tab });
   const brandPath = manufacturerPath(manufacturer.dirName);
@@ -299,7 +300,10 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
             </div>
           ))}
           {group && (
-            <Link className="pc-compare" to={"/compare/" + group}>
+            <Link
+              className="pc-compare"
+              to={results && back.startsWith(comparisonPath + "?") ? back : comparisonPath}
+            >
               Compare {group === "smart-plugs" ? "smart plugs" : comparisons[group].label} →
             </Link>
           )}

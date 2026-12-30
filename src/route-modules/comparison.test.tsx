@@ -250,6 +250,26 @@ describe("comparison landing pages", () => {
     },
   );
 
+  it("restores both the socket and form factor from a shared Hue comparison", async () => {
+    const data = await load("philips-hue", [
+      spot,
+      {
+        ...profile("signify", DeviceType.LIGHT, "bulb", "Hue White"),
+        deviceSpecs: { formFactor: "bulb", socket: ["E27"] },
+      },
+    ]);
+    render(
+      <MemoryRouter initialEntries={["/compare/philips-hue?socket=GU10&formFactor=spot"]}>
+        <CurrencyProvider>
+          <DeviceComparison {...data} />
+        </CurrencyProvider>
+      </MemoryRouter>,
+    );
+    expect(screen.getByLabelText("Socket")).toHaveValue("GU10");
+    expect(screen.getByLabelText("Light type")).toHaveValue("spot");
+    expect(screen.getByRole("status")).toHaveTextContent("1 of 2 devices");
+  });
+
   it("does not promote missing measurements or extrapolate from a single sample", async () => {
     expect((await load("shelly", [shelly])).summary).toBeNull();
     const data = await load("sonos-speakers", []);

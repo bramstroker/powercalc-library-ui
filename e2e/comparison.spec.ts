@@ -202,6 +202,84 @@ test("matches any supported connection and combines filters", async ({ page }) =
   await expect(rows).toContainText("INSPELNING");
 });
 
+test("keeps comparison filters, sort and schedule when returning from a profile", async ({
+  page,
+}) => {
+  await page.goto("/compare/smart-plugs");
+  const search = page.getByLabel("Find a model or brand");
+  const voltage = page.getByLabel("Mains voltage");
+  const connectivity = page.getByRole("combobox", { name: "Connectivity" });
+  const sort = page.getByLabel("Sort by");
+  const hours = page.getByRole("slider");
+  const profile = page.getByRole("link", { name: "IKEA INSPELNING" });
+
+  await voltage.selectOption("230");
+  await connectivity.selectOption("zigbee");
+  await sort.selectOption("device");
+  await hours.press("Home");
+  await search.pressSequentially("ikea e2206");
+  await expect(search).toHaveValue("ikea e2206");
+  await expect(page).toHaveURL((current) => current.searchParams.get("q") === "ikea e2206");
+  const url = new URL(page.url());
+  const comparisonPath = url.pathname + url.search;
+  expect(Object.fromEntries(url.searchParams)).toEqual({
+    mainsVoltage: "230",
+    connectivity: "zigbee",
+    sort: "device",
+    hours: "0",
+    q: "ikea e2206",
+  });
+
+  await profile.click();
+  const back = page.getByRole("link", { name: "Back to results" });
+  await expect(back).toHaveAttribute("href", comparisonPath);
+  await page.goBack();
+  await expect(page).toHaveURL(url.href);
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await expect(hours).toHaveValue("0");
+
+  await profile.click();
+  await page.getByRole("tab", { name: "Measurement details" }).click();
+  await expect(page.getByRole("link", { name: "Compare smart plugs" })).toHaveAttribute(
+    "href",
+    comparisonPath,
+  );
+  await back.click();
+  await expect(page).toHaveURL(url.href);
+  await page.reload();
+  await expect(search).toHaveValue("ikea e2206");
+  await expect(voltage).toHaveValue("230");
+  await expect(connectivity).toHaveValue("zigbee");
+  await expect(sort).toHaveValue("device");
+  await expect(hours).toHaveValue("0");
+  await expect(page.locator("tbody tr")).toContainText("1.93 kWh");
+});
+
+test("opens a shared comparison and removes defaults without dropping unrelated parameters", async ({
+  page,
+}) => {
+  await page.goto("/compare/smart-plugs?ref=share&hours=8&sort=off&connectivity=thread");
+  await expect(page.locator("tbody tr")).toContainText("2.66 kWh");
+  await expect(page.getByLabel("Sort by")).toHaveValue("off");
+  await page.getByRole("slider").press("End");
+  await page.getByLabel("Sort by").selectOption("energy");
+  await page.getByRole("combobox", { name: "Connectivity" }).selectOption("");
+  await expect(page).toHaveURL("/compare/smart-plugs?ref=share");
+  await expect(page.locator("tbody tr")).toHaveCount(3);
+});
+
+test("ignores stale or unavailable comparison options", async ({ page }) => {
+  await page.goto(
+    "/compare/smart-plugs?hours=25&sort=bogus&mainsVoltage=999&connectivity=old&socket=E27",
+  );
+  await expect(page.locator("tbody tr")).toHaveCount(3);
+  await expect(page.getByRole("slider")).toHaveValue("24");
+  await expect(page.getByLabel("Sort by")).toHaveValue("energy");
+  await page.goto("/compare/echo-vs-nest?sort=off&formFactor=plug&connectivity=matter");
+  await expect(page.getByLabel("Sort by")).toHaveValue("energy");
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+});
+
 test("compares speakers in standby only", async ({ page }) => {
   await page.goto("/compare/echo-vs-nest");
   await expect(page.locator("tbody tr")).toHaveCount(1);
