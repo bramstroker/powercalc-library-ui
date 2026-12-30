@@ -7,6 +7,7 @@ import { connectivityLabel, humanizeIdentifier } from "../../../utils/profilePre
 import { profilePath } from "../../../utils/urlSlugs.mjs";
 import { FILTER_PANEL_WIDTH } from "../filters/filterPanelLayout";
 
+import { ALIASES_MIN_WIDTH, DEVICE_TYPE_MIN_WIDTH } from "./gridLayout";
 import { profileRowId } from "./profileRowId";
 
 const filterSections = [
@@ -98,9 +99,18 @@ export const DesktopProfilePreview = ({ rows }: { rows: PowerProfile[] }) => {
         minWidth: 0,
         overflow: "auto",
         typography: "body2",
+        containerType: "inline-size",
+        "& th:nth-of-type(2)": { width: "min(20%,180px)" },
+        "& th:nth-of-type(3)": { width: "16%" },
+        [`@container (width < ${ALIASES_MIN_WIDTH}px)`]: {
+          "& tr > :nth-of-type(5)": { display: "none" },
+          "& th:nth-of-type(3)": { width: "21%" },
+        },
+        [`@container (width < ${DEVICE_TYPE_MIN_WIDTH}px)`]: {
+          "& tr > :first-of-type": { display: "none" },
+        },
         "& table": {
           width: "100%",
-          minWidth: 910,
           tableLayout: "fixed",
           borderCollapse: "collapse",
         },
@@ -126,8 +136,8 @@ export const DesktopProfilePreview = ({ rows }: { rows: PowerProfile[] }) => {
         <thead>
           <tr>
             <th style={{ width: 110 }}>Device type</th>
-            <th style={{ width: 180 }}>Manufacturer</th>
-            <th style={{ width: "16%" }}>Model</th>
+            <th>Manufacturer</th>
+            <th>Model</th>
             <th>Name</th>
             <th style={{ width: "16%" }}>Aliases</th>
             <th style={{ width: 140 }}>Connectivity</th>

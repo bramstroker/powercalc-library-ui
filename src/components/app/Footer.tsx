@@ -1,89 +1,152 @@
 import GitHubIcon from "@mui/icons-material/GitHub";
-import { Box, Link, Typography } from "@mui/material";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import { Box, Button, Link, Paper, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router";
 
+import { EXPLORE_NAVIGATION } from "../header/exploreNavigation";
 import { SupportPowercalcButton } from "../shared/SupportPowercalc";
 
-const NAVIGATION_LINKS = [
-  { label: "Browse profiles", to: "/" },
-  { label: "Manufacturers", to: "/manufacturers" },
-  { label: "Device types", to: "/device-types" },
-  { label: "Compare devices", to: "/compare" },
-  { label: "Research", to: "/research" },
-  { label: "Contributors", to: "/contributors" },
-  { label: "Contribute", to: "/contribute" },
-  { label: "What's new", to: "/whats-new" },
-  { label: "Library statistics", to: "/statistics" },
-  { label: "Usage analytics", to: "/analytics" },
-  { label: "Measurement quality", to: "/measurement-quality" },
-  { label: "Developers", to: "/developers" },
-  { label: "About", to: "/about" },
-] as const;
+const links = EXPLORE_NAVIGATION.flatMap((section) => section.items);
+const shortcuts = new Set(["/compare", "/research", "/contribute", "/whats-new", "/about"]);
+const primary = links.filter(({ path }) => shortcuts.has(path));
+const secondary = links.filter(({ path }) => !shortcuts.has(path));
 
-export const Footer = () => {
-  const currentYear = new Date().getFullYear();
-
-  return (
+export const Footer = () => (
+  <Box
+    component="footer"
+    sx={{
+      mt: "auto",
+      borderTop: 1,
+      borderColor: "divider",
+      bgcolor: "background.paper",
+      px: { xs: 1.5, sm: 2, lg: 3 },
+      py: { xs: 1, md: 0.5 },
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+      flexWrap: "wrap",
+      columnGap: 1,
+      rowGap: 1,
+      flexDirection: { xs: "column", md: "row" },
+    }}
+  >
     <Box
-      component="footer"
-      sx={(theme) => ({
-        py: 1.5,
-        px: 2,
-        mt: "auto",
-        backgroundColor: theme.palette.grey[900],
-        ...theme.applyStyles("light", { backgroundColor: theme.palette.grey[200] }),
-        display: "flex",
-        flexDirection: "column",
+      component="nav"
+      aria-label="Footer navigation"
+      sx={{
+        display: { xs: "grid", sm: "flex" },
+        width: { xs: "100%", sm: "auto" },
+        gridTemplateColumns: "auto auto auto",
+        justifyContent: "space-between",
+        columnGap: { xs: 0.75, sm: 1.5, md: 1, lg: 2.5 },
         alignItems: "center",
-        justifyContent: "center",
-        gap: 1,
-      })}
+        "& a, & button": {
+          display: "inline-flex",
+          alignItems: "center",
+          minHeight: { xs: 40, md: 36 },
+          fontSize: { xs: "0.8125rem", lg: "0.875rem" },
+        },
+      }}
     >
-      <Box
-        component="nav"
-        aria-label="Footer navigation"
+      {primary.map(({ label, path }) => (
+        <Link key={path} component={RouterLink} to={path} color="text.secondary" underline="hover">
+          {label}
+        </Link>
+      ))}
+      <Button
+        popoverTarget="footer-links"
+        endIcon={<KeyboardArrowDownIcon />}
         sx={{
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "center",
-          columnGap: 1.25,
-          rowGap: 0.5,
+          anchorName: "--more-links",
+          justifyContent: "start",
+          p: 0,
+          minWidth: 0,
+          textTransform: "none",
+          color: "text.secondary",
+          "& .MuiButton-endIcon": { ml: 0.25, mr: 0, transform: "rotate(180deg)" },
+          "&:has(+ :popover-open) .MuiButton-endIcon": { transform: "none" },
         }}
       >
-        {NAVIGATION_LINKS.map(({ label, to }) => (
-          <Link key={to} component={RouterLink} to={to} color="inherit" variant="body2">
+        More links
+      </Button>
+      <Paper
+        id="footer-links"
+        popover="auto"
+        elevation={6}
+        sx={{
+          "&:not(:popover-open)": { display: "none" },
+          display: "grid",
+          gridTemplateColumns: "repeat(2,minmax(0,1fr))",
+          position: "fixed",
+          inset: "auto 0 64px",
+          mx: "auto",
+          my: 0,
+          "@supports (bottom: anchor(top))": {
+            bottom: "min(calc(anchor(top) + 6px), 45dvh)",
+            maxHeight: "52dvh",
+            left: { sm: "clamp(12px, calc(anchor(center) - 190px), 100vw - 392px)" },
+            right: { sm: "auto" },
+            positionAnchor: "--more-links",
+          },
+          width: 380,
+          maxWidth: "calc(100vw - 24px)",
+          maxHeight: "calc(100dvh - 80px)",
+          border: 1,
+          borderColor: "divider",
+          borderRadius: 2,
+          p: 1,
+          "& a": {
+            px: 1,
+            borderRadius: 1,
+            "&:hover, &:focus-visible": { bgcolor: "action.hover" },
+          },
+        }}
+      >
+        {secondary.map(({ label, path }) => (
+          <Link
+            key={path}
+            component={RouterLink}
+            to={path}
+            color="inherit"
+            underline="none"
+            onClick={(event) =>
+              event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover()
+            }
+          >
             {label}
           </Link>
         ))}
-      </Box>
-
-      <Box
-        sx={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: 2,
-        }}
-      >
-        <Link
-          href="https://github.com/bramstroker/homeassistant-powercalc"
-          target="_blank"
-          rel="noopener noreferrer"
-          color="inherit"
-          variant="body2"
-          sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}
-        >
-          <GitHubIcon fontSize="small" />
-          GitHub
-        </Link>
-
-        <SupportPowercalcButton size="small" subtle />
-
-        <Typography variant="body2" color="text.secondary">
-          © {currentYear} Bram Gerritsen
-        </Typography>
-      </Box>
+      </Paper>
     </Box>
-  );
-};
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        flexWrap: "wrap",
+        justifyContent: "center",
+        columnGap: { xs: 2, md: 1.5, lg: 2 },
+        rowGap: 1,
+        width: { xs: "100%", sm: "auto" },
+        borderTop: { xs: "1px solid", sm: 0 },
+        borderColor: { xs: "divider" },
+        pt: { xs: 1, sm: 0 },
+      }}
+    >
+      <Link
+        href="https://github.com/bramstroker/homeassistant-powercalc"
+        target="_blank"
+        rel="noopener noreferrer"
+        color="inherit"
+        variant="body2"
+        underline="hover"
+        sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, minHeight: 36 }}
+      >
+        <GitHubIcon fontSize="small" /> GitHub
+      </Link>
+      <SupportPowercalcButton size="small" subtle />
+      <Typography variant="caption" color="text.secondary">
+        © {new Date().getFullYear()} Bram Gerritsen
+      </Typography>
+    </Box>
+  </Box>
+);

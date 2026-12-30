@@ -13,22 +13,26 @@ describe("Footer", () => {
     );
 
     const navigation = screen.getByRole("navigation", { name: "Footer navigation" });
-    const links = within(navigation).getAllByRole("link");
+    const links = within(navigation).getAllByRole("link", { hidden: true });
+    expect(within(navigation).getByRole("button", { name: "More links" })).toHaveAttribute(
+      "popovertarget",
+      "footer-links",
+    );
 
     expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Compare devices", "/compare"],
+      ["Research", "/research"],
+      ["Contribute", "/contribute"],
+      ["What's new", "/whats-new"],
+      ["About", "/about"],
       ["Browse profiles", "/"],
       ["Manufacturers", "/manufacturers"],
       ["Device types", "/device-types"],
-      ["Compare devices", "/compare"],
-      ["Research", "/research"],
-      ["Contributors", "/contributors"],
-      ["Contribute", "/contribute"],
-      ["What's new", "/whats-new"],
       ["Library statistics", "/statistics"],
       ["Usage analytics", "/analytics"],
+      ["Contributors", "/contributors"],
       ["Measurement quality", "/measurement-quality"],
       ["Developers", "/developers"],
-      ["About", "/about"],
     ]);
 
     expect(screen.getByRole("link", { name: "Support Powercalc" })).toHaveAttribute(
