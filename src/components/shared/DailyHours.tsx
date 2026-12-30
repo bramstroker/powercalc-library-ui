@@ -45,6 +45,8 @@ export const DailyHours = ({
             onClick={() => change(h)}
             sx={{
               flex: 1,
+              px: 0.25,
+              whiteSpace: "nowrap",
               borderRadius: 1,
               border: 1,
               borderColor: hours === h ? "primary.main" : "divider",
