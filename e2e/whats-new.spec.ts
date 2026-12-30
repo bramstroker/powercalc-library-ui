@@ -14,7 +14,7 @@ test("lists profile additions and measurement updates by merged pull request", a
   await expect(
     page.getByText("Measurements updated", { exact: true }).filter({ visible: true }),
   ).toBeVisible();
-  await expect(page.getByText("New profile")).toHaveCount(2);
+  await expect(page.getByText("New profile", { exact: true })).toHaveCount(2);
   await expect(page.getByText("Improve Signify LCA001 measurements")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Pull request #5002" })).toHaveAttribute(
     "href",
@@ -40,12 +40,12 @@ test("lists profile additions and measurement updates by merged pull request", a
 
   await page.getByRole("button", { name: "Added profiles" }).click();
   await expect(page).toHaveURL("/whats-new?type=profile_added");
-  await expect(page.getByText("New profile")).toHaveCount(2);
+  await expect(page.getByText("New profile", { exact: true })).toHaveCount(2);
   await expect(page.getByText("Measurements updated")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Updated measurements" }).click();
   await expect(page).toHaveURL("/whats-new?type=measurement_updated");
-  await expect(page.getByText("New profile")).toHaveCount(0);
+  await expect(page.getByText("New profile", { exact: true })).toHaveCount(0);
   await expect(
     page.getByText("Measurements updated", { exact: true }).filter({ visible: true }),
   ).toBeVisible();

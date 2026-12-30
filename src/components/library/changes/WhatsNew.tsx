@@ -34,6 +34,7 @@ import { safeGithubPullRequestUrl } from "../../../utils/externalUrls";
 import { humanizeIdentifier } from "../../../utils/profilePresentation";
 import { authorPath, profilePath, slugifyPathSegment } from "../../../utils/urlSlugs.mjs";
 import { DeviceTypeIcon } from "../../profile/DeviceTypeIcon";
+import { DirectoryHeader } from "../../shared/directory/DirectoryHeader";
 import { PageBreadcrumbs } from "../../shared/PageBreadcrumbs";
 
 interface WhatsNewProps {
@@ -166,7 +167,7 @@ const ProfileChange = ({
   const deviceType = currentProfile?.deviceType ?? profile.device_type;
 
   return (
-    <Box sx={{ alignItems: "flex-start", display: "flex", gap: 1.5, py: 1.25 }}>
+    <Box sx={{ alignItems: "flex-start", display: "flex", gap: 1.25, py: 0.75 }}>
       <Box
         sx={{
           color: change.type === "profile_added" ? "success.main" : "primary.main",
@@ -241,7 +242,11 @@ const PullRequestChange = ({
   );
 
   return (
-    <Box component="article" sx={{ px: 2, py: 1.75 }} data-testid="whats-new-pull-request">
+    <Box
+      component="article"
+      sx={{ px: { xs: 1.5, sm: 2 }, py: 1.25, overflowWrap: "anywhere" }}
+      data-testid="whats-new-pull-request"
+    >
       {isBatch ? (
         <Box component="details" sx={{ mb: 1 }}>
           <Box
@@ -260,29 +265,41 @@ const PullRequestChange = ({
             }}
           >
             {batchSummary}
-            <Typography
-              component="span"
-              variant="body2"
-              color="text.secondary"
-              sx={{ display: "block", mt: 0.5 }}
-            >
-              Expand or collapse the profile list
-            </Typography>
           </Box>
           {profileChanges}
         </Box>
       ) : (
         profileChanges
       )}
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
-        Contributed by <ContributorLinks change={change} /> ·{" "}
+      <Typography
+        component="div"
+        variant="body2"
+        color="text.secondary"
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          columnGap: 1.5,
+          rowGap: 0.5,
+          pl: isBatch ? 0 : 4.25,
+          mt: 0.5,
+        }}
+      >
+        <span>
+          Contributed by <ContributorLinks change={change} />
+        </span>
         {pullRequestUrl ? (
-          <Link href={pullRequestUrl} target="_blank" rel="noopener noreferrer" underline="hover">
+          <Link
+            href={pullRequestUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            underline="hover"
+            sx={{ whiteSpace: "nowrap" }}
+          >
             Pull request #{change.source.pull_request_number}
             <OpenInNewIcon sx={{ ml: 0.4, fontSize: "inherit", verticalAlign: "text-bottom" }} />
           </Link>
         ) : (
-          <>Pull request #{change.source.pull_request_number}</>
+          <span>Pull request #{change.source.pull_request_number}</span>
         )}
       </Typography>
     </Box>
@@ -317,24 +334,35 @@ export const WhatsNew = ({ initialPage }: WhatsNewProps) => {
   return (
     <Box>
       <PageBreadcrumbs items={[{ label: "Home", to: "/" }, { label: "What's new" }]} />
-      <Typography variant="h4" component="h1" gutterBottom>
-        What&apos;s new
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 3, maxWidth: 760 }}>
-        Find new device profiles and updated measurements. Follow the pull request link to see what
-        changed.
-      </Typography>
-
+      <DirectoryHeader
+        title="What's new"
+        summary="Browse new profiles and updated measurements. Follow the pull request link for details."
+      />
       <ToggleButtonGroup
         value={changeTypeFilter}
         exclusive
-        fullWidth
+        color="primary"
         size="small"
         aria-label="Filter changes"
         onChange={(_event, next: ChangeTypeFilter | null) => {
           if (next) updateSearchParams({ type: next === "all" ? null : next });
         }}
-        sx={{ mb: 3, maxWidth: 520 }}
+        sx={{
+          mb: 2.5,
+          maxWidth: "100%",
+          "& button": {
+            px: { xs: 0.75, sm: 2 },
+            py: 1,
+            lineHeight: 1.35,
+            fontWeight: 600,
+            minHeight: 40,
+            "&:focus-visible": {
+              outline: "2px solid",
+              outlineColor: "primary.main",
+              outlineOffset: -3,
+            },
+          },
+        }}
       >
         {CHANGE_TYPE_FILTERS.map((filter) => (
           <ToggleButton key={filter.value} value={filter.value}>
@@ -357,13 +385,20 @@ export const WhatsNew = ({ initialPage }: WhatsNewProps) => {
         <Paper
           key={day}
           variant="outlined"
-          sx={{ mb: 2.5, overflow: "hidden" }}
+          sx={{ mb: 2.5, overflow: "hidden", borderRadius: 2 }}
           data-testid="whats-new-day"
         >
           <Typography
             variant="subtitle2"
             component="h2"
-            sx={{ bgcolor: "action.hover", borderBottom: 1, borderColor: "divider", px: 2, py: 1 }}
+            sx={{
+              bgcolor: "action.hover",
+              fontWeight: 700,
+              borderBottom: 1,
+              borderColor: "divider",
+              px: 2,
+              py: 1,
+            }}
           >
             {day}
           </Typography>

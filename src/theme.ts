@@ -14,6 +14,17 @@ declare module "@mui/material/styles" {
  * use `theme.applyStyles('light', {...})` instead.
  */
 export const theme = createTheme({
+  typography: { button: { textTransform: "none" } },
+  components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        "main :is(a, button, summary):focus-visible": {
+          outline: "2px solid var(--mui-palette-primary-main)",
+          outlineOffset: 3,
+        },
+      },
+    },
+  },
   cssVariables: {
     colorSchemeSelector: "data-mui-color-scheme",
   },

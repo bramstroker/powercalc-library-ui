@@ -196,7 +196,8 @@ export const ApiExamples = () => {
                 color: "#bdc5d9",
                 borderBottom: "2px solid transparent",
                 "&[aria-pressed=true]": { color: "white", borderColor: "#a9b5ff" },
-                "&:focus-visible, &:hover": { bgcolor: "#2b3350" },
+                "&:hover": { bgcolor: "#2b3350" },
+                "&:focus-visible": { outline: "2px solid #a9b5ff", outlineOffset: -3 },
               }}
             >
               {item}

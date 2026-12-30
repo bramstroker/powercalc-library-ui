@@ -1,10 +1,11 @@
-import { Button, Container, Stack, Typography } from "@mui/material";
+import { Button, Container, Stack } from "@mui/material";
 import Box from "@mui/material/Box";
 import { useRouteError, isRouteErrorResponse, useMatch } from "react-router";
 
 import { Footer } from "../components/app/Footer";
 import { GlobalProfileSearch } from "../components/header/GlobalProfileSearch";
 import { Header } from "../components/header/Header";
+import { DirectoryHeader } from "../components/shared/directory/DirectoryHeader";
 import { usePageMeta } from "../hooks/usePageMeta";
 
 import { NotFound } from "./NotFound";
@@ -45,10 +46,7 @@ export const RouteError = () => {
           <NotFound model={model} />
         ) : (
           <>
-            <Typography variant="h5" component="h1" color="error" gutterBottom>
-              Something went wrong
-            </Typography>
-            <Typography color="text.secondary">{message}</Typography>
+            <DirectoryHeader title="Something went wrong" summary={message} />
             <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ mt: 2 }}>
               <Button variant="contained" onClick={() => window.location.reload()}>
                 Try again

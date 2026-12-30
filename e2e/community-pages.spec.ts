@@ -61,3 +61,41 @@ test("explains how to assess measurement quality", async ({ page }) => {
   await expect(page.getByText(/Software support is not an accuracy certification/)).toBeVisible();
   await expect(page.getByText(/estimated, not measured/)).toBeVisible();
 });
+
+test("keeps information links keyboard accessible and distinguishes public sources", async ({
+  page,
+}) => {
+  await page.goto("/about");
+  const source = page.getByRole("link", { name: "Browse the source data" });
+  await expect(source).toHaveAttribute("target", "_blank");
+  await expect(source).toHaveAttribute("rel", /noopener/);
+  await source.focus();
+  await page.keyboard.press("Tab");
+  const quality = page.getByRole("link", { name: "Understand measurement quality" });
+  await expect(quality).toBeFocused();
+  await expect(quality).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("/measurement-quality");
+  await expect(page.getByRole("list", { name: "Profile quality checklist" })).toBeVisible();
+});
+
+test("fits directory headings and primary actions on narrow screens", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  for (const path of [
+    "/about",
+    "/measurement-quality",
+    "/contribute",
+    "/developers",
+    "/research",
+    "/compare",
+    "/whats-new",
+  ]) {
+    await page.goto(path);
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+    await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      path,
+    ).toBeLessThanOrEqual(320);
+  }
+});

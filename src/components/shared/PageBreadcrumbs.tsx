@@ -20,6 +20,7 @@ export const PageBreadcrumbs = ({ items, includeStructuredData = true }: PageBre
       sx={{
         mb: 2,
         overflow: "hidden",
+        "& a:focus-visible": { outlineOffset: -2 },
         "& ol": { flexWrap: "nowrap" },
         "& li": { minWidth: 0, flexShrink: 0 },
         "& li:last-child": { flexShrink: 1 },

@@ -291,3 +291,17 @@ test("jumps directly to a comparison group and shows devices on the first screen
   await page.goto("/compare/ikea-vs-hue");
   await expect(page.locator("tbody tr").first()).toBeInViewport({ ratio: 1 });
 });
+
+test("pairs each study with a separate dataset download", async ({ page }) => {
+  await page.goto("/research");
+  const studies = page.getByRole("article");
+  await expect(studies).toHaveCount(4);
+  for (const study of await studies.all()) {
+    await expect(study.locator('a[href^="/research/"]')).toHaveCount(1);
+    await expect(study.getByRole("link", { name: /^Download CSV for / })).toHaveAttribute(
+      "download",
+      /\.csv$/,
+    );
+    await expect(study.locator("a a")).toHaveCount(0);
+  }
+});

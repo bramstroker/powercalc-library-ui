@@ -20,6 +20,7 @@ import { deviceTypePath } from "../../utils/urlSlugs.mjs";
 import { DailyHours } from "../shared/DailyHours";
 import { MobileDetails } from "../shared/MobileDetails";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
+import { PageTitle } from "../shared/PageTitle";
 import { PriceField } from "../shared/PriceField";
 import { ResponsiveFilters } from "../shared/ResponsiveFilters";
 
@@ -155,13 +156,9 @@ export const DeviceComparison = ({
       <PageBreadcrumbs
         items={[{ label: "Home", to: "/" }, { label: "Compare", to: "/compare" }, { label }]}
       />
-      <Typography
-        component="h1"
-        variant="h3"
-        sx={{ fontWeight: 800, fontSize: { xs: "1.85rem", sm: "2.6rem" }, mb: 1 }}
-      >
-        {title}
-      </Typography>
+      <Box sx={{ mb: 1 }}>
+        <PageTitle>{title}</PageTitle>
+      </Box>
       <MobileDetails label="About this comparison">
         <Typography sx={{ maxWidth: "84ch" }} color="text.secondary">
           {description}
@@ -455,7 +452,7 @@ export const DeviceComparison = ({
                 </div>
               </td>
               <td data-label="Cost / year">
-                <strong>{tariff.cost(row.energy)}</strong>
+                {tariff.ready ? <strong>{tariff.cost(row.energy)}</strong> : <span>—</span>}
               </td>
             </tr>
           ))}
