@@ -118,12 +118,13 @@ export const Contribute = () => (
               app. The command-line tool supports additional setups and meters.
             </ContributionStep>
             <ContributionStep number={3} title="Review and submit">
-              Check the generated files and measurements, then open a pull request for review. Only
-              submit data you have the right to share under{" "}
+              Check the files and measurements, then open a pull request. Only submit data you can
+              share under{" "}
               <Link component={RouterLink} to={DATASET_TERMS_PATH}>
                 CC BY 4.0
               </Link>
-              .
+              . Others can use your data in paid products. When sharing it, they must give credit,
+              link to the license and indicate any changes.
             </ContributionStep>
           </Stack>
 

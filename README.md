@@ -10,7 +10,7 @@ The profile dataset, including measurements, profile data from the API and resea
 in `datasets/`, is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 When sharing, credit [Powercalc and its contributors](https://library.powercalc.nl/), link to
 the source and license, indicate changes and keep supplied credits and notices. See the
-[attribution example and earlier MIT permissions](https://library.powercalc.nl/about#license-heading).
+[attribution example](https://library.powercalc.nl/about#license-heading).
 This data license excludes software, usage analytics, article text and third-party assets.
 
 ## Requirements

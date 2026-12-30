@@ -66,7 +66,7 @@ describe("community information pages", () => {
     expect(license).toHaveTextContent(
       "Powercalc profile library by Powercalc and its contributors",
     );
-    expect(license).toHaveTextContent("earlier MIT-only contributions");
+    expect(license).toHaveTextContent("existing and new profiles");
     expect(screen.getByRole("link", { name: "MIT License" })).toHaveAttribute(
       "href",
       "https://github.com/bramstroker/homeassistant-powercalc/blob/master/LICENSE",

@@ -128,12 +128,12 @@ export const About = () => (
           icon={<PolicyOutlinedIcon />}
         >
           <Typography>
-            You can share and adapt device profiles, measurements and research CSVs, including for
-            commercial use. We publish this data on the site and through the API under{" "}
+            The entire profile dataset, including existing and new profiles, measurements and
+            research CSVs, is available under{" "}
             <Link href={DATASET_LICENSE_URL}>
               Creative Commons Attribution 4.0 International (CC BY 4.0)
             </Link>
-            .
+            . You can share and adapt the data, including for commercial use.
           </Typography>
           <Typography sx={{ mt: 1.5 }}>
             When sharing, credit Powercalc and the contributors, link to the source and license, and
@@ -150,10 +150,8 @@ export const About = () => (
           </Typography>
           <Typography>
             This license covers the rights Powercalc and its contributors can grant. It excludes
-            usage analytics and third-party logos. The integration software and earlier MIT-only
-            contributions retain their{" "}
-            <Link href={POWERCALC_PROJECT_URL + "/blob/master/LICENSE"}>MIT License</Link>. Keep the
-            MIT notice with copies or substantial portions of that material.
+            usage analytics and third-party logos. The integration software remains under the{" "}
+            <Link href={POWERCALC_PROJECT_URL + "/blob/master/LICENSE"}>MIT License</Link>.
           </Typography>
         </InformationCard>
       </Grid>

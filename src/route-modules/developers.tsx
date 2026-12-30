@@ -167,7 +167,7 @@ const Developers = () => (
           including for commercial use. When sharing, credit Powercalc and its contributors, link to{" "}
           <code>profile_url</code> and the license, and indicate any changes. See the{" "}
           <Link component={RouterLink} to={DATASET_TERMS_PATH}>
-            attribution example and earlier licenses
+            attribution example
           </Link>
           . This license excludes analytics and change history.
         </Typography>

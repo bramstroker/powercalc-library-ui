@@ -4,7 +4,7 @@
 
 ## Profile data license
 
-Powercalc profile data and research CSVs are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), including for commercial use. When sharing, credit Powercalc and its contributors, link to the profile, study or library and the license, and indicate any changes. Retain supplied credits and notices. See [attribution and earlier MIT permissions](https://library.powercalc.nl/about#license-heading). This grant excludes usage analytics and third-party logos.
+The entire Powercalc profile dataset and research CSVs are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), including for commercial use. When sharing, credit Powercalc and its contributors, link to the profile, study or library and the license, and indicate any changes. Retain supplied credits and notices. See the [attribution example](https://library.powercalc.nl/about#license-heading). This grant excludes usage analytics and third-party logos.
 
 ## Find a device
 
