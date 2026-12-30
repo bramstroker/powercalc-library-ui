@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import type { useScenarioParams } from "../../hooks/useScenarioParams";
 import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
@@ -109,17 +111,31 @@ export const EnergyEstimate = ({
   else if (profile.subProfileCount)
     facts.push({ label: "Subprofiles", value: String(profile.subProfileCount) });
   if (!facts.length && !states.length && !interactive) return null;
+  const visible = facts.slice(0, 3);
+  const hasAnnual = interactive || idle != null;
+  const hasTariff = hasAnnual || states.length > 0;
+  // Reserve the price field and its source before the browser receives their markup.
+  const layout = {
+    "--pc-fact-columns": [
+      ...visible.map(() => "minmax(0, 1fr)"),
+      hasAnnual && "minmax(0, 1.4fr)",
+      hasTariff && "calc(10rem + 2 * clamp(12px, 1.8vw, 26px))",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    "--pc-fact-row": hasTariff ? "minmax(5.5rem, auto)" : undefined,
+  } as CSSProperties;
   return (
     <section className="pc-energy" aria-label="Energy use">
-      <div className="pc-facts" aria-busy={!tariff.ready}>
-        {facts.slice(0, 3).map(({ label, value, note }) => (
+      <div className="pc-facts" aria-busy={!tariff.ready} style={layout}>
+        {visible.map(({ label, value, note }) => (
           <div key={label}>
             <small>{label}</small>
             <strong>{value}</strong>
             {note && <small>{note}</small>}
           </div>
         ))}
-        {(interactive || idle) && (
+        {hasAnnual && (
           <div className="pc-year" aria-busy={busy} aria-live="polite" aria-atomic="true">
             <small>
               {typical != null
@@ -134,9 +150,9 @@ export const EnergyEstimate = ({
             </strong>
           </div>
         )}
-        {(idle || interactive || states.length > 0) && <PriceField tariff={tariff} />}
+        {hasTariff && <PriceField tariff={tariff} />}
       </div>
-      {(interactive || idle || dock) && (
+      {(hasAnnual || dock) && (
         <div className={toggle ? "pc-assumption pc-switch" : "pc-assumption"}>
           {interactive && (
             <div className="pc-settings">

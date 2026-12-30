@@ -36,8 +36,19 @@ export const Header = ({ searchSlot, resultCount, totalCount }: HeaderProps) => 
       <Toolbar
         disableGutters
         sx={{
-          flexDirection: "row",
-          justifyContent: "flex-start",
+          // Reserve the trailing controls even when a network chunk ends after Explore.
+          display: "grid",
+          gridTemplateColumns: {
+            xs: "2rem minmax(0, 1fr) 40px 40px 96px",
+            sm: "auto minmax(0, 1fr) minmax(9.75rem, auto) 40px 96px",
+            md:
+              resultCount !== undefined && totalCount !== undefined
+                ? "auto minmax(0, 1fr) auto minmax(9.75rem, auto) 40px 96px"
+                : "auto minmax(0, 1fr) minmax(9.75rem, auto) 40px 96px",
+          },
+          "@media (max-width: 399px)": {
+            gridTemplateColumns: "2rem minmax(0, 1fr) repeat(3, 40px)",
+          },
           alignItems: "center",
           gap: { xs: 0.25, sm: 1 },
         }}
@@ -47,17 +58,15 @@ export const Header = ({ searchSlot, resultCount, totalCount }: HeaderProps) => 
         {/* Search takes the space between the brand and the actions on the right. */}
         <Box
           sx={{
-            flexGrow: 1,
             display: "flex",
             minWidth: 0,
+            minHeight: 40,
             maxWidth: { sm: 280, md: 360 },
             ml: { sm: 2 },
           }}
         >
           {searchSlot ?? <GlobalProfileSearch />}
         </Box>
-
-        <Box sx={{ flexGrow: 1 }} />
 
         {resultCount !== undefined && totalCount !== undefined && (
           <Typography

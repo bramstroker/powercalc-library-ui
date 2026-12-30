@@ -56,7 +56,6 @@
   font-weight: 600;
   text-align: left;
 }
-.pc-identity,
 .pc-meta,
 .pc-counts,
 .pc-line,
@@ -74,12 +73,12 @@
   margin-bottom: 16px;
 }
 .pc-identity {
+  /* Reserve the setup button before its markup arrives so long model names wrap once. */
+  display: grid;
+  align-items: center;
+  grid-template-columns: 60px minmax(0, 1fr) 15rem;
   gap: 16px;
   margin-bottom: 20px;
-}
-.pc-title {
-  min-width: 0;
-  flex: 1;
 }
 .pc-meta {
   flex-wrap: wrap;
@@ -101,10 +100,16 @@
 }
 .pc-facts {
   padding-block: 14px;
-  display: flex;
+  display: grid;
   align-items: center;
   gap: 16px 0;
   font-variant-numeric: tabular-nums;
+}
+@media (min-width: 900px) {
+  .pc-facts {
+    grid-template-columns: var(--pc-fact-columns);
+    grid-template-rows: var(--pc-fact-row, auto);
+  }
 }
 .pc-assumption {
   display: grid;
@@ -155,9 +160,6 @@
 .pc-facts > div {
   padding-inline: clamp(12px, 1.8vw, 26px);
 }
-.pc-facts > div:where(:not(.pc-price)) {
-  flex: 1;
-}
 .pc-facts > div + div {
   border-left: var(--line);
 }
@@ -176,9 +178,6 @@
   line-height: 1.35;
   letter-spacing: -0.035em;
   display: block;
-}
-.pc-facts .pc-year {
-  flex: 1.4;
 }
 /* Keep the energy figures in place while the browser restores the local tariff. */
 .pc-facts[aria-busy="true"] .pc-year span,
@@ -502,11 +501,11 @@
     font-size: 0.8rem;
   }
   .pc-facts {
-    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .pc-facts .pc-year {
     grid-column: span 2;
+    align-self: start;
     border: 0;
   }
   .pc-facts .pc-price {
@@ -524,10 +523,13 @@
 }
 @media (max-width: 649px) {
   .pc-identity {
-    flex-wrap: wrap;
+    grid-template-columns: 60px minmax(0, 1fr);
     gap: 12px;
     align-items: start;
     margin-bottom: 12px;
+  }
+  .pc-identity [data-testid="profile-setup"] {
+    grid-column: 1 / -1;
   }
   .pc-identity [data-testid="profile-setup"],
   .pc-identity button {
