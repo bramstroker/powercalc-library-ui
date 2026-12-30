@@ -103,7 +103,7 @@
   letter-spacing: -0.035em;
   display: block;
 }
-.pc-energy[aria-busy="true"] :is(.pc-year span, .pc-month, .pc-price) {
+.pc-energy[aria-busy="true"] :is(.pc-year span, .pc-month, .pc-price, .pc-slider b) {
   visibility: hidden;
 }
 .pc-columns {
@@ -183,6 +183,10 @@
 }
 .pc-panels [role="tabpanel"] {
   padding: 18px 0;
+}
+/* Reserve the chart before the lazy tab and measurement files arrive. */
+.pc-panels:has(.pc-graph-panel:not([hidden])) {
+  min-height: min(100svh, 68rem);
 }
 .pc-variant {
   margin-bottom: 14px;
@@ -415,6 +419,13 @@
   }
 }
 
+@media (min-width: 650px) {
+  /* Keep the logo anchored while the title and metadata arrive in chunks. */
+  .pc-brand {
+    align-self: start;
+    margin-top: 6px;
+  }
+}
 .pc-profile .pc-title h1 {
   font-size: clamp(1.25rem, 2vw, 1.75rem);
   text-wrap: balance;
@@ -497,7 +508,8 @@
 }
 .pc-specs dl {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(120px, 22%)), 1fr));
+  /* Reserve all columns even when the last readings are still in transit. */
+  grid-template-columns: repeat(var(--fact-columns), minmax(0, 1fr));
   row-gap: 12px;
   margin: 16px 0 0;
 }
@@ -529,15 +541,17 @@
   gap: 16px;
 }
 /* Reserve both white-light sliders while the profile measurements are loading. */
-.pc-inputs:has(.pc-fields select) {
+.pc-light-inputs {
   display: flex;
   flex-direction: column;
   min-height: 278px;
 }
-.pc-fields:has(select) {
+.pc-light-inputs .pc-fields {
+  /* Price label, 38px input, two 2px gaps and source line. The price follows the count in HTML. */
+  min-height: calc(2lh + 42px);
   margin-top: auto;
 }
-.pc-inputs .pc-loading {
+.pc-inputs > p {
   margin: 0;
 }
 .pc-slider b {
@@ -601,6 +615,7 @@
   width: 100%;
 }
 .pc-result {
+  grid-area: 1 / 2;
   --lit: #e5a944;
   background: color-mix(in srgb, var(--accent) 8%, transparent);
   border-radius: 9px;
@@ -686,17 +701,13 @@
 .pc-profile .pc-readout {
   display: flow-root;
 }
-.pc-loading {
-  min-height: 110px;
-  margin: 0;
-}
 .pc-profile .pc-sidebar .profile-attributes-groups + section {
   border-top: var(--line);
   padding-top: 14px;
 }
 @container (max-width:640px) {
   .pc-result {
-    order: -1;
+    grid-area: 1 / 1;
   }
   .pc-hint {
     float: none;
@@ -722,7 +733,7 @@
 }
 @container (max-width:610px) {
   .pc-specs dl {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(min(2, var(--fact-columns)), minmax(0, 1fr));
     row-gap: 12px;
     margin-top: 12px;
   }
@@ -834,7 +845,7 @@
   color: var(--accent);
 }
 .pc-specs p,
-.pc-inputs p {
+.pc-inputs div p {
   margin: 10px 0 0;
 }
 .pc-specs small {
@@ -863,10 +874,10 @@
 .pc-fields {
   min-width: 0;
 }
-.pc-fields:has(> .pc-price:only-child) {
+.pc-inputs:not(.pc-light-inputs) .pc-fields {
   grid-template-columns: minmax(0, 1fr);
 }
-.pc-fields .pc-price:only-child {
+.pc-inputs:not(.pc-light-inputs) .pc-price {
   grid-template-rows: auto;
   align-items: start;
 }
@@ -891,7 +902,7 @@
   min-height: 271px;
 }
 @container (max-width:640px) {
-  .pc-inputs:has(.pc-fields select) {
+  .pc-light-inputs {
     min-height: 255px;
   }
   .pc-result[aria-busy="true"],
@@ -899,8 +910,14 @@
     min-height: 240px;
   }
 }
-.pc-specs dl:has(> div:only-child) {
-  grid-template-columns: 1fr;
+@container (max-width:335px) {
+  /* The tariff label wraps to a second line here. */
+  .pc-light-inputs {
+    min-height: 275px;
+  }
+  .pc-light-inputs .pc-fields {
+    min-height: calc(2.4rem + 42px + 1lh);
+  }
 }
 .pc-slider {
   min-width: 0;

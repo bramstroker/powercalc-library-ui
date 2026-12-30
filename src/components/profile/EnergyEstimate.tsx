@@ -77,7 +77,7 @@ const Settings = ({ scenario, params, controls, setting, tariff, profile, catalo
   const setHours = (n: number) => change("hours", String(n), String(defaultHours));
   const { kelvin, temperatures, hue, hues, saturation, saturations } = setting;
   return (
-    <div className="pc-inputs">
+    <div className={light ? "pc-inputs pc-light-inputs" : "pc-inputs"}>
       {interactive ? (
         <>
           {minutes ? (
@@ -262,6 +262,8 @@ const Estimate = ({ scenario, profile, setting, tariff }: Props) => {
   const remaining =
     minutes && rest % 60 ? Math.floor(rest / 60) + " h " + (rest % 60) + " min" : 24 - hours + " h";
   const cost = tariff.cost;
+  const breakdown = (duration: string, kwh: number, detail = "") =>
+    duration + "/day" + detail + (tariff.ready ? " · " + cost(kwh) + "/yr" : "");
   return (
     <div className="pc-result" aria-live="polite" aria-busy={setting.loading}>
       <h3>
@@ -286,9 +288,11 @@ const Estimate = ({ scenario, profile, setting, tariff }: Props) => {
                 <b>{formatEnergy(energy.active)}</b>
               </div>
               <small>
-                {ownTime}/day
-                {hours > 0 && !toggle && " at " + active + " W" + (count > 1 ? " each" : "")} ·{" "}
-                {cost(energy.active)}/yr
+                {breakdown(
+                  ownTime,
+                  energy.active,
+                  hours > 0 && !toggle ? " at " + active + " W" + (count > 1 ? " each" : "") : "",
+                )}
               </small>
               {(idle || hours < 24) && (
                 <>
@@ -296,9 +300,7 @@ const Estimate = ({ scenario, profile, setting, tariff }: Props) => {
                     <span>{idle?.label}</span>
                     <b>{formatEnergy(energy.idle)}</b>
                   </div>
-                  <small>
-                    {remaining}/day · {cost(energy.idle)}/yr
-                  </small>
+                  <small>{breakdown(remaining, energy.idle)}</small>
                 </>
               )}
             </>
@@ -390,8 +392,9 @@ export const EnergyEstimate = (props: Props) => {
               )}
             </div>
             <div className={annual ? "pc-calculator" : "pc-rates"}>
-              <Settings {...props} />
+              {/* Keep the mobile reading order even while the document is streaming. */}
               {annual && <Estimate {...props} />}
+              <Settings {...props} />
             </div>
             {modes && (
               <div className="pc-costs">

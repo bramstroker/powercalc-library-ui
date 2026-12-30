@@ -1,7 +1,7 @@
 import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { ClickAwayListener, Tooltip } from "@mui/material";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 
 import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
@@ -172,7 +172,7 @@ export const PowerFacts = ({ profile, scenario, states, points }: Props) => {
         Power consumption
       </h2>
       {facts.length > 0 && (
-        <dl>
+        <dl style={{ "--fact-columns": Math.min(facts.length, 4) } as CSSProperties}>
           {facts.map(({ label, value, help, estimated }) => (
             <div key={label}>
               <dt>

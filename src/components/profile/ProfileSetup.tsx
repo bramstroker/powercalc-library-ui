@@ -1,23 +1,11 @@
-import CloseIcon from "@mui/icons-material/Close";
-import DownloadIcon from "@mui/icons-material/Download";
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 import { lazy, Suspense, useState } from "react";
 
 import type { PowerProfile } from "../../types/PowerProfile";
 import { HomeAssistantIcon } from "../shared/HomeAssistantIcon";
 
-export { buildSensorYaml, MY_HA_CONFIG_FLOW_URL } from "./profileSetupYaml";
-
-const ProfileSetupDetails = lazy(() =>
-  import("./ProfileSetupDetails").then((module) => ({ default: module.ProfileSetupDetails })),
+const ProfileSetupDialog = lazy(() =>
+  import("./ProfileSetupDetails").then((module) => ({ default: module.ProfileSetupDialog })),
 );
 
 export type SetupProps = {
@@ -46,39 +34,15 @@ export const ProfileSetup = (props: SetupProps) => {
         Use in Home Assistant
       </Button>
       {visited && (
-        <Dialog
-          keepMounted
-          fullWidth
-          open={expanded}
-          onClose={() => setExpanded(false)}
-          aria-labelledby="setup-title"
+        <Suspense
+          fallback={
+            <Typography role="status" sx={{ position: "absolute" }}>
+              Loading setup instructions…
+            </Typography>
+          }
         >
-          <DialogTitle id="setup-title" sx={{ pr: 6 }}>
-            Use in Home Assistant
-            <IconButton
-              aria-label="Close setup"
-              onClick={() => setExpanded(false)}
-              sx={{ position: "absolute", top: 10, right: 10 }}
-            >
-              <CloseIcon />
-            </IconButton>
-          </DialogTitle>
-          <DialogContent data-testid="setup-instructions">
-            <Suspense fallback={<Typography role="status">Loading setup instructions…</Typography>}>
-              <ProfileSetupDetails key={props.selected} {...props} />
-            </Suspense>
-            <Button
-              sx={{ mt: 2 }}
-              variant="outlined"
-              startIcon={<DownloadIcon />}
-              href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=bramstroker&repository=homeassistant-powercalc&category=integration"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Install Powercalc
-            </Button>
-          </DialogContent>
-        </Dialog>
+          <ProfileSetupDialog {...props} expanded={expanded} onClose={() => setExpanded(false)} />
+        </Suspense>
       )}
     </Box>
   );
