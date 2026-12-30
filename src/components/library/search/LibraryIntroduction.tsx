@@ -1,84 +1,157 @@
-import { Box, Link, Typography } from "@mui/material";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
+import BoltIcon from "@mui/icons-material/Bolt";
+import HelpOutlinedIcon from "@mui/icons-material/HelpOutlined";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import LightbulbIcon from "@mui/icons-material/Lightbulb";
+import PowerIcon from "@mui/icons-material/Power";
+import ScienceOutlinedIcon from "@mui/icons-material/ScienceOutlined";
+import SpeakerIcon from "@mui/icons-material/Speaker";
+import { Box, Button, IconButton, Link, Paper, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router";
 
 import { studies } from "../../../config/research.mjs";
 
+const studyIcons: Record<string, typeof LightbulbIcon> = {
+  bulbs: LightbulbIcon,
+  plugs: PowerIcon,
+  ratings: BoltIcon,
+  speakers: SpeakerIcon,
+};
+
+// Native popovers keep the links in the initial HTML and handle dismissal without JavaScript.
+const panel = {
+  m: 0,
+  inset: "auto",
+  top: 108,
+  width: 360,
+  maxWidth: "calc(100vw - 24px)",
+  maxHeight: "calc(100dvh - 128px)",
+  overflow: "auto",
+  border: 1,
+  borderColor: "divider",
+  borderRadius: 2,
+  "&:not(:popover-open)": { display: "none" },
+  "@supports (top: anchor(bottom))": { top: "calc(anchor(bottom) + 6px)" },
+};
+
+const link = {
+  display: "flex",
+  alignItems: "center",
+  gap: 1.5,
+  textWrap: "balance",
+  minHeight: 44,
+  py: 1.25,
+  px: 1.5,
+  borderRadius: 1,
+  "&:hover, &:focus-visible": { bgcolor: "action.hover" },
+};
+
 export const LibraryIntroduction = () => (
   <Box
-    sx={{
-      display: "grid",
-      gridTemplateColumns: { xs: "1fr", md: "1fr auto" },
-      alignItems: "start",
-      gap: { xs: 1.5, md: 3 },
-      px: 2,
-      py: 1.5,
-      borderBottom: 1,
-      borderColor: "divider",
-    }}
+    sx={{ display: "flex", alignItems: "center", flex: 1, flexBasis: { xs: "100%", md: "auto" } }}
   >
-    <Box>
-      <Typography component="h1" variant="subtitle1" sx={{ fontWeight: 700 }}>
-        Find a power profile
-      </Typography>
-      <Typography variant="body2" color="text.secondary">
-        Use a device power profile to estimate energy use in Home Assistant. Search by brand, model,
-        product name or barcode.
-      </Typography>
-      <Box component="details" sx={{ mt: 0.5 }}>
-        <Typography
-          component="summary"
-          variant="body2"
-          sx={{ cursor: "pointer", color: "primary.main", width: "fit-content" }}
-        >
-          Where can I find the model number?
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1, maxWidth: 800 }}>
-          Check the label on your device or its packaging. You can also find the model in Home
-          Assistant under Settings → Devices &amp; services → Devices, then open your device. Search
-          the model number exactly as shown, or try the barcode on the packaging. Check that the
-          profile matches your exact model and variant before using it.
-        </Typography>
-      </Box>
-    </Box>
-    <Box
-      component="nav"
-      aria-label="Powercalc research"
+    <Typography
+      component="h1"
+      variant="subtitle1"
+      sx={{ fontWeight: 700, fontSize: { xs: "0.875rem", sm: "1rem" } }}
+    >
+      Find a power profile
+    </Typography>
+    <IconButton
+      size="small"
+      aria-label="Search tips and model number help"
+      popoverTarget="search-tips"
+      sx={{ ml: 0.5, color: "text.secondary", anchorName: "--search-tips" }}
+    >
+      <HelpOutlinedIcon sx={{ fontSize: 18 }} />
+    </IconButton>
+    <Paper
+      elevation={6}
+      id="search-tips"
+      popover="auto"
       sx={{
-        borderLeft: { md: 1 },
-        borderColor: { md: "divider" },
-        pl: { md: 3 },
+        ...panel,
+        positionAnchor: "--search-tips",
+        left: 12,
+        p: 2,
+        "@supports (left: anchor(left))": { left: { md: "anchor(left)" } },
       }}
     >
-      <Link
-        component={RouterLink}
-        to="/research"
-        variant="subtitle1"
-        underline="hover"
-        sx={{ fontWeight: 700 }}
-      >
-        Powercalc research →
-      </Link>
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: { xs: "1fr 1fr", sm: "repeat(4, auto)", md: "auto auto" },
-          justifyContent: "start",
-          columnGap: { xs: 1.5, sm: 3 },
-        }}
-      >
-        {Object.values(studies).map(({ path, topic }) => (
+      <Typography variant="subtitle2" component="p" sx={{ fontWeight: 700 }}>
+        Search tips
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+        Search by brand, model, product name or barcode. Choose the exact model and variant to
+        estimate energy use in Home Assistant.
+      </Typography>
+      <Typography variant="subtitle2" component="p" sx={{ fontWeight: 700, mt: 2 }}>
+        Where can I find the model number?
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+        Check the label on your device or its packaging. In Home Assistant, go to Settings → Devices
+        &amp; services → Devices and open your device.
+      </Typography>
+    </Paper>
+    <Button
+      size="small"
+      popoverTarget="library-research"
+      startIcon={<ScienceOutlinedIcon />}
+      endIcon={<KeyboardArrowDownIcon />}
+      sx={{
+        anchorName: "--library-research",
+        ml: "auto",
+        textTransform: "none",
+        color: "text.secondary",
+        "&:hover, &:has(+ :popover-open)": { color: "text.primary", bgcolor: "action.hover" },
+        "&:has(+ :popover-open) .MuiButton-endIcon": { transform: "rotate(180deg)" },
+        "& .MuiButton-endIcon": { ml: 0.25 },
+      }}
+    >
+      Research
+    </Button>
+    <Paper
+      elevation={6}
+      component="nav"
+      aria-label="Powercalc research"
+      id="library-research"
+      popover="auto"
+      sx={{
+        ...panel,
+        positionAnchor: "--library-research",
+        right: 12,
+        p: 0.75,
+        "@supports (right: anchor(right))": { right: "anchor(right)" },
+      }}
+    >
+      {Object.entries(studies).map(([key, { path, title }]) => {
+        const Icon = studyIcons[key] ?? ScienceOutlinedIcon;
+        return (
           <Link
             key={path}
             component={RouterLink}
             to={path}
+            color="inherit"
             variant="body2"
-            underline="hover"
-            sx={{ lineHeight: 1.8, width: "fit-content" }}
+            underline="none"
+            sx={link}
           >
-            {topic}
+            <Icon fontSize="small" color="primary" />
+            {title}
           </Link>
-        ))}
+        );
+      })}
+      <Box sx={{ mt: 0.5, pt: 0.5, borderTop: 1, borderColor: "divider" }}>
+        <Link
+          component={RouterLink}
+          to="/research"
+          color="inherit"
+          variant="body2"
+          underline="none"
+          sx={{ ...link, justifyContent: "space-between", fontWeight: 600 }}
+        >
+          All Powercalc research <ArrowForwardIcon fontSize="small" color="primary" />
+        </Link>
       </Box>
-    </Box>
+    </Paper>
   </Box>
 );

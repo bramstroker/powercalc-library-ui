@@ -1,7 +1,6 @@
 // Keep the directory, article metadata and sitemap independent of the live library refresh.
 export const studies = {
   bulbs: {
-    topic: "Bulb standby power",
     path: "/research/smart-bulb-standby-power",
     published: "2026-12-29",
     modified: "2026-12-30",
@@ -12,7 +11,6 @@ export const studies = {
       "Across 200 smart bulbs, median standby power was 0.31 W. See when a bulb uses more energy waiting than lighting a room and download the measurements.",
   },
   plugs: {
-    topic: "Smart plug power",
     path: "/research/smart-plug-standby-power",
     published: "2026-12-27",
     modified: "2026-12-30",
@@ -23,7 +21,6 @@ export const studies = {
       "Across 57 smart plugs, median power was 0.378 W off and 0.91 W on. Compare Zigbee and Wi-Fi, see when a timer saves energy and download the readings.",
   },
   ratings: {
-    topic: "Rated vs actual watts",
     path: "/research/smart-bulb-rated-vs-measured-power",
     published: "2026-11-30",
     modified: "2026-12-30",
@@ -34,7 +31,6 @@ export const studies = {
       "For 165 of 200 smart bulbs, peak power was within 10% of the rated wattage. See how much readings varied among bulbs with the same rating.",
   },
   speakers: {
-    topic: "Speaker standby",
     path: "/research/smart-speaker-standby-power",
     published: "2026-10-31",
     modified: "2026-12-30",

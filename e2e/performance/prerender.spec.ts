@@ -4,6 +4,18 @@ import { E2E_API_BASE_URL } from "../fixtures/api";
 
 test.use({ javaScriptEnabled: false });
 
+test("shows the first page of profiles and their links before hydration", async ({ page }) => {
+  await page.goto("/");
+  const results = page.locator("main");
+  await expect(results.getByRole("link")).toHaveCount(25);
+  const model = results.getByRole("link", { name: /ZW117/ });
+  await expect(model).toBeVisible();
+  await expect(model).toHaveAttribute("href", "/profiles/aeotec/zw117");
+  await expect(
+    results.getByText("Range Extender 6", { exact: true }).filter({ visible: true }),
+  ).toHaveCount(1);
+});
+
 test("reserves space for the local tariff without showing a default cost", async ({ page }) => {
   await page.goto("/profiles/signify/lca001");
   const bar = page.getByRole("region", { name: "Energy use" });
