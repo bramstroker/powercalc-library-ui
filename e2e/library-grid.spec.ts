@@ -22,9 +22,25 @@ for (const width of [320, 600, 900, 1280]) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });
-    await page.goto("/");
+    const response = await page.goto("/");
+    const html = await response!.text();
+    const trigger = page.getByRole("button", { name: "Research", exact: true });
     const navigation = page.getByRole("navigation", { name: "Powercalc research" });
+    await expect(navigation).toBeHidden();
+    await expect(
+      page.getByRole("heading", { name: "Find a power profile", level: 1 }),
+    ).toBeVisible();
+
+    await expect(page.getByText("LCA001", { exact: true }).first()).toBeVisible();
+    await trigger.press("Enter");
+    if (width === 320 || width === 1280) {
+      await page.screenshot({ path: test.info().outputPath("research.png") });
+    }
     await expect(navigation.getByRole("link")).toHaveCount(5);
+    const buttonBox = (await trigger.boundingBox())!;
+    const panelBox = (await navigation.boundingBox())!;
+    expect(panelBox.y).toBeGreaterThanOrEqual(buttonBox.y + buttonBox.height);
+    expect(panelBox.x + panelBox.width).toBeCloseTo(buttonBox.x + buttonBox.width, 0);
     for (const path of [
       "/research",
       "/research/smart-bulb-standby-power",
@@ -32,9 +48,16 @@ for (const width of [320, 600, 900, 1280]) {
       "/research/smart-bulb-rated-vs-measured-power",
       "/research/smart-speaker-standby-power",
     ]) {
+      expect(html).toContain(`href="${path}"`);
       await expect(navigation.locator(`a[href="${path}"]`)).toBeInViewport();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.keyboard.press("Tab");
+    await expect(navigation.getByRole("link").first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(navigation).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.click();
     await navigation.getByRole("link", { name: /Powercalc research/ }).click();
     await expect(page).toHaveURL("/research");
     await expect(page.getByRole("article")).toHaveCount(4);
@@ -458,9 +481,12 @@ test("reveals active advanced filters in shared URLs", async ({ page }) => {
 test("explains profile search and provides model identification help", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Find a power profile", level: 1 })).toBeVisible();
+  await page.getByRole("button", { name: "Search tips and model number help" }).click();
   await expect(page.getByText(/Search by brand, model, product name or barcode/)).toBeVisible();
-  await page.getByText("Where can I find the model number?", { exact: true }).click();
+  await expect(page.getByText("Where can I find the model number?", { exact: true })).toBeVisible();
   await expect(page.getByText(/Check the label on your device/)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByText(/Check the label on your device/)).toBeHidden();
   await page.screenshot({ path: "test-results/library-introduction.png" });
 });
 
