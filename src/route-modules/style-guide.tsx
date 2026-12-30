@@ -187,7 +187,7 @@ const ContributorExamples = () => {
           <Button
             key={example.count}
             aria-pressed={count === example.count}
-            variant={count === example.count ? "outlined" : "text"}
+            variant="outlined"
             onClick={() => setCount(example.count)}
             sx={{
               justifyContent: "space-between",
@@ -195,6 +195,7 @@ const ContributorExamples = () => {
               flexWrap: "wrap",
               minHeight: 42,
               textTransform: "none",
+              "&[aria-pressed=false]": { borderColor: "transparent" },
               "&[aria-pressed=true]": { bgcolor: "action.hover" },
             }}
           >
