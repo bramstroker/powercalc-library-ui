@@ -16,6 +16,7 @@ import React, { useState } from "react";
 
 import type { TimeseriesResponse } from "../../../api/analytics.api";
 import { analyticsTimeSeriesQuery } from "../../../queries/analytics.query";
+import type { analyticsDates } from "../../../queries/analyticsDates";
 import type { ChartType } from "../../shared/charts/TimeSeriesChart";
 import { Grouping, TimeSeriesChart } from "../../shared/charts/TimeSeriesChart";
 import { AnalyticsHeader } from "../AnalyticsHeader";
@@ -69,17 +70,13 @@ const dateFieldSx = {
   },
 };
 
-export const TimeSeries = () => {
+export const TimeSeries = ({ dates }: { dates: ReturnType<typeof analyticsDates> }) => {
   const [selectedGrouping, setSelectedGrouping] = useState<Grouping>(Grouping.Day);
   const [selectedMetric, setSelectedMetric] = useState<string>("install_date");
   const [chartType, setChartType] = useState<ChartType>("line");
 
-  // Default start date is 3 months ago
-  const defaultStartDate = new Date();
-  defaultStartDate.setMonth(defaultStartDate.getMonth() - 3);
-
-  const [startDate, setStartDate] = useState<Date>(defaultStartDate);
-  const [endDate, setEndDate] = useState<Date>(new Date());
+  const [startDate = dates.start, setStartDate] = useState<Date>();
+  const [endDate = dates.today, setEndDate] = useState<Date>();
 
   const handleGroupingChange = (event: SelectChangeEvent) => {
     setSelectedGrouping(event.target.value as Grouping);

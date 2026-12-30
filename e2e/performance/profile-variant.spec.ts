@@ -167,3 +167,31 @@ test("anchors the light count before the price field arrives", async ({ page }) 
   await page.setContent(html.slice(0, cut));
   expect(await count.boundingBox()).toEqual(complete);
 });
+
+test("keeps the light count in place while hue and saturation measurements load", async ({
+  page,
+}) => {
+  const readings = Promise.withResolvers<void>();
+  const path = "/ledvance/73741";
+  const url = libraryUrl + path + "/hs.csv.gz";
+  await page.route(E2E_API_BASE_URL + "/download" + path + "?includePlots=1", (route) =>
+    route.fulfill({ json: [{ path: "hs.csv.gz", url }] }),
+  );
+  await page.route(url, async (route) => {
+    await readings.promise;
+    await route.fulfill({
+      body: gzipSync(
+        "bri,hue,sat,watt\n1,0,255,1\n255,0,255,5\n1,22000,255,1\n255,22000,255,6\n1,0,100,1\n255,0,100,4",
+      ),
+    });
+  });
+  await page.goto("/profiles" + path);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const count = page.getByRole("combobox", { name: "Number of lights" });
+  await expect(count).toBeVisible();
+  const before = await count.boundingBox();
+  readings.resolve();
+  await expect(page.getByRole("slider", { name: "Light hue" })).toBeVisible();
+  await expect(page.getByRole("slider", { name: "Light saturation" })).toBeVisible();
+  expect(await count.boundingBox()).toEqual(before);
+});

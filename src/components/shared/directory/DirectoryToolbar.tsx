@@ -66,6 +66,7 @@ export const DirectoryToolbar = <T extends string>({
         <TextField
           size="small"
           fullWidth
+          name="q"
           inputRef={inputRef}
           placeholder={searchLabel}
           value={search}
@@ -118,6 +119,7 @@ export const DirectoryToolbar = <T extends string>({
       </Box>
       <Typography
         component="div"
+        className="pending-count"
         role="status"
         variant="body2"
         color="text.secondary"

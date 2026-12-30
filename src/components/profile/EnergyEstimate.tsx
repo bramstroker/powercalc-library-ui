@@ -2,6 +2,7 @@ import CalculateOutlinedIcon from "@mui/icons-material/CalculateOutlined";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 
 import type { useScenarioParams } from "../../hooks/useScenarioParams";
+import { ColorMode } from "../../types/ColorMode";
 import type { PowerProfile } from "../../types/PowerProfile";
 import { annualKwh } from "../../utils/energy";
 import { dailySchedule, formatEnergy } from "../../utils/energyScenario";
@@ -76,8 +77,17 @@ const Settings = ({ scenario, params, controls, setting, tariff, profile, catalo
   const { change } = params;
   const setHours = (n: number) => change("hours", String(n), String(defaultHours));
   const { kelvin, temperatures, hue, hues, saturation, saturations } = setting;
+  // Match useLightSetting's preference for white or brightness curves when both exist.
+  const colorOnly =
+    light &&
+    profile.colorModes.includes(ColorMode.HS) &&
+    !profile.colorModes.includes(ColorMode.COLOR_TEMP) &&
+    !profile.colorModes.includes(ColorMode.BRIGHTNESS);
   return (
-    <div className={light ? "pc-inputs pc-light-inputs" : "pc-inputs"}>
+    <div
+      className={light ? "pc-inputs pc-light-inputs" : "pc-inputs"}
+      data-hs={colorOnly || undefined}
+    >
       {interactive ? (
         <>
           {minutes ? (

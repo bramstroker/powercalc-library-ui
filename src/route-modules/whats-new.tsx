@@ -1,14 +1,15 @@
 import { useLoaderData, type LoaderFunctionArgs, type MetaFunction } from "react-router";
 
-import { fetchLibraryChanges } from "../api/library.api";
 import { WhatsNew } from "../components/library/changes/WhatsNew";
-import { prerenderedOrLiveClientLoader } from "../loaders/clientLoader";
+import { loadChanges } from "../loaders/changes";
+import { prerenderedOrLiveClientLoader, revalidateCollection } from "../loaders/clientLoader";
 import { createPageMeta } from "../seo/meta";
 
 const loadWhatsNew = async ({ request }: Pick<LoaderFunctionArgs, "request">) => {
-  return fetchLibraryChanges({ signal: request.signal });
+  return loadChanges({ signal: request.signal });
 };
 
+export const shouldRevalidate = revalidateCollection;
 export const loader = loadWhatsNew;
 export const clientLoader = prerenderedOrLiveClientLoader(loadWhatsNew);
 

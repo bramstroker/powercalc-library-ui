@@ -90,6 +90,7 @@ export const Header = ({
           {showResults && (
             <Typography
               noWrap
+              className="pending-count"
               role="status"
               aria-live="polite"
               aria-atomic="true"

@@ -44,6 +44,13 @@
   color: var(--mui-palette-text-secondary);
   background: var(--mui-palette-action-hover);
 }
+.comparison-table th a {
+  color: var(--mui-palette-primary-main);
+  text-decoration: none;
+}
+.comparison-table th a:hover {
+  text-decoration: underline;
+}
 .comparison-table th span {
   display: block;
   font-weight: 400;

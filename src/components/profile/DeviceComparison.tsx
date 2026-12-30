@@ -21,6 +21,7 @@ import { DailyHours } from "../shared/DailyHours";
 import { MobileDetails } from "../shared/MobileDetails";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
 import { PageTitle } from "../shared/PageTitle";
+import { PendingResults } from "../shared/PendingResults";
 import { PriceField } from "../shared/PriceField";
 import { ResponsiveFilters } from "../shared/ResponsiveFilters";
 
@@ -215,6 +216,7 @@ export const DeviceComparison = ({
         >
           <TextField
             type="search"
+            name="q"
             label="Find a model or brand"
             slotProps={{ inputLabel: { shrink: true } }}
             size="small"
@@ -303,6 +305,7 @@ export const DeviceComparison = ({
           </Box>
         </Stack>
       </Box>
+      <PendingResults filters="q sort mainsVoltage socket formFactor connectivity hours" />
       {cohorts.length > 0 && (
         <Box
           sx={{
@@ -412,8 +415,7 @@ export const DeviceComparison = ({
           {rows.map((row) => (
             <tr key={row.path}>
               <th scope="row">
-                <Link
-                  component={RouterLink}
+                <RouterLink
                   to={
                     plugs || switches
                       ? withPlugHours(row.path + (row.hasVariants ? "?basis=catalogue" : ""), hours)
@@ -422,12 +424,11 @@ export const DeviceComparison = ({
                         : row.path + "?hours=0"
                   }
                   state={{ libraryPath }}
-                  underline="hover"
                 >
                   {row.name.startsWith("Philips Hue")
                     ? row.name
                     : row.manufacturer.fullName + " " + row.name}
-                </Link>
+                </RouterLink>
                 <span>
                   {row.modelId} · {row.mainsVoltage ? `${row.mainsVoltage} V` : "Voltage unknown"}
                   {row.deviceSpecs?.socket?.length ? " · " + row.deviceSpecs?.socket.join("/") : ""}

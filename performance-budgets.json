@@ -28,6 +28,8 @@
     "cls": 0.1
   },
   "runtime": {
+    "collectionStartupTaskMs": 500,
+    "collectionSearchTaskMs": 200,
     "usableCatalogueMs": 10000,
     "interactionCompletionMs": 1500,
     "filterPanelMs": 3000,

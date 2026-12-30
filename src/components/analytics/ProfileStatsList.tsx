@@ -4,12 +4,11 @@ import { Link as RouterLink } from "react-router";
 
 import type { ProfileStats } from "../../api/analytics.api";
 import { useLibraryPagination } from "../../hooks/useLibraryPagination";
-import type { LibraryData } from "../../queries/library.query";
 import { profilePath } from "../../utils/urlSlugs.mjs";
 
 type Props = {
   rows: ProfileStats[];
-  manufacturers: LibraryData["manufacturers"];
+  manufacturers: Record<string, string>;
 };
 
 export const ProfileStatsList = ({ rows, manufacturers }: Props) => {
@@ -25,7 +24,7 @@ export const ProfileStatsList = ({ rows, manufacturers }: Props) => {
         {ranked.slice(start, start + pageSize).map((row) => (
           <ListItem key={`${row.manufacturer}/${row.model}`} divider disableGutters sx={{ gap: 1 }}>
             <Box sx={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>
-              {manufacturers[row.manufacturer]?.fullName || row.manufacturer}{" "}
+              {manufacturers[row.manufacturer] || row.manufacturer}{" "}
               <Link component={RouterLink} to={profilePath(row.manufacturer, row.model)}>
                 {row.model}
               </Link>

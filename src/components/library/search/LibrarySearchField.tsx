@@ -1,7 +1,14 @@
 import ClearIcon from "@mui/icons-material/Clear";
 import SearchIcon from "@mui/icons-material/Search";
-import { Box, IconButton, InputAdornment, TextField, alpha, useMediaQuery } from "@mui/material";
-import { useEffect, useRef, useState } from "react";
+import {
+  Box,
+  IconButton,
+  InputAdornment,
+  OutlinedInput,
+  alpha,
+  useMediaQuery,
+} from "@mui/material";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const DEBOUNCE_MS = 200;
 
@@ -30,6 +37,12 @@ export const LibrarySearchField = ({ value, onChange, onSubmit }: LibrarySearchF
   const inputRef = useRef<HTMLInputElement>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+
+  // The global search draft is independent of the current page filters.
+  const globalSearch = Boolean(onSubmit);
+  useLayoutEffect(() => {
+    if (globalSearch && inputRef.current?.value) setDraft(inputRef.current.value);
+  }, [globalSearch]);
 
   // "/" jumps to the search box from anywhere on the page, unless the key is already going into
   // another field — the facet search boxes, say — or is part of a browser shortcut.
@@ -80,9 +93,10 @@ export const LibrarySearchField = ({ value, onChange, onSubmit }: LibrarySearchF
   }, [draft]);
 
   const field = (
-    <TextField
+    <OutlinedInput
       size="small"
       fullWidth
+      name="q"
       placeholder={narrow ? "Search" : "Search brand or model"}
       value={draft}
       inputRef={inputRef}
@@ -95,66 +109,67 @@ export const LibrarySearchField = ({ value, onChange, onSubmit }: LibrarySearchF
       onBlur={() => {
         setFocused(false);
       }}
-      slotProps={{
-        htmlInput: { "aria-label": "Search all profiles" },
-        input: {
-          startAdornment: !onSubmit && (
-            <InputAdornment position="start">
-              <SearchIcon fontSize="small" sx={{ color: "inherit" }} />
-            </InputAdornment>
-          ),
-          endAdornment: onSubmit ? (
+      slotProps={{ input: { "aria-label": "Search all profiles" } }}
+      startAdornment={
+        !onSubmit && (
+          <InputAdornment position="start">
+            <SearchIcon fontSize="small" sx={{ color: "inherit" }} />
+          </InputAdornment>
+        )
+      }
+      endAdornment={
+        onSubmit ? (
+          <InputAdornment position="end">
+            <IconButton type="submit" size="small" aria-label="Search library" color="inherit">
+              <SearchIcon fontSize="small" />
+            </IconButton>
+          </InputAdornment>
+        ) : draft ? (
+          <InputAdornment position="end">
+            <IconButton
+              size="small"
+              aria-label="Clear search"
+              color="inherit"
+              onClick={() => {
+                setDraft("");
+              }}
+            >
+              <ClearIcon fontSize="small" />
+            </IconButton>
+          </InputAdornment>
+        ) : (
+          // Advertises the shortcut while the field is idle. Hidden once it is in use, so it
+          // never sits next to what is being typed.
+          !focused && (
             <InputAdornment position="end">
-              <IconButton type="submit" size="small" aria-label="Search library" color="inherit">
-                <SearchIcon fontSize="small" />
-              </IconButton>
-            </InputAdornment>
-          ) : draft ? (
-            <InputAdornment position="end">
-              <IconButton
-                size="small"
-                aria-label="Clear search"
-                color="inherit"
-                onClick={() => {
-                  setDraft("");
+              <Box
+                component="kbd"
+                aria-hidden
+                sx={{
+                  // Pointless without a physical keyboard.
+                  display: { xs: "none", md: "block" },
+                  px: 0.75,
+                  borderRadius: 0.75,
+                  border: 1,
+                  borderColor: "currentColor",
+                  opacity: 0.6,
+                  fontSize: "0.75rem",
+                  lineHeight: 1.6,
+                  fontFamily: "monospace",
                 }}
               >
-                <ClearIcon fontSize="small" />
-              </IconButton>
+                {FOCUS_SHORTCUT}
+              </Box>
             </InputAdornment>
-          ) : (
-            // Advertises the shortcut while the field is idle. Hidden once it is in use, so it
-            // never sits next to what is being typed.
-            !focused && (
-              <InputAdornment position="end">
-                <Box
-                  component="kbd"
-                  aria-hidden
-                  sx={{
-                    // Pointless without a physical keyboard.
-                    display: { xs: "none", md: "block" },
-                    px: 0.75,
-                    borderRadius: 0.75,
-                    border: 1,
-                    borderColor: "currentColor",
-                    opacity: 0.6,
-                    fontSize: "0.75rem",
-                    lineHeight: 1.6,
-                    fontFamily: "monospace",
-                  }}
-                >
-                  {FOCUS_SHORTCUT}
-                </Box>
-              </InputAdornment>
-            )
-          ),
-        },
-      }}
+          )
+        )
+      }
       sx={{
+        display: "flex",
         // InputAdornment forces `action.active` on its children, so the icons need this to pick up
         // the AppBar's text colour rather than staying near-black.
         "& .MuiInputAdornment-root": { color: "inherit" },
-        "& .MuiOutlinedInput-root": {
+        "&&": {
           color: "inherit",
           backgroundColor: (theme) => alpha(theme.palette.common.white, 0.15),
           "&:hover": {
@@ -172,6 +187,7 @@ export const LibrarySearchField = ({ value, onChange, onSubmit }: LibrarySearchF
   return onSubmit ? (
     <Box
       component="form"
+      action="/"
       role="search"
       aria-label="Search all profiles"
       sx={{ width: "100%" }}

@@ -1,9 +1,8 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
-import type { LibraryData } from "../../queries/library.query";
-import type { Manufacturer, PowerProfile } from "../../types/PowerProfile";
+import type { Manufacturer } from "../../types/PowerProfile";
 
 import { Manufacturers } from "./Manufacturers";
 
@@ -11,23 +10,11 @@ const signify: Manufacturer = { dirName: "signify", fullName: "Signify", aliases
 const ikea: Manufacturer = { dirName: "ikea", fullName: "IKEA", aliases: [] };
 const linkind: Manufacturer = { dirName: "linkind", fullName: "Linkind", aliases: ["Leedarson"] };
 
-const profile = (manufacturer: Manufacturer, modelId: string, deviceType: string) =>
-  ({ manufacturer, modelId, deviceType }) as PowerProfile;
-
-const libraryData = {
-  powerProfiles: [
-    profile(signify, "LCA001", "light"),
-    profile(signify, "LCT010", "light"),
-    profile(signify, "SML001", "smart_switch"),
-    profile(ikea, "LED1836G9", "light"),
-    profile(linkind, "ZS1100400", "light"),
-  ],
-  manufacturers: { signify, ikea, linkind },
-} as unknown as LibraryData;
-
-vi.mock("../../context/LibraryContext", () => ({
-  useLibrary: () => libraryData,
-}));
+const summaries = [
+  { manufacturer: signify, profileCount: 3, deviceTypes: ["light", "smart_switch"] },
+  { manufacturer: ikea, profileCount: 1, deviceTypes: ["light"] },
+  { manufacturer: linkind, profileCount: 1, deviceTypes: ["light"] },
+];
 
 let currentSearch = "";
 
@@ -40,7 +27,7 @@ const renderPage = (initialEntry = "/manufacturers") => {
   currentSearch = "";
   return render(
     <MemoryRouter initialEntries={[initialEntry]}>
-      <Manufacturers />
+      <Manufacturers summaries={summaries} />
       <LocationProbe />
     </MemoryRouter>,
   );

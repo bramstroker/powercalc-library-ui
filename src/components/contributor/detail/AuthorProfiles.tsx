@@ -14,6 +14,7 @@ import {
 import { ProfileCardGrid } from "../../library/cards/ProfileCardGrid";
 import { DirectoryEmpty } from "../../shared/directory/DirectoryEmpty";
 import { DirectoryToolbar } from "../../shared/directory/DirectoryToolbar";
+import { PendingResults } from "../../shared/PendingResults";
 import { SectionHeader } from "../../shared/SectionHeader";
 
 export const AuthorProfiles = ({
@@ -66,6 +67,7 @@ export const AuthorProfiles = ({
           status={search.trim() && plural(visible.length, "matching profile")}
         />
       )}
+      <PendingResults filters="q sort" />
       {visible.length ? (
         <ProfileCardGrid
           data-testid="author-profile-list"

@@ -2,7 +2,6 @@ import { Box, Button } from "@mui/material";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useState } from "react";
 
-import { useLibrary } from "../../context/LibraryContext";
 import { useViewport } from "../../hooks/useIsDesktop";
 import { analyticsProfilesQuery } from "../../queries/analytics.query";
 
@@ -14,16 +13,25 @@ const ProfileStatsGrid = lazy(() =>
 );
 
 const loading = (
-  <Box role="status" sx={{ minHeight: 320 }}>
+  <Box role="status" sx={{ minHeight: "100dvh" }}>
     Loading profile usage…
   </Box>
 );
 
-export const Profiles = () => {
+type Props = { names: Record<string, string> };
+
+const ProfileResults = ({ names, table }: Props & { table: boolean }) => {
+  const { data } = useSuspenseQuery(analyticsProfilesQuery());
+  return table ? (
+    <ProfileStatsGrid rows={data} manufacturers={names} />
+  ) : (
+    <ProfileStatsList rows={data} manufacturers={names} />
+  );
+};
+
+export const Profiles = ({ names }: Props) => {
   const viewport = useViewport();
   const [showTable, setShowTable] = useState(false);
-  const { data } = useSuspenseQuery(analyticsProfilesQuery());
-  const { manufacturers } = useLibrary();
 
   return (
     <>
@@ -48,15 +56,15 @@ export const Profiles = () => {
           )
         }
       />
-      <Suspense fallback={loading}>
+      <Box sx={{ minHeight: "100dvh" }}>
         {viewport === null ? (
           loading
-        ) : viewport === "desktop" || showTable ? (
-          <ProfileStatsGrid rows={data} manufacturers={manufacturers} />
         ) : (
-          <ProfileStatsList rows={data} manufacturers={manufacturers} />
+          <Suspense fallback={loading}>
+            <ProfileResults names={names} table={viewport === "desktop" || showTable} />
+          </Suspense>
         )}
-      </Suspense>
+      </Box>
     </>
   );
 };

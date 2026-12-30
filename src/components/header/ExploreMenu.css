@@ -1,0 +1,94 @@
+#explore-menu {
+  margin: 0;
+  inset: 64px 8px auto auto;
+  width: 500px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 80px);
+  padding: 16px;
+  border: 1px solid var(--mui-palette-divider);
+  border-radius: 10px;
+  box-shadow: var(--mui-shadows-8);
+  background: var(--mui-palette-background-paper);
+  color: var(--mui-palette-text-primary);
+  gap: 10px 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#explore-menu:popover-open {
+  display: grid;
+}
+@media (min-width: 600px) {
+  #explore-menu {
+    top: 72px;
+    right: max(8px, (100vw - 1536px) / 2 + 24px);
+  }
+}
+#explore-menu > div > :first-child {
+  padding: 0 8px 4px;
+  text-transform: uppercase;
+  font:
+    700 12px/2 Roboto,
+    sans-serif;
+  letter-spacing: 0.06em;
+  color: var(--mui-palette-text-secondary);
+}
+#explore-menu a {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-height: 44px;
+  padding: 6px 8px 6px 38px;
+  font-size: 15px;
+  line-height: 1.35;
+  border-radius: 6px;
+  text-decoration: none;
+  color: inherit;
+}
+#explore-menu svg {
+  position: absolute;
+  left: 8px;
+  font-size: 20px;
+}
+#explore-menu [aria-current] {
+  background: var(--mui-palette-action-selected);
+  font-weight: 700;
+}
+#explore-menu a:hover {
+  background: var(--mui-palette-action-hover);
+}
+#explore-menu a:focus-visible {
+  outline: 2px solid var(--mui-palette-primary-main);
+  outline-offset: -2px;
+}
+@media (min-width: 900px) {
+  #explore-menu {
+    width: 940px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 899px) {
+  #explore-menu > div:nth-child(n + 3) {
+    border-top: 1px solid var(--mui-palette-divider);
+    padding-top: 10px;
+  }
+}
+@media (max-width: 599px) {
+  #explore-menu {
+    padding: 8px;
+    column-gap: 6px;
+  }
+  #explore-menu a {
+    font-size: 14px;
+    padding-left: 32px;
+  }
+  #explore-menu svg {
+    font-size: 18px;
+  }
+}
+@media (max-width: 359px) {
+  #explore-menu a {
+    padding-left: 8px;
+  }
+  #explore-menu svg {
+    display: none;
+  }
+}

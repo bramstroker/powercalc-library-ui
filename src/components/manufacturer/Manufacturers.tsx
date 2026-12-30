@@ -2,7 +2,6 @@ import { Stack, Tooltip, Typography } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import { useMemo } from "react";
 
-import { useLibrary } from "../../context/LibraryContext";
 import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
 import type { Manufacturer } from "../../types/PowerProfile";
 import { plural } from "../../utils/plural";
@@ -15,10 +14,11 @@ import { DirectoryEmpty } from "../shared/directory/DirectoryEmpty";
 import { DirectoryHeader } from "../shared/directory/DirectoryHeader";
 import { DirectoryToolbar, directorySortOptions } from "../shared/directory/DirectoryToolbar";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
+import { PendingResults } from "../shared/PendingResults";
 
 import { ManufacturerLogo } from "./logo/ManufacturerLogo";
 
-type ManufacturerSummary = {
+export type ManufacturerSummary = {
   manufacturer: Manufacturer;
   profileCount: number;
   deviceTypes: string[];
@@ -32,36 +32,13 @@ const DEFAULT_SORT: SortKey = "profiles";
 /** Query-string keys, so the index survives a share, a reload and a trip to a manufacturer page. */
 const PARAM = { search: "q", sort: "sort" } as const;
 
-export const Manufacturers = () => {
-  const { powerProfiles, manufacturers } = useLibrary();
+export const Manufacturers = ({ summaries }: { summaries: ManufacturerSummary[] }) => {
   const { searchParams, updateSearchParams } = useUrlSearchParams();
 
   const search = searchParams.get(PARAM.search) ?? "";
   const searchTerm = compactSearchText(search);
   const sortParam = searchParams.get(PARAM.sort) as SortKey | null;
   const sort: SortKey = sortParam && SORT_KEYS.includes(sortParam) ? sortParam : DEFAULT_SORT;
-
-  const summaries = useMemo<ManufacturerSummary[]>(() => {
-    const counts = new Map<string, { profileCount: number; deviceTypes: Set<string> }>();
-    for (const profile of powerProfiles) {
-      const entry = counts.get(profile.manufacturer.dirName) ?? {
-        profileCount: 0,
-        deviceTypes: new Set<string>(),
-      };
-      entry.profileCount += 1;
-      entry.deviceTypes.add(profile.deviceType);
-      counts.set(profile.manufacturer.dirName, entry);
-    }
-
-    return Object.values(manufacturers).map((manufacturer) => {
-      const entry = counts.get(manufacturer.dirName);
-      return {
-        manufacturer,
-        profileCount: entry?.profileCount ?? 0,
-        deviceTypes: [...(entry?.deviceTypes ?? [])].sort((a, b) => a.localeCompare(b)),
-      };
-    });
-  }, [powerProfiles, manufacturers]);
 
   const visible = useMemo(() => {
     const matched = summaries.flatMap((summary) => {
@@ -88,7 +65,10 @@ export const Manufacturers = () => {
       <PageBreadcrumbs items={[{ label: "Home", to: "/" }, { label: "Manufacturers" }]} />
       <DirectoryHeader
         title="Manufacturers"
-        summary={`${plural(summaries.length, "manufacturer")}, ${plural(powerProfiles.length, "profile")}`}
+        summary={`${plural(summaries.length, "manufacturer")}, ${plural(
+          summaries.reduce((total, row) => total + row.profileCount, 0),
+          "profile",
+        )}`}
       />
       <DirectoryToolbar
         searchLabel="Search manufacturers"
@@ -99,6 +79,7 @@ export const Manufacturers = () => {
         onSort={(next) => updateSearchParams({ [PARAM.sort]: next === DEFAULT_SORT ? null : next })}
         status={searchTerm ? plural(visible.length, "matching manufacturer") : null}
       />
+      <PendingResults filters="q sort" />
       {visible.length === 0 ? (
         <DirectoryEmpty
           title="No manufacturers found"

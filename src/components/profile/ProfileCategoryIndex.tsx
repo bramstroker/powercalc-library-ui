@@ -16,6 +16,7 @@ import { DirectoryEmpty } from "../shared/directory/DirectoryEmpty";
 import { DirectoryHeader } from "../shared/directory/DirectoryHeader";
 import { DirectoryToolbar, directorySortOptions } from "../shared/directory/DirectoryToolbar";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
+import { PendingResults } from "../shared/PendingResults";
 
 import { getDeviceTypeIcon } from "./DeviceTypeIcon";
 
@@ -88,6 +89,7 @@ export const ProfileCategoryIndex = ({ config }: { config: ProfileCategoryConfig
         onSort={(value) => updateSearchParams({ sort: value === "profiles" ? null : value })}
         status={term ? plural(visible.length, "matching device type") : null}
       />
+      <PendingResults filters="q sort" />
       {!visible.length ? (
         <DirectoryEmpty
           title="No device types found"

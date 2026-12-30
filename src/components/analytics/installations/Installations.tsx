@@ -9,6 +9,7 @@ import {
   analyticsTimeSeriesQuery,
   analyticsVersionsQuery,
 } from "../../../queries/analytics.query";
+import { addUTCDays, type analyticsDates } from "../../../queries/analyticsDates";
 import { numberFormat } from "../../../utils/formatters";
 import { AnalyticsHeader } from "../AnalyticsHeader";
 import { InstallationMetrics } from "../InstallationMetrics";
@@ -18,16 +19,6 @@ import { TopCountriesList } from "./TopCountriesList";
 import { VersionChart } from "./VersionChart";
 
 type SparkPoint = { label: string; value: number };
-
-const startOfUTCDay = (d: Date) => {
-  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-};
-
-const addUTCDays = (d: Date, days: number) => {
-  const next = new Date(d);
-  next.setUTCDate(next.getUTCDate() + days);
-  return next;
-};
 
 const formatUTCDateKey = (d: Date) => {
   const y = d.getUTCFullYear();
@@ -61,14 +52,10 @@ const buildSparklineData = (
   return result;
 };
 
-export const Installations = () => {
+export const Installations = ({ dates }: { dates: ReturnType<typeof analyticsDates> }) => {
   const { data: summaryData } = useSummary();
 
-  const { fromUTC, toUTC } = React.useMemo(() => {
-    // Both endpoints are inclusive. Today's partial bucket would look like a drop.
-    const today = startOfUTCDay(new Date());
-    return { fromUTC: addUTCDays(today, -30), toUTC: addUTCDays(today, -1) };
-  }, []);
+  const { fromUTC, toUTC } = dates;
 
   const [
     { data: versionsData },

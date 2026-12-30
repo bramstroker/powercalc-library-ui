@@ -59,7 +59,7 @@ const fillMissingDays = (series: Point[]): Point[] => {
 };
 
 const getISOWeekYear = (date: Date): { week: number; year: number } => {
-  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
 
   // Set to nearest Thursday: current date + 4 - current day number
   // (Sunday = 0 → 7)
@@ -115,9 +115,9 @@ export const TimeSeriesChart = ({
       return `W${week} ${year}`;
     }
     if (grouping === Grouping.Month) {
-      return d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+      return d.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", year: "numeric" });
     }
-    return d.toLocaleDateString("en-US", { month: "short", day: "2-digit" });
+    return d.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "2-digit" });
   };
 
   return (
@@ -129,7 +129,7 @@ export const TimeSeriesChart = ({
             xAxis={[
               {
                 data: x,
-                scaleType: "time",
+                scaleType: "utc",
                 valueFormatter: xLabelFormatter,
               },
             ]}
