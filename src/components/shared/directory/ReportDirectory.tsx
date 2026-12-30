@@ -24,6 +24,8 @@ export const ReportDirectory = ({
   <Box
     sx={{
       display: "grid",
+      containerType: "inline-size",
+      "@container (max-width: 17.5rem)": { "& > *": { gridColumn: "1 / -1" } },
       gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
       gap: { xs: 1.5, sm: 2 },
     }}

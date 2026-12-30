@@ -18,7 +18,15 @@ export const theme = createTheme({
   components: {
     MuiCssBaseline: {
       styleOverrides: {
-        "main :is(a, button, summary):focus-visible": {
+        "header.MuiAppBar-root :is(a, button):focus-visible": {
+          outline: "2px solid currentColor",
+          outlineOffset: -2,
+        },
+        "main:focus-visible": {
+          outline: "2px solid var(--mui-palette-primary-main)",
+          outlineOffset: -2,
+        },
+        ":is(main, footer) :is(a, button, summary):focus-visible": {
           outline: "2px solid var(--mui-palette-primary-main)",
           outlineOffset: 3,
         },
@@ -31,14 +39,16 @@ export const theme = createTheme({
   colorSchemes: {
     dark: {
       palette: {
-        // Indigo 300 needs dark foreground content to meet WCAG AA on filled controls.
-        primary: { main: "#7986cb", contrastText: "rgba(0, 0, 0, 0.87)" },
+        // Preserve text contrast on elevated surfaces and selected controls.
+        primary: { main: "#909fe6", contrastText: "rgba(0, 0, 0, 0.87)" },
         secondary: { main: "#f50057" },
       },
     },
     light: {
       palette: {
         primary: { main: "#3f51b5" },
+        info: { main: "#036aa6" },
+        warning: { main: "#a94b00" },
         secondary: { main: "#f50057" },
       },
     },

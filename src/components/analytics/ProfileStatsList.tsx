@@ -35,7 +35,9 @@ export const ProfileStatsList = ({ rows, manufacturers }: Props) => {
                 {row.installation_count === 1 ? "installation" : "installations"}
               </Typography>
             </Box>
-            <Typography variant="subtitle2">{row.percentage.toLocaleString()} %</Typography>
+            <Typography component="span" variant="subtitle2">
+              {row.percentage.toLocaleString()} %
+            </Typography>
           </ListItem>
         ))}
       </List>

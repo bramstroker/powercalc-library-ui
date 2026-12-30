@@ -19,6 +19,8 @@ export const InstallationMetrics = ({ summary, optInTrend, sensorTrend }: Props)
     <Box
       sx={{
         display: "grid",
+        containerType: "inline-size",
+        "@container (max-width: 17.5rem)": { "& > *": { gridColumn: "1 / -1" } },
         gridTemplateColumns: {
           xs: "repeat(2,minmax(0,1fr))",
           md: hasMarketplace ? "repeat(3,minmax(0,1fr))" : undefined,

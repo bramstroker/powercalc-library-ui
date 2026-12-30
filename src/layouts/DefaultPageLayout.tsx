@@ -22,7 +22,13 @@ export const DefaultPageLayout = () => {
 
       <Header showCurrency={Boolean(profile || comparison)} />
 
-      <Container id="main-content" component="main" maxWidth="lg" sx={{ mt: 4, mb: 4, flex: 1 }}>
+      <Container
+        id="main-content"
+        tabIndex={-1}
+        component="main"
+        maxWidth="lg"
+        sx={{ mt: 4, mb: 4, flex: 1 }}
+      >
         <AppBoundary>{isChangingPage ? <PageSpinner /> : <Outlet />}</AppBoundary>
       </Container>
 

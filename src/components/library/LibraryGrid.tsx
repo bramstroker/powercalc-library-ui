@@ -109,6 +109,7 @@ export const LibraryGrid = () => {
 
       <Box
         id="main-content"
+        tabIndex={-1}
         component="main"
         sx={{
           flex: 1,

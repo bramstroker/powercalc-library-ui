@@ -53,6 +53,7 @@ export const LibraryIntroduction = () => (
       alignItems: "center",
       flex: 1,
       flexBasis: { xs: "100%", md: "auto" },
+      flexWrap: "wrap",
       // Keep the first toolbar row the same height when filter chips wrap below it.
       minHeight: { md: 36 },
     }}
@@ -60,7 +61,11 @@ export const LibraryIntroduction = () => (
     <Typography
       component="h1"
       variant="subtitle1"
-      sx={{ fontWeight: 700, fontSize: { xs: "0.875rem", sm: "1rem" } }}
+      sx={{
+        maxWidth: "calc(100% - 36px)",
+        fontWeight: 700,
+        fontSize: { xs: "0.875rem", sm: "1rem" },
+      }}
     >
       Find a power profile
     </Typography>

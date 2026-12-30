@@ -15,6 +15,7 @@ export const Footer = () => (
   <Box
     component="footer"
     sx={{
+      containerType: "inline-size",
       mt: "auto",
       borderTop: 1,
       borderColor: "divider",
@@ -37,6 +38,12 @@ export const Footer = () => (
         display: { xs: "grid", sm: "flex" },
         width: { xs: "100%", sm: "auto" },
         gridTemplateColumns: "auto auto auto",
+        "@container (max-width: 18rem)": {
+          gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+        },
+        flexWrap: "wrap",
+        overflowWrap: "anywhere",
+        maxWidth: "100%",
         justifyContent: "space-between",
         columnGap: { xs: 0.75, sm: 1.5, md: 1, lg: 2.5 },
         alignItems: "center",
@@ -76,7 +83,7 @@ export const Footer = () => (
         sx={{
           "&:not(:popover-open)": { display: "none" },
           display: "grid",
-          gridTemplateColumns: "repeat(2,minmax(0,1fr))",
+          gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,9rem),1fr))",
           position: "fixed",
           inset: "auto 0 64px",
           mx: "auto",

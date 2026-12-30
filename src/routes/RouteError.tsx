@@ -41,7 +41,13 @@ export const RouteError = () => {
         searchSlot={model ? <GlobalProfileSearch key={model} initialSearch={model} /> : undefined}
       />
 
-      <Container id="main-content" component="main" maxWidth="lg" sx={{ mt: 4, mb: 8, flex: 1 }}>
+      <Container
+        id="main-content"
+        tabIndex={-1}
+        component="main"
+        maxWidth="lg"
+        sx={{ mt: 4, mb: 8, flex: 1 }}
+      >
         {isNotFound ? (
           <NotFound model={model} />
         ) : (

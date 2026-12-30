@@ -151,6 +151,10 @@ export const ExploreMenu = () => {
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "top", horizontal: "right" }}
         slotProps={{
+          transition: {
+            onEntering: (paper) =>
+              paper.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true }),
+          },
           paper: {
             sx: {
               mt: 1,

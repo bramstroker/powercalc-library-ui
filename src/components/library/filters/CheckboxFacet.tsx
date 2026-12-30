@@ -97,7 +97,6 @@ export const CheckboxFacet = ({
         <TextField
           size="small"
           fullWidth
-          aria-label={`Search ${title.toLowerCase()}`}
           placeholder={`Search ${title.toLowerCase()}`}
           value={query}
           onChange={(event) => {
@@ -105,6 +104,7 @@ export const CheckboxFacet = ({
           }}
           sx={{ mb: 1 }}
           slotProps={{
+            htmlInput: { "aria-label": `Search ${title.toLowerCase()}` },
             input: {
               startAdornment: (
                 <InputAdornment position="start">

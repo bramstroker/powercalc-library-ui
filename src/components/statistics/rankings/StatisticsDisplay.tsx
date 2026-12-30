@@ -135,7 +135,11 @@ export const StatisticsDisplay = ({
           name:
             filterQueryParam === "author" ? (
               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                <GithubAvatar username={item.name} sx={{ width: 24, height: 24 }} />
+                <GithubAvatar
+                  aria-hidden="true"
+                  username={item.name}
+                  sx={{ width: 24, height: 24 }}
+                />
                 <Link component={RouterLink} to={authorPath(item.name)} prefetch="intent">
                   {item.name}
                 </Link>

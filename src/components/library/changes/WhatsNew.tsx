@@ -293,7 +293,7 @@ const PullRequestChange = ({
             target="_blank"
             rel="noopener noreferrer"
             underline="hover"
-            sx={{ whiteSpace: "nowrap" }}
+            sx={{ textWrap: "balance" }}
           >
             Pull request #{change.source.pull_request_number}
             <OpenInNewIcon sx={{ ml: 0.4, fontSize: "inherit", verticalAlign: "text-bottom" }} />
@@ -332,7 +332,7 @@ export const WhatsNew = ({ initialPage }: WhatsNewProps) => {
   };
 
   return (
-    <Box>
+    <Box sx={{ containerType: "inline-size" }}>
       <PageBreadcrumbs items={[{ label: "Home", to: "/" }, { label: "What's new" }]} />
       <DirectoryHeader
         title="What's new"
@@ -350,6 +350,17 @@ export const WhatsNew = ({ initialPage }: WhatsNewProps) => {
         sx={{
           mb: 2.5,
           maxWidth: "100%",
+          "@container (max-width: 16rem)": {
+            display: "flex",
+            flexDirection: "column",
+            "& button.MuiToggleButton-root": {
+              m: 0,
+              border: 1,
+              borderRadius: 1,
+              borderColor: "divider",
+            },
+            gap: 0.5,
+          },
           "& button": {
             px: { xs: 0.75, sm: 2 },
             py: 1,

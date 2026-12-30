@@ -287,7 +287,9 @@ export const DeviceComparison = ({
             sx={(theme) => ({
               display: { xs: "grid", md: "contents" },
               width: "100%",
-              gridTemplateColumns: plugs ? "repeat(2, minmax(0, 1fr))" : "1fr",
+              gridTemplateColumns: plugs
+                ? "repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr))"
+                : "minmax(0, 1fr)",
               gap: 1.5,
               alignItems: "end",
               [theme.breakpoints.down("md")]: { "& input": { width: "100%", minWidth: 0 } },
@@ -369,7 +371,7 @@ export const DeviceComparison = ({
           mb: 1.5,
         }}
       >
-        <Typography variant="subtitle2" role="status" sx={{ flexShrink: 0 }}>
+        <Typography component="p" variant="subtitle2" role="status" sx={{ flexShrink: 0 }}>
           {rows.length === devices.length
             ? plural(rows.length, "device")
             : `${rows.length} of ${devices.length} devices`}

@@ -82,6 +82,7 @@ export const AuthorHero = ({
           ))}
           {authorRank && (
             <Tooltip
+              describeChild
               title={`Ranked #${authorRank.rank} of ${plural(authorRank.total, "contributor")} by profile count`}
               arrow
             >

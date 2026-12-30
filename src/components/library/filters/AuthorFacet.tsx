@@ -61,7 +61,10 @@ export const AuthorFacet = ({
         renderInput={(params) => (
           <TextField
             {...params}
-            aria-label="Search contributors"
+            slotProps={{
+              ...params.slotProps,
+              htmlInput: { ...params.slotProps.htmlInput, "aria-label": "Search contributors" },
+            }}
             placeholder="Search contributors"
           />
         )}

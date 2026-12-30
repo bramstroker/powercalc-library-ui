@@ -47,7 +47,7 @@ export const MobileLibrarySort = ({ model, usageAvailable }: Props) => {
           minWidth: 0,
           minHeight: 36,
           fieldSizing: "content",
-          maxWidth: order ? "32vw" : 72,
+          maxWidth: order ? "max(32vw, 5rem)" : "4.5rem",
           textOverflow: "ellipsis",
         }}
       >

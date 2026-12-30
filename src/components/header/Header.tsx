@@ -38,9 +38,14 @@ export const Header = ({
       // the sx rule because it is applied through a color-scheme selector.
       enableColorOnDark
       // The bar pins its own background, so it must pin the foreground too: the dark scheme's
-      // primary.contrastText is deliberately near-black (for filled indigo 300 controls) and would
+      // primary.contrastText is deliberately near-black (for filled primary controls) and would
       // otherwise paint the title and actions black on indigo.
-      sx={{ justifyContent: "center", backgroundColor: indigo[700], color: "common.white" }}
+      sx={{
+        justifyContent: "center",
+        backgroundColor: indigo[700],
+        color: "common.white",
+        containerType: "inline-size",
+      }}
     >
       <Container maxWidth="xl">
         <Toolbar
@@ -58,6 +63,10 @@ export const Header = ({
                 ? "2rem minmax(0, 1fr) repeat(3, 40px)"
                 : "2rem minmax(0, 1fr) repeat(2, 40px)",
             },
+            "@container (max-width: 16rem)": {
+              gridTemplateColumns: showCurrency ? "1fr 40px 40px auto" : "1fr 40px 40px",
+              "& > a": { width: 40 },
+            },
             alignItems: "center",
             gap: { xs: 0.25, sm: 1 },
           }}
@@ -72,6 +81,7 @@ export const Header = ({
               minHeight: 40,
               maxWidth: { sm: 280, md: 360 },
               ml: { sm: 2 },
+              "@container (max-width: 16rem)": { gridColumn: "1 / -1", gridRow: 2, mb: 1 },
             }}
           >
             {searchSlot ?? <GlobalProfileSearch />}
