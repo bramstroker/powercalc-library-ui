@@ -68,6 +68,7 @@ test("collects canonical profile, entity, and category URLs", () => {
   assert.ok(byPath.has("/research/smart-plug-standby-power"));
   assert.ok(byPath.has("/research/smart-bulb-standby-power"));
   assert.equal(byPath.has("/about"), true);
+  assert.ok(byPath.has("/developers"));
   assert.equal(byPath.has("/contribute"), true);
   assert.equal(byPath.has("/measurement-quality"), true);
   assert.equal(byPath.has("/statistics"), true);

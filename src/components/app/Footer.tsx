@@ -16,6 +16,7 @@ const NAVIGATION_LINKS = [
   { label: "Library statistics", to: "/statistics" },
   { label: "Usage analytics", to: "/analytics" },
   { label: "Measurement quality", to: "/measurement-quality" },
+  { label: "Developers", to: "/developers" },
   { label: "About", to: "/about" },
 ] as const;
 
@@ -45,7 +46,7 @@ export const Footer = () => {
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",
-          columnGap: 2,
+          columnGap: 1.25,
           rowGap: 0.5,
         }}
       >

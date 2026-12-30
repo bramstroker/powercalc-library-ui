@@ -1,0 +1,30 @@
+# Powercalc profile library
+
+> Powercalc provides device power profiles for Home Assistant. Look up a model to find its power use, measurement method and source files. Public read requests return JSON and require no API key.
+
+## Find a device
+
+- [Search by model](https://api.powercalc.nl/devices/search?q=LTA004): Use q for a model ID, alias, product name or GTIN. Keep leading zeros in barcodes.
+- [Filter by brand](https://api.powercalc.nl/devices/search?manufacturer=Philips&device_type=light&limit=5): For the next page, use next_offset as offset with the same filters until next_offset is null.
+- [Device details](https://api.powercalc.nl/devices/signify/LTA004): Follow api_url on a matching search result. Model IDs are case-sensitive.
+- [Example profile](https://library.powercalc.nl/profiles/signify/lta004): Cite the device's profile_url with the manufacturer, model and measurement date when available.
+
+Power fields ending in _w are in watts. Distinguish standby_power_w, max_power_w and the manufacturer's rated_power_w. Preserve zero. Null means no numeric value is available. Label estimated standby values when standby_power_estimated is true. Use raw_profile_url for the original settings and files_url for source files.
+
+## API and downloads
+
+For server-side clients, identify your application and version in the User-Agent header.
+
+- [Developer guide](https://library.powercalc.nl/developers): Runnable examples in cURL, JavaScript and Python.
+- [OpenAPI specification](https://api.powercalc.nl/openapi.json): Operations, parameters and response schemas.
+- [Interactive API reference](https://api.powercalc.nl/docs)
+- [API catalog](https://api.powercalc.nl/.well-known/api-catalog)
+- [Full library](https://api.powercalc.nl/library/full): The complete profile index including derived power values.
+- [Library changes](https://api.powercalc.nl/library/changes): Follow next_cursor with the cursor parameter until null.
+- [Research and CSV downloads](https://library.powercalc.nl/research): Each study documents its sample, method and exclusions. Cite the study URL for aggregate findings.
+
+## Sources and interpretation
+
+- [Measurement quality](https://library.powercalc.nl/measurement-quality)
+- [About the data and license](https://library.powercalc.nl/about)
+- [Powercalc profile source](https://github.com/bramstroker/homeassistant-powercalc/tree/master/profile_library)

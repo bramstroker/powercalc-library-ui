@@ -27,6 +27,7 @@ describe("Footer", () => {
       ["Library statistics", "/statistics"],
       ["Usage analytics", "/analytics"],
       ["Measurement quality", "/measurement-quality"],
+      ["Developers", "/developers"],
       ["About", "/about"],
     ]);
 
