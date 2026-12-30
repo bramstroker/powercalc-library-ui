@@ -1,10 +1,11 @@
 import { Box, Link, Stack, TextField, Typography } from "@mui/material";
 import { useState } from "react";
-import { Link as RouterLink } from "react-router";
+import { Link as RouterLink, useLocation } from "react-router";
 
 import { comparisons } from "../../config/comparisons.mjs";
 import { studies } from "../../config/research.mjs";
 import { useElectricityPrice } from "../../hooks/useElectricityPrice";
+import { useHydratedSearchParams } from "../../hooks/useHydratedSearchParams";
 import type { ComparisonData } from "../../route-modules/comparison";
 import { annualKwh, median, type ComparisonGroup } from "../../utils/energy";
 import { createProfileMatcher } from "../../utils/libraryFiltering";
@@ -42,6 +43,25 @@ const relatedComparisons: Record<ComparisonGroup, ComparisonGroup[]> = {
   "robot-vacuums": [],
 };
 
+// A router navigation can commit after the next keystroke or slider event. Keep the
+// controls on the latest selection until the URL catches up, then follow it again.
+const useComparisonParams = () => {
+  const [urlParams, setUrlParams] = useHydratedSearchParams();
+  const [pending, setPending] = useState<URLSearchParams>();
+  if (pending && pending.toString() === urlParams.toString()) setPending(undefined);
+  const searchParams = pending ?? urlParams;
+
+  const change = (key: string, value: string, defaultValue = "") => {
+    const next = new URLSearchParams(searchParams);
+    if (value === defaultValue) next.delete(key);
+    else next.set(key, value);
+    setPending(next);
+    setUrlParams(next, { replace: true, preventScrollReset: true });
+  };
+
+  return { searchParams, change };
+};
+
 export const DeviceComparison = ({
   devices,
   group,
@@ -68,24 +88,40 @@ export const DeviceComparison = ({
       : vacuums
         ? "the robot is always docked and idle"
         : "continuous standby";
-  const [socket, setSocket] = useState("");
-  const [form, setForm] = useState("");
+  const { pathname } = useLocation();
+  const { searchParams, change } = useComparisonParams();
+  const libraryPath = searchParams.size ? pathname + "?" + searchParams : pathname;
+  const { price, annualCost, updatePrice } = useElectricityPrice();
   const sockets = [...new Set(devices.flatMap((d) => d.deviceSpecs?.socket ?? []))].sort();
   const forms = [
     ...new Set(devices.map((d) => d.deviceSpecs?.formFactor).filter((f) => f != null)),
   ].sort();
-  const [query, setQuery] = useState("");
-  const [connectivity, setConnectivity] = useState("");
-  const [voltage, setVoltage] = useState("");
-  const { price, annualCost, updatePrice } = useElectricityPrice();
-  const [hours, setHours] = useState(24);
-  const [order, setOrder] = useState("energy");
   const voltages = [
     ...new Set(devices.map((device) => device.mainsVoltage).filter((v) => v != null)),
   ].sort((a, b) => a - b);
   const connections = [
     ...new Set(devices.flatMap((device) => device.deviceSpecs?.connectivity ?? [])),
   ].sort();
+  const showVoltage = !radioComparison && voltages.length > 1;
+  const showSocket = sockets.length > 1 && group !== "hue-gu10";
+  const showFormFilter = showForm && forms.length > 1;
+  const showConnectivity = (plugs || lights) && connections.length > 1;
+
+  // Shared links can outlive a filter option or point to a different comparison.
+  const selected = (key: string, options: readonly (string | number)[]) => {
+    const value = searchParams.get(key) ?? "";
+    return options.some((option) => String(option) === value) ? value : "";
+  };
+  const query = searchParams.get("q") ?? "";
+  const voltage = showVoltage ? selected("mainsVoltage", voltages) : "";
+  const socket = showSocket ? selected("socket", sockets) : "";
+  const form = showFormFilter ? selected("formFactor", forms) : "";
+  const connectivity = showConnectivity ? selected("connectivity", connections) : "";
+  const order =
+    selected("sort", plugs ? ["descending", "device", "off"] : ["descending", "device"]) ||
+    "energy";
+  const hoursParam = searchParams.get("hours") ?? "";
+  const hours = plugs && /^(?:[0-9]|1[0-9]|2[0-4])$/.test(hoursParam) ? Number(hoursParam) : 24;
   const matches = createProfileMatcher(query);
   const rows = devices
     .filter((device) => {
@@ -194,13 +230,13 @@ export const DeviceComparison = ({
             label="Find a model or brand"
             size="small"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => change("q", event.target.value)}
             sx={{ flex: "1 1 200px", minWidth: 0 }}
           />
-          {!radioComparison && voltages.length > 1 && (
+          {showVoltage && (
             <label className="comparison-control">
               Mains voltage
-              <select value={voltage} onChange={(e) => setVoltage(e.target.value)}>
+              <select value={voltage} onChange={(e) => change("mainsVoltage", e.target.value)}>
                 <option value="">All voltages</option>
                 {voltages.map((v) => (
                   <option key={v} value={v}>
@@ -210,10 +246,10 @@ export const DeviceComparison = ({
               </select>
             </label>
           )}
-          {sockets.length > 1 && group !== "hue-gu10" && (
+          {showSocket && (
             <label className="comparison-control">
               Socket
-              <select value={socket} onChange={(e) => setSocket(e.target.value)}>
+              <select value={socket} onChange={(e) => change("socket", e.target.value)}>
                 <option value="">All sockets</option>
                 {sockets.map((s) => (
                   <option key={s}>{s}</option>
@@ -221,10 +257,10 @@ export const DeviceComparison = ({
               </select>
             </label>
           )}
-          {showForm && forms.length > 1 && (
+          {showFormFilter && (
             <label className="comparison-control">
               {network ? "Device type" : "Light type"}
-              <select value={form} onChange={(e) => setForm(e.target.value)}>
+              <select value={form} onChange={(e) => change("formFactor", e.target.value)}>
                 <option value="">{network ? "All devices" : "All lights"}</option>
                 {forms.map((f) => (
                   <option key={f} value={f}>
@@ -234,10 +270,10 @@ export const DeviceComparison = ({
               </select>
             </label>
           )}
-          {(plugs || lights) && connections.length > 1 && (
+          {showConnectivity && (
             <label className="comparison-control">
               Connectivity
-              <select value={connectivity} onChange={(e) => setConnectivity(e.target.value)}>
+              <select value={connectivity} onChange={(e) => change("connectivity", e.target.value)}>
                 <option value="">All types</option>
                 {connections.map((type) => (
                   <option key={type} value={type}>
@@ -257,7 +293,7 @@ export const DeviceComparison = ({
                 max="24"
                 step="1"
                 value={hours}
-                onChange={(event) => setHours(Number(event.target.value))}
+                onChange={(event) => change("hours", event.target.value, "24")}
               />
             </label>
           )}
@@ -315,7 +351,7 @@ export const DeviceComparison = ({
         </Typography>
         <label className="comparison-control comparison-sort">
           Sort by
-          <select value={order} onChange={(e) => setOrder(e.target.value)}>
+          <select value={order} onChange={(e) => change("sort", e.target.value, "energy")}>
             <option value="energy">Lowest annual use</option>
             <option value="descending">Highest annual use</option>
             {plugs && <option value="off">Lowest off power</option>}
@@ -342,7 +378,12 @@ export const DeviceComparison = ({
           {rows.map((row) => (
             <tr key={row.path}>
               <th scope="row">
-                <Link component={RouterLink} to={row.path} underline="hover">
+                <Link
+                  component={RouterLink}
+                  to={row.path}
+                  state={{ libraryPath }}
+                  underline="hover"
+                >
                   {row.name.startsWith("Philips Hue")
                     ? row.name
                     : row.manufacturer.fullName + " " + row.name}
