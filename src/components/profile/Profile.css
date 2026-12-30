@@ -253,6 +253,9 @@
 .pc-variant {
   margin-top: 14px;
 }
+.pc-variant select {
+  width: 15rem;
+}
 .pc-profile select {
   font: inherit;
   color: inherit;
