@@ -374,6 +374,28 @@ test("keeps the filter panel header still when a filter is picked", async ({ pag
   expect((await title.boundingBox())?.y).toBe(before?.y);
 });
 
+test("keeps the title and Research in place as desktop filter chips appear and disappear", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const brands = page.getByTestId("facet-manufacturer");
+  await expect(brands).toBeVisible();
+  const title = page.getByRole("heading", { name: "Find a power profile", level: 1 });
+  const research = page.getByRole("button", { name: "Research", exact: true });
+  const positions = () => Promise.all([title.boundingBox(), research.boundingBox()]);
+  const initial = await positions();
+  for (const brand of ["Signify", "IKEA"]) {
+    const checkbox = brands.getByRole("checkbox", { name: new RegExp("^" + brand) });
+    await checkbox.click();
+    await expect(checkbox).toBeChecked();
+    await expect(page.getByTestId("active-filter-chips")).toContainText(brand);
+    expect(await positions()).toEqual(initial);
+  }
+  await page.getByTestId("active-filter-chips").getByRole("button", { name: "Clear all" }).click();
+  await expect(page.getByTestId("active-filter-chips")).toHaveCount(0);
+  expect(await positions()).toEqual(initial);
+});
+
 test("collapses the contributor picker, a slider and the date field too", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Advanced filters", exact: true }).click();

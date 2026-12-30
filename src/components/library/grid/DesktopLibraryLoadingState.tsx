@@ -100,19 +100,27 @@ export const DesktopProfilePreview = ({ rows }: { rows: PowerProfile[] }) => {
         overflow: "auto",
         typography: "body2",
         containerType: "inline-size",
-        "& th:nth-of-type(2)": { width: "min(20%,180px)" },
-        "& th:nth-of-type(3)": { width: "16%" },
-        [`@container (width < ${ALIASES_MIN_WIDTH}px)`]: {
-          "& tr > :nth-of-type(5)": { display: "none" },
-          "& th:nth-of-type(3)": { width: "21%" },
-        },
-        [`@container (width < ${DEVICE_TYPE_MIN_WIDTH}px)`]: {
-          "& tr > :first-of-type": { display: "none" },
-        },
+        // Match the grid's 1 : 1 : 1.5 : 1 flex columns before its JavaScript loads.
+        // A wider name after hydration would repaint the largest text on the page.
         "& table": {
+          "--unit": "calc((100cqw - 250px) / 4.5)",
           width: "100%",
           tableLayout: "fixed",
           borderCollapse: "collapse",
+        },
+        "& th:nth-of-type(2)": { width: "min(180px, var(--unit))" },
+        "& th:nth-of-type(3)": { width: "max(140px, var(--unit))" },
+        "& th:nth-of-type(5)": { width: "max(160px, var(--unit))" },
+        "@container (width >= 1060px)": {
+          "& table": { "--unit": "calc((100cqw - 430px) / 3.5)" },
+        },
+        [`@container (width < ${ALIASES_MIN_WIDTH}px)`]: {
+          "& tr > :nth-of-type(5)": { display: "none" },
+          "& table": { "--unit": "calc((100cqw - 250px) / 3.5)" },
+        },
+        [`@container (width < ${DEVICE_TYPE_MIN_WIDTH}px)`]: {
+          "& tr > :first-of-type": { display: "none" },
+          "& table": { "--unit": "calc((100cqw - 140px) / 3.5)" },
         },
         "& th, & td": {
           textAlign: "left",
@@ -139,7 +147,7 @@ export const DesktopProfilePreview = ({ rows }: { rows: PowerProfile[] }) => {
             <th>Manufacturer</th>
             <th>Model</th>
             <th>Name</th>
-            <th style={{ width: "16%" }}>Aliases</th>
+            <th>Aliases</th>
             <th style={{ width: 140 }}>Connectivity</th>
           </tr>
         </thead>
