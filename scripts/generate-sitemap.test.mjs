@@ -40,6 +40,7 @@ test("collects canonical profile, entity, and category URLs", () => {
   assert.equal(byPath.get("/contributors/bob"), "2026-08-21");
   assert.equal(byPath.get("/device-types/light"), "2026-08-20");
   assert.equal(byPath.get("/device-types/smart-switch"), "2026-08-21");
+  assert.equal(byPath.has("/style-guide"), false);
   assert.equal(byPath.get("/"), "2026-08-21");
   assert.equal(byPath.get("/device-types"), "2026-08-21");
   assert.equal(byPath.get("/contributors"), "2026-08-21");

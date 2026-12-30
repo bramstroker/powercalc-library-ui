@@ -174,6 +174,9 @@ const Developers = () => (
           <Link component={RouterLink} to="/research">
             Research and CSV datasets
           </Link>
+          <Link component={RouterLink} to="/style-guide">
+            Library style guide
+          </Link>
           {resources.map(([label, href]) => (
             <Link
               key={href}

@@ -160,6 +160,7 @@ describe("comparison landing pages", () => {
     const collection = graph.find(
       (item: { "@type": string }) => item["@type"] === "CollectionPage",
     );
+    expect(container.querySelector('a[href^="/research"]')).toBeNull();
     for (const [group, { title }] of Object.entries(comparisons)) {
       const path = "/compare/" + group;
       expect(container.querySelector(`a[href="${path}"]`)).toHaveTextContent(title);

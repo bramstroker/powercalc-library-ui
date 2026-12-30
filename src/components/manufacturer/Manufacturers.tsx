@@ -1,26 +1,19 @@
-import SearchIcon from "@mui/icons-material/Search";
-import {
-  Box,
-  Card,
-  CardActionArea,
-  InputAdornment,
-  Stack,
-  TextField,
-  ToggleButton,
-  ToggleButtonGroup,
-  Tooltip,
-  Typography,
-} from "@mui/material";
+import { Stack, Tooltip, Typography } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import { useMemo } from "react";
-import { Link as RouterLink } from "react-router";
 
 import { useLibrary } from "../../context/LibraryContext";
 import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
 import type { Manufacturer } from "../../types/PowerProfile";
+import { plural } from "../../utils/plural";
+import { humanizeIdentifier } from "../../utils/profilePresentation";
 import { compactSearchText, manufacturerSearchAliases } from "../../utils/searchText";
 import { manufacturerPath } from "../../utils/urlSlugs.mjs";
 import { getDeviceTypeIcon } from "../profile/DeviceTypeIcon";
+import { DirectoryCard } from "../shared/directory/DirectoryCard";
+import { DirectoryEmpty } from "../shared/directory/DirectoryEmpty";
+import { DirectoryHeader } from "../shared/directory/DirectoryHeader";
+import { DirectoryToolbar, directorySortOptions } from "../shared/directory/DirectoryToolbar";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
 
 import { ManufacturerLogo } from "./logo/ManufacturerLogo";
@@ -93,110 +86,68 @@ export const Manufacturers = () => {
   return (
     <>
       <PageBreadcrumbs items={[{ label: "Home", to: "/" }, { label: "Manufacturers" }]} />
-      <Box sx={{ mb: 3 }}>
-        <Typography variant="h4" component="h1" gutterBottom>
-          Manufacturers
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {summaries.length} manufacturers, {powerProfiles.length} profiles
-        </Typography>
-      </Box>
-
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        spacing={2}
-        sx={{ mb: 3, alignItems: { sm: "center" } }}
-      >
-        <TextField
-          value={search}
-          onChange={(event) => updateSearchParams({ [PARAM.search]: event.target.value || null })}
-          aria-label="Search manufacturers"
-          placeholder="Search manufacturers"
-          size="small"
-          fullWidth
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon fontSize="small" />
-                </InputAdornment>
-              ),
-            },
-          }}
-          sx={{ maxWidth: { sm: 320 } }}
-        />
-
-        <ToggleButtonGroup
-          value={sort}
-          exclusive
-          size="small"
-          onChange={(_event, next: SortKey | null) => {
-            if (next) updateSearchParams({ [PARAM.sort]: next === DEFAULT_SORT ? null : next });
-          }}
-          aria-label="Sort manufacturers"
-        >
-          <ToggleButton value="profiles">Most profiles</ToggleButton>
-          <ToggleButton value="name">Name</ToggleButton>
-        </ToggleButtonGroup>
-      </Stack>
-
-      <Typography
-        role="status"
-        variant="body2"
-        color="text.secondary"
-        sx={{ mb: searchTerm ? 2 : 0 }}
-      >
-        {searchTerm
-          ? `${visible.length} matching manufacturer${visible.length === 1 ? "" : "s"}`
-          : ""}
-      </Typography>
-
+      <DirectoryHeader
+        title="Manufacturers"
+        summary={`${plural(summaries.length, "manufacturer")}, ${plural(powerProfiles.length, "profile")}`}
+      />
+      <DirectoryToolbar
+        searchLabel="Search manufacturers"
+        search={search}
+        onSearch={(value) => updateSearchParams({ [PARAM.search]: value || null })}
+        options={directorySortOptions}
+        sort={sort}
+        onSort={(next) => updateSearchParams({ [PARAM.sort]: next === DEFAULT_SORT ? null : next })}
+        status={searchTerm ? plural(visible.length, "matching manufacturer") : null}
+      />
       {visible.length === 0 ? (
-        <Typography color="text.secondary" sx={{ p: 3, textAlign: "center" }}>
-          No manufacturers match &quot;{search}&quot;
-        </Typography>
+        <DirectoryEmpty
+          title="No manufacturers found"
+          description={`No manufacturers match "${search}"`}
+          onReset={() => updateSearchParams({ [PARAM.search]: null })}
+        />
       ) : (
         <Grid container spacing={2} data-testid="manufacturer-list">
           {visible.map(({ manufacturer, profileCount, deviceTypes, alias }) => (
             <Grid key={manufacturer.dirName} size={{ xs: 12, sm: 6, md: 4 }}>
-              <Card variant="outlined" sx={{ height: "100%" }}>
-                <CardActionArea
-                  component={RouterLink}
-                  to={manufacturerPath(manufacturer.dirName)}
-                  sx={{ height: "100%", p: 2, display: "flex", alignItems: "center", gap: 2 }}
-                >
-                  <ManufacturerLogo manufacturer={manufacturer} size={44} />
-
-                  <Box sx={{ minWidth: 0, flex: 1 }}>
-                    <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 600 }} noWrap>
-                      {manufacturer.fullName}
-                    </Typography>
-                    {alias && (
-                      <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        sx={{ overflowWrap: "anywhere" }}
-                      >
-                        Also known as {alias}
-                      </Typography>
-                    )}
-                    <Typography variant="body2" color="text.secondary" noWrap>
-                      {profileCount} profile{profileCount !== 1 ? "s" : ""}
-                    </Typography>
-                  </Box>
-
-                  <Stack direction="row" spacing={0.5} sx={{ color: "text.secondary" }}>
-                    {deviceTypes.map((deviceType) => {
+              <DirectoryCard
+                to={manufacturerPath(manufacturer.dirName)}
+                title={manufacturer.fullName}
+                icon={<ManufacturerLogo manufacturer={manufacturer} size={44} />}
+                subtitle={
+                  <>
+                    {alias && <div>Also known as {alias}</div>}
+                    {plural(profileCount, "profile")}
+                  </>
+                }
+                trailing={
+                  <Stack
+                    direction="row"
+                    sx={{
+                      color: "text.secondary",
+                      gap: 0.5,
+                      alignItems: "center",
+                      justifyContent: "flex-end",
+                    }}
+                  >
+                    {deviceTypes.slice(0, 3).map((deviceType) => {
                       const Icon = getDeviceTypeIcon(deviceType);
+                      const label = humanizeIdentifier(deviceType);
                       return Icon ? (
-                        <Tooltip key={deviceType} title={deviceType}>
-                          <Icon fontSize="small" titleAccess={deviceType} />
+                        <Tooltip key={deviceType} title={label}>
+                          <Icon fontSize="small" titleAccess={label} />
                         </Tooltip>
                       ) : null;
                     })}
+                    {deviceTypes.length > 3 && (
+                      <Tooltip title={deviceTypes.slice(3).map(humanizeIdentifier).join(", ")}>
+                        <Typography component="span" variant="caption">
+                          +{deviceTypes.length - 3}
+                        </Typography>
+                      </Tooltip>
+                    )}
                   </Stack>
-                </CardActionArea>
-              </Card>
+                }
+              />
             </Grid>
           ))}
         </Grid>

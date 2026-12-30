@@ -148,7 +148,7 @@ describe("Contributors", () => {
     renderPage();
 
     // Recent activity already answers "who contributed lately"; repeating that order here made
-    // the first directory cards a copy of the section above them.
+    // the first directory cards a copy of the activity section.
     expect(directoryNames()).toEqual([
       expect.stringContaining("Ada Lovelace"),
       expect.stringContaining("Bob Builder"),
@@ -259,7 +259,8 @@ describe("Contributors", () => {
     ]);
 
     fireEvent.click(screen.getByRole("button", { name: /Active in the last 90 days/ }));
-    expect(screen.getByText("3 contributors")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(directoryNames()).toHaveLength(3);
   });
 
   it("filters the directory by tier", () => {
