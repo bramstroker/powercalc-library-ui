@@ -4,11 +4,12 @@ import SearchOffIcon from "@mui/icons-material/SearchOff";
 import { Box, Button, Paper, Stack, Typography } from "@mui/material";
 
 import type { LibraryFilterActions } from "../../../hooks/useLibraryFilters";
+import { DeviceType } from "../../../types/DeviceType";
 import type { LibraryFilters } from "../../../types/LibraryFilters";
 import { countActiveFilters } from "../../../types/LibraryFilters";
 import { ActiveFilterChips } from "../filters/ActiveFilterChips";
 
-const DEVICE_REQUEST_URL =
+const LIGHT_REQUEST_URL =
   "https://github.com/bramstroker/homeassistant-powercalc/discussions/categories/request-light-models";
 const CONTRIBUTION_GUIDE_URL = "https://docs.powercalc.nl/contributing/";
 
@@ -19,6 +20,8 @@ export type LibraryEmptyStateProps = LibraryFilterActions & {
 /** Recovery paths for a library search that has filtered every profile out. */
 export const LibraryEmptyState = ({ filters, ...actions }: LibraryEmptyStateProps) => {
   const activeCount = countActiveFilters(filters);
+  const { deviceType } = filters.facets;
+  const lightsOnly = deviceType.length === 1 && deviceType[0] === DeviceType.LIGHT;
   const hasManufacturerFilter = filters.facets.manufacturer.length > 0;
 
   return (
@@ -113,20 +116,24 @@ export const LibraryEmptyState = ({ filters, ...actions }: LibraryEmptyStateProp
             >
               Measure and contribute
             </Button>
-            <Button
-              component="a"
-              href={DEVICE_REQUEST_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="text"
-              endIcon={<OpenInNewIcon />}
-            >
-              Ask the community instead
-            </Button>
+            {lightsOnly && (
+              <Button
+                component="a"
+                href={LIGHT_REQUEST_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="text"
+                endIcon={<OpenInNewIcon />}
+              >
+                Request a light profile
+              </Button>
+            )}
           </Stack>
-          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.5 }}>
-            Community requests depend on another owner having the exact same physical model.
-          </Typography>
+          {lightsOnly && (
+            <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.5 }}>
+              Community requests depend on another owner having the exact same physical model.
+            </Typography>
+          )}
         </Box>
       </Paper>
     </Box>

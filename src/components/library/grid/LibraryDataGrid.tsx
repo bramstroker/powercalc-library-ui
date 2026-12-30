@@ -15,16 +15,22 @@ import { useLibraryGridColumnVisibility } from "./useLibraryGridColumnVisibility
 
 export type LibraryDataGridProps = {
   rows: PowerProfile[];
+  sortModel: GridSortModel;
+  usageAvailable: boolean;
   /** Lets the surrounding action bar open the column picker without a grid toolbar of its own. */
   apiRef: React.RefObject<GridApiCommunity | null>;
 };
 
-export const LibraryDataGrid = ({ rows, apiRef }: LibraryDataGridProps) => {
+export const LibraryDataGrid = ({
+  rows,
+  apiRef,
+  sortModel,
+  usageAvailable,
+}: LibraryDataGridProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { page, pageSize, setPagination } = useLibraryPagination(rows.length);
-  const { searchParams, updateSearchParams } = useUrlSearchParams();
-  const usageAvailable = rows.every((row) => row.usageStats.available !== false);
+  const { updateSearchParams } = useUrlSearchParams();
   const columns = useMemo(
     () =>
       LIBRARY_DATA_GRID_COLUMNS.map((column) =>
@@ -32,16 +38,6 @@ export const LibraryDataGrid = ({ rows, apiRef }: LibraryDataGridProps) => {
       ),
     [usageAvailable],
   );
-  const field = searchParams.get("sort");
-  const direction = searchParams.get("direction");
-  // DataGrid treats a new model reference as a sort change and resets pagination.
-  const sortModel = useMemo<GridSortModel>(() => {
-    return field &&
-      columns.some((column) => column.field === field && column.sortable !== false) &&
-      (direction === "asc" || direction === "desc")
-      ? [{ field, sort: direction }]
-      : [];
-  }, [field, direction, columns]);
   const { columnVisibilityModel, handleColumnVisibilityChange } = useLibraryGridColumnVisibility();
 
   const handleRowClick = useCallback(
@@ -64,6 +60,8 @@ export const LibraryDataGrid = ({ rows, apiRef }: LibraryDataGridProps) => {
       onColumnVisibilityModelChange={handleColumnVisibilityChange}
       paginationModel={{ page, pageSize }}
       onPaginationModelChange={setPagination}
+      // LibraryGrid already sorted the full result set for both layouts.
+      sortingMode="server"
       sortModel={sortModel}
       onSortModelChange={(model) => {
         updateSearchParams({
