@@ -9,18 +9,26 @@ type MetricProps = {
   value: number;
   label: string;
   children?: ReactNode;
+  horizontal?: boolean;
   action?: { label: string; onClick: () => void };
 };
 
-export const MetricCard = ({ icon, value, label, action, children }: MetricProps) => {
+export const MetricCard = ({
+  icon,
+  value,
+  label,
+  action,
+  children,
+  horizontal = false,
+}: MetricProps) => {
   const content = (
     <Box
       component="span"
       sx={{
         p: { xs: 1.5, sm: 2 },
         display: "flex",
-        flexDirection: { xs: "column", sm: "row" },
-        alignItems: { sm: "center" },
+        flexDirection: horizontal ? "row" : { xs: "column", sm: "row" },
+        alignItems: horizontal ? "center" : { sm: "center" },
         gap: 1,
         width: "100%",
         textAlign: "left",

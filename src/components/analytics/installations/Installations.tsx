@@ -1,5 +1,3 @@
-import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
-import SensorsIcon from "@mui/icons-material/Sensors";
 import Grid from "@mui/material/Grid";
 import { useSuspenseQueries } from "@tanstack/react-query";
 import React from "react";
@@ -13,8 +11,9 @@ import {
 } from "../../../queries/analytics.query";
 import { numberFormat } from "../../../utils/formatters";
 import { AnalyticsHeader } from "../AnalyticsHeader";
+import { InstallationMetrics } from "../InstallationMetrics";
 
-import { StatCard } from "./StatCard";
+import { MetricTrend } from "./MetricTrend";
 import { TopCountriesList } from "./TopCountriesList";
 import { VersionChart } from "./VersionChart";
 
@@ -66,10 +65,9 @@ export const Installations = () => {
   const { data: summaryData } = useSummary();
 
   const { fromUTC, toUTC } = React.useMemo(() => {
-    const now = new Date();
-    const to = startOfUTCDay(now);
-    const from = addUTCDays(to, -29); // last 30 days including today
-    return { fromUTC: from, toUTC: to };
+    // Both endpoints are inclusive. Today's partial bucket would look like a drop.
+    const today = startOfUTCDay(new Date());
+    return { fromUTC: addUTCDays(today, -30), toUTC: addUTCDays(today, -1) };
   }, []);
 
   const [
@@ -117,7 +115,7 @@ export const Installations = () => {
     <>
       <AnalyticsHeader
         title="Installation statistics"
-        description="The lines show daily opt-ins and net sensor changes over 30 days. Each version chart shows up to 10 releases."
+        description="The lines show daily opt-ins and net sensor changes over the last 30 complete days (UTC). Each version chart shows up to 10 releases."
         showSampleSize={false}
         breadcrumbItems={[
           { label: "Home", to: "/" },
@@ -126,12 +124,10 @@ export const Installations = () => {
         ]}
       />
 
-      <Grid container spacing={{ xs: 1.5, sm: 2 }}>
-        <Grid size={6}>
-          <StatCard
-            icon={<HomeOutlinedIcon />}
-            label="Installations"
-            value={summaryData.sampled_installations}
+      <InstallationMetrics
+        summary={summaryData}
+        optInTrend={
+          <MetricTrend
             detail={
               optinsSeries.length
                 ? `${numberFormat.format(optinsLastMonth)} new opt-ins in 30 days`
@@ -139,16 +135,15 @@ export const Installations = () => {
             }
             data={optinsSeries}
           />
-        </Grid>
-        <Grid size={6}>
-          <StatCard
-            icon={<SensorsIcon />}
-            label="Sensors"
-            value={summaryData.total_sensors}
+        }
+        sensorTrend={
+          <MetricTrend
             detail={`${avgSensorsPerInstallation.toFixed(0)} per installation on average`}
             data={sensorsSeries}
           />
-        </Grid>
+        }
+      />
+      <Grid container spacing={{ xs: 1.5, sm: 2 }}>
         <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
           <VersionChart title="Home Assistant versions" data={haVersions} color="#7986cb" />
         </Grid>

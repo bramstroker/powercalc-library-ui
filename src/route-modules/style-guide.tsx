@@ -283,7 +283,7 @@ const StyleGuide = () => (
       <Stack spacing={4}>
         <Section
           id="directory"
-          description="DirectoryToolbar keeps search first and sorting last. Try an unmatched search to see DirectoryEmpty. ReportDirectory pairs two MetricCards with full-card links to individual reports. Counts here are examples."
+          description="DirectoryToolbar keeps search first and sorting last. Try an unmatched search to see DirectoryEmpty. Statistics and Analytics pair MetricCards with full-card links to individual reports. Counts here are examples."
         >
           <Examples />
           <Stack direction="row" sx={{ gap: 2, mt: 2, flexWrap: "wrap" }}>

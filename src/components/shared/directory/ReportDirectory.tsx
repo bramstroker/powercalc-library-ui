@@ -18,7 +18,7 @@ export const ReportDirectory = ({
   metrics,
   reports,
 }: {
-  metrics: [Metric, Metric];
+  metrics?: [Metric, Metric];
   reports: Report[];
 }) => (
   <Box
@@ -28,7 +28,7 @@ export const ReportDirectory = ({
       gap: { xs: 1.5, sm: 2 },
     }}
   >
-    {metrics.map(({ label, value, icon: Icon }) => (
+    {metrics?.map(({ label, value, icon: Icon }) => (
       <MetricCard key={label} value={value} label={label} icon={<Icon />} />
     ))}
     {reports.map(({ title, description, path, icon: Icon }, index) => (

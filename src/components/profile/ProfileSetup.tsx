@@ -12,8 +12,7 @@ import {
 import { lazy, Suspense, useState } from "react";
 
 import type { PowerProfile } from "../../types/PowerProfile";
-
-import { HomeAssistantIcon } from "./HomeAssistantIcon";
+import { HomeAssistantIcon } from "../shared/HomeAssistantIcon";
 
 export { buildSensorYaml, MY_HA_CONFIG_FLOW_URL } from "./profileSetupYaml";
 

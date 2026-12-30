@@ -10,8 +10,8 @@ test("exposes every usage dashboard from the analytics overview", async ({ page 
   await page.goto("/analytics");
 
   await expect(page.getByRole("heading", { name: "Usage analytics" })).toBeVisible();
-  await expect(page.getByText(/Current sample/)).toHaveText(
-    "Current sample · Installations reporting on at least two days. Learn how to opt in",
+  await expect(page.getByText(/Reports use Powercalc analytics/)).toHaveText(
+    "Reports use Powercalc analytics from installations reporting on at least two days. Learn how to opt in",
   );
   await expect(page.getByText("3,840", { exact: true })).toBeVisible();
   await expect(page.getByText("128,000", { exact: true })).toBeVisible();
@@ -40,6 +40,57 @@ test("exposes every usage dashboard from the analytics overview", async ({ page 
   await page.getByRole("combobox", { name: "Metric" }).click();
   await page.getByRole("option", { name: "Net sensor change" }).click();
   await expect(page.getByText(/A negative value means fewer sensors were reported/)).toBeVisible();
+});
+
+test("distinguishes Powercalc reports from Home Assistant analytics on both dashboards", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  for (const path of ["/analytics", "/analytics/installations"]) {
+    await page.goto(path);
+    await expect(page.getByText("Powercalc opt-ins", { exact: true })).toBeVisible();
+    await expect(page.getByText("3,840", { exact: true })).toBeVisible();
+    await expect(page.getByText("HA Marketplace installs", { exact: true })).toBeVisible();
+    await expect(page.getByText("9,100", { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText(/Only Home Assistant analytics opt-ins/)).toContainText(
+      "We estimate 3–4× as many Powercalc installs overall.",
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  }
+  await expect(page.getByText("33 per installation on average")).toBeVisible();
+});
+
+test("uses 30 complete UTC days for both installation trends and the opt-in total", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-03-01T00:15:00Z"));
+  const ranges = new Map<string, string[]>();
+  await page.route("**/analytics/timeseries?*", async (route) => {
+    const query = Object.fromEntries(new URL(route.request().url()).searchParams);
+    ranges.set(query.metric, [query.from, query.to]);
+    await route.fulfill({
+      json: {
+        query,
+        series: [
+          {
+            name: query.metric,
+            points: [
+              { ts: "2026-01-29", value: 100 },
+              { ts: "2026-01-30", value: 2 },
+              { ts: "2026-02-28", value: 5 },
+              { ts: "2026-03-01", value: 1 },
+            ],
+          },
+        ],
+      },
+    });
+  });
+  await page.goto("/analytics");
+  await page.getByRole("link", { name: /Installation statistics/ }).click();
+  await expect(page.getByText("7 new opt-ins in 30 days", { exact: true })).toBeVisible();
+  for (const metric of ["optin_date", "sensors"]) {
+    expect(ranges.get(metric)).toEqual(["2026-01-30", "2026-02-28"]);
+  }
 });
 
 test("keeps the chart and its controls in view on a narrow phone", async ({ page }) => {

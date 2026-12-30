@@ -35,7 +35,7 @@ export const AnalyticsHeader = ({
             <Typography component="span" variant="caption" sx={{ display: "block", mt: 0.5 }}>
               {showSampleSize
                 ? `Current sample · ${plural(data.sampled_installations, "installation")}`
-                : "Current sample · Installations"}{" "}
+                : "Reports use Powercalc analytics from installations"}{" "}
               reporting on at least two days.{" "}
               <Link
                 href="https://docs.powercalc.nl/misc/analytics/"

@@ -1,7 +1,5 @@
 import BarChartIcon from "@mui/icons-material/BarChart";
-import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import QueryStatsIcon from "@mui/icons-material/QueryStats";
-import SensorsIcon from "@mui/icons-material/Sensors";
 import TableChartIcon from "@mui/icons-material/TableChart";
 import TimelineIcon from "@mui/icons-material/Timeline";
 
@@ -9,6 +7,7 @@ import { useSummary } from "../../hooks/useSummary";
 import { ReportDirectory } from "../shared/directory/ReportDirectory";
 
 import { AnalyticsHeader } from "./AnalyticsHeader";
+import { InstallationMetrics } from "./InstallationMetrics";
 
 const reports = [
   {
@@ -43,17 +42,12 @@ export const AnalyticsOverview = () => {
     <>
       <AnalyticsHeader
         title="Usage analytics"
-        description="See how participating Home Assistant installations use Powercalc."
+        description="Explore how people use Powercalc in Home Assistant."
         breadcrumbItems={[{ label: "Home", to: "/" }, { label: "Analytics" }]}
         showSampleSize={false}
       />
-      <ReportDirectory
-        metrics={[
-          { icon: HomeOutlinedIcon, value: data.sampled_installations, label: "Installations" },
-          { icon: SensorsIcon, value: data.total_sensors, label: "Sensors" },
-        ]}
-        reports={reports}
-      />
+      <InstallationMetrics summary={data} />
+      <ReportDirectory reports={reports} />
     </>
   );
 };

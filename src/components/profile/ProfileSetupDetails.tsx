@@ -17,7 +17,8 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 
-import { HomeAssistantIcon } from "./HomeAssistantIcon";
+import { HomeAssistantIcon } from "../shared/HomeAssistantIcon";
+
 import type { SetupProps } from "./ProfileSetup";
 import { buildSensorYaml, getExampleEntityId, MY_HA_CONFIG_FLOW_URL } from "./profileSetupYaml";
 
