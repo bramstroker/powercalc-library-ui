@@ -28,6 +28,7 @@ const categoryLink = (deviceType: string) => ({
 export const manufacturerIntroductionParts = (
   manufacturer: Manufacturer,
   profiles: ProfileSummary[],
+  includeCount = false,
 ): IntroductionPart[] => {
   const brand = manufacturer.fullName;
   if (!profiles.length) return [`No power profiles for ${brand} have been contributed yet.`];
@@ -56,7 +57,7 @@ export const manufacturerIntroductionParts = (
         ];
 
   return [
-    `Explore ${profiles.length} ${brand} power profiles `,
+    `Explore ${includeCount ? profiles.length + " " : ""}${brand} power profiles `,
     ...coverage,
     " to estimate energy use in Home Assistant.",
   ];
@@ -66,7 +67,7 @@ export const manufacturerLibraryIntroduction = (
   manufacturer: Manufacturer,
   profiles: ProfileSummary[],
 ) =>
-  manufacturerIntroductionParts(manufacturer, profiles)
+  manufacturerIntroductionParts(manufacturer, profiles, true)
     .map((part) => (typeof part === "string" ? part : part.label))
     .join("");
 

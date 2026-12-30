@@ -51,6 +51,7 @@ test("shows the live style guide and interactive empty state in both colour sche
   page,
 }) => {
   await page.goto("/developers");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await page.getByRole("link", { name: "Library style guide" }).click();
   await expect(page).toHaveURL("/style-guide");
   await page.goto("/style-guide");

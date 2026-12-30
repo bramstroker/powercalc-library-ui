@@ -22,7 +22,7 @@ export const ManufacturerAliases = ({ aliases }: ManufacturerAliasesProps) => {
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-controls={open ? "manufacturer-aliases-popover" : undefined}
-          sx={{ mt: 1, color: "text.secondary", borderColor: "divider" }}
+          sx={{ color: "text.secondary", borderColor: "divider" }}
         />
       </Tooltip>
       <Popover

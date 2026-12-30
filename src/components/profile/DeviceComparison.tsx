@@ -3,16 +3,18 @@ import { useState } from "react";
 import { Link as RouterLink, useLocation } from "react-router";
 
 import { comparisons } from "../../config/comparisons.mjs";
-import { studies } from "../../config/research.mjs";
 import { useElectricityPrice } from "../../hooks/useElectricityPrice";
 import { useHydratedSearchParams } from "../../hooks/useHydratedSearchParams";
 import type { ComparisonData } from "../../route-modules/comparison";
 import { annualKwh, median, type ComparisonGroup } from "../../utils/energy";
 import { createProfileMatcher } from "../../utils/libraryFiltering";
+import { plural } from "../../utils/plural";
 import { connectivityLabel, humanizeIdentifier } from "../../utils/profilePresentation";
 import { deviceTypePath } from "../../utils/urlSlugs.mjs";
+import { MobileDetails } from "../shared/MobileDetails";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
 import { PriceField } from "../shared/PriceField";
+import { ResponsiveFilters } from "../shared/ResponsiveFilters";
 
 import styles from "./DeviceComparison.css?inline";
 
@@ -55,11 +57,21 @@ const useComparisonParams = () => {
     const next = new URLSearchParams(searchParams);
     if (value === defaultValue) next.delete(key);
     else next.set(key, value);
+    apply(next);
+  };
+
+  const apply = (next: URLSearchParams) => {
     setPending(next);
     setUrlParams(next, { replace: true, preventScrollReset: true });
   };
 
-  return { searchParams, change };
+  const clearFilters = () => {
+    const next = new URLSearchParams(searchParams);
+    for (const key of ["mainsVoltage", "socket", "formFactor", "connectivity"]) next.delete(key);
+    apply(next);
+  };
+
+  return { searchParams, change, clearFilters };
 };
 
 export const DeviceComparison = ({
@@ -78,6 +90,7 @@ export const DeviceComparison = ({
   const switches = group === "shelly";
   const powerLabel = network ? "Fixed power" : plugs || switches ? "Off" : "Standby";
   const deviceType = devices[0]?.deviceType;
+  const singleType = deviceType && devices.every((device) => device.deviceType === deviceType);
   const lights = devices.some((device) => device.deviceType === "light");
   const showForm = group === "philips-hue" || network;
   const radioComparison = group === "zigbee-vs-wifi" || group === "wifi-vs-zigbee-bulbs";
@@ -89,7 +102,7 @@ export const DeviceComparison = ({
         ? "the robot is always docked and idle"
         : "continuous standby";
   const { pathname } = useLocation();
-  const { searchParams, change } = useComparisonParams();
+  const { searchParams, change, clearFilters } = useComparisonParams();
   const libraryPath = searchParams.size ? pathname + "?" + searchParams : pathname;
   const { price, annualCost, updatePrice } = useElectricityPrice();
   const sockets = [...new Set(devices.flatMap((d) => d.deviceSpecs?.socket ?? []))].sort();
@@ -117,6 +130,7 @@ export const DeviceComparison = ({
   const socket = showSocket ? selected("socket", sockets) : "";
   const form = showFormFilter ? selected("formFactor", forms) : "";
   const connectivity = showConnectivity ? selected("connectivity", connections) : "";
+  const activeFilters = [voltage, socket, form, connectivity].filter(Boolean).length;
   const order =
     selected("sort", plugs ? ["descending", "device", "off"] : ["descending", "device"]) ||
     "energy";
@@ -170,164 +184,200 @@ export const DeviceComparison = ({
       >
         {title}
       </Typography>
-      <Typography sx={{ maxWidth: "84ch" }} color="text.secondary">
-        {description}
-      </Typography>
-      {summary && (
-        <Typography sx={{ mt: 1, maxWidth: "84ch", fontWeight: 600 }}>{summary}</Typography>
-      )}
-      <Stack direction="row" sx={{ mt: 1, gap: 2, flexWrap: "wrap" }}>
-        {plugs && (
-          <Link component={RouterLink} to={studies.plugs.path}>
-            Read the smart plug study →
-          </Link>
+      <MobileDetails label="About this comparison">
+        <Typography sx={{ maxWidth: "84ch" }} color="text.secondary">
+          {description}
+        </Typography>
+        {summary && (
+          <Typography sx={{ mt: 1, maxWidth: "84ch", fontWeight: 600 }}>{summary}</Typography>
         )}
-        {lights && (
-          <Link component={RouterLink} to={studies.bulbs.path}>
-            Read the smart bulb study →
-          </Link>
+        {(relatedComparisons[group].length > 0 || singleType) && (
+          <Stack direction="row" sx={{ mt: 1, gap: 2, flexWrap: "wrap" }}>
+            {relatedComparisons[group].map((related) => (
+              <Link key={related} component={RouterLink} to={`/compare/${related}`}>
+                {related === "smart-bulbs"
+                  ? "All smart bulbs"
+                  : related === "smart-plugs"
+                    ? "All smart plugs"
+                    : comparisons[related].label}{" "}
+                →
+              </Link>
+            ))}
+            {singleType && (
+              <Link component={RouterLink} to={deviceTypePath(deviceType)}>
+                All {vacuums ? "robot vacuum" : humanizeIdentifier(deviceType).toLowerCase()}{" "}
+                profiles →
+              </Link>
+            )}
+          </Stack>
         )}
-        {group === "smart-bulbs" && (
-          <Link component={RouterLink} to={studies.ratings.path}>
-            Rated vs measured bulb power →
-          </Link>
-        )}
-        {(group === "sonos-speakers" || group === "echo-vs-nest" || group === "soundbars") && (
-          <Link component={RouterLink} to={studies.speakers.path}>
-            Read the smart speaker study →
-          </Link>
-        )}
-        {relatedComparisons[group].map((related) => (
-          <Link key={related} component={RouterLink} to={`/compare/${related}`}>
-            {related === "smart-bulbs"
-              ? "All smart bulbs"
-              : related === "smart-plugs"
-                ? "All smart plugs"
-                : comparisons[related].label}{" "}
-            →
-          </Link>
-        ))}
-        {deviceType && devices.every((device) => device.deviceType === deviceType) && (
-          <Link component={RouterLink} to={deviceTypePath(deviceType)}>
-            All {vacuums ? "robot vacuum" : humanizeIdentifier(deviceType).toLowerCase()} profiles →
-          </Link>
-        )}
-      </Stack>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5, maxWidth: "90ch" }}>
+          {note}
+        </Typography>
+      </MobileDetails>
       <Box
         sx={{
-          mt: 3,
-          mb: 2,
-          p: 2,
+          mt: { xs: 0.5, md: 2 },
+          mb: 1.5,
+          p: { xs: 1.25, md: 2 },
           bgcolor: "action.hover",
           border: 1,
           borderColor: "divider",
           borderRadius: 2,
         }}
       >
-        <Stack direction="row" sx={{ gap: 2, alignItems: "end", flexWrap: "wrap" }}>
+        <Stack
+          direction="row"
+          sx={{ columnGap: { xs: 1, md: 1.5 }, rowGap: 1.5, alignItems: "start", flexWrap: "wrap" }}
+        >
           <TextField
             type="search"
             label="Find a model or brand"
+            slotProps={{ inputLabel: { shrink: true } }}
             size="small"
             value={query}
             onChange={(event) => change("q", event.target.value)}
-            sx={{ flex: "1 1 200px", minWidth: 0 }}
+            sx={{ flex: { xs: "1 1 0", md: "1 1 200px" }, minWidth: 0, mt: { xs: 0, md: 2.5 } }}
           />
-          {showVoltage && (
-            <label className="comparison-control">
-              Mains voltage
-              <select value={voltage} onChange={(e) => change("mainsVoltage", e.target.value)}>
-                <option value="">All voltages</option>
-                {voltages.map((v) => (
-                  <option key={v} value={v}>
-                    {v} V
-                  </option>
-                ))}
-              </select>
-            </label>
+          {(showVoltage || showSocket || showFormFilter || showConnectivity) && (
+            <ResponsiveFilters
+              activeCount={activeFilters}
+              resultCount={rows.length}
+              onClear={clearFilters}
+            >
+              {showVoltage && (
+                <label className="comparison-control">
+                  Mains voltage
+                  <select value={voltage} onChange={(e) => change("mainsVoltage", e.target.value)}>
+                    <option value="">All voltages</option>
+                    {voltages.map((v) => (
+                      <option key={v} value={v}>
+                        {v} V
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {showSocket && (
+                <label className="comparison-control">
+                  Socket
+                  <select value={socket} onChange={(e) => change("socket", e.target.value)}>
+                    <option value="">All sockets</option>
+                    {sockets.map((s) => (
+                      <option key={s}>{s}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {showFormFilter && (
+                <label className="comparison-control">
+                  {network ? "Device type" : "Light type"}
+                  <select value={form} onChange={(e) => change("formFactor", e.target.value)}>
+                    <option value="">{network ? "All devices" : "All lights"}</option>
+                    {forms.map((f) => (
+                      <option key={f} value={f}>
+                        {humanizeIdentifier(f)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {showConnectivity && (
+                <label className="comparison-control">
+                  Connectivity
+                  <select
+                    value={connectivity}
+                    onChange={(e) => change("connectivity", e.target.value)}
+                  >
+                    <option value="">All types</option>
+                    {connections.map((type) => (
+                      <option key={type} value={type}>
+                        {connectivityLabel(type)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </ResponsiveFilters>
           )}
-          {showSocket && (
-            <label className="comparison-control">
-              Socket
-              <select value={socket} onChange={(e) => change("socket", e.target.value)}>
-                <option value="">All sockets</option>
-                {sockets.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </label>
-          )}
-          {showFormFilter && (
-            <label className="comparison-control">
-              {network ? "Device type" : "Light type"}
-              <select value={form} onChange={(e) => change("formFactor", e.target.value)}>
-                <option value="">{network ? "All devices" : "All lights"}</option>
-                {forms.map((f) => (
-                  <option key={f} value={f}>
-                    {humanizeIdentifier(f)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {showConnectivity && (
-            <label className="comparison-control">
-              Connectivity
-              <select value={connectivity} onChange={(e) => change("connectivity", e.target.value)}>
-                <option value="">All types</option>
-                {connections.map((type) => (
-                  <option key={type} value={type}>
-                    {connectivityLabel(type)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          <PriceField value={price} onChange={updatePrice} />
-          {plugs && (
-            <label className="comparison-control comparison-hours">
-              Switch on · {hours} h/day
-              <input
-                type="range"
-                min="0"
-                max="24"
-                step="1"
-                value={hours}
-                onChange={(event) => change("hours", event.target.value, "24")}
-              />
-            </label>
-          )}
+          <Box
+            sx={(theme) => ({
+              display: { xs: "grid", md: "contents" },
+              width: "100%",
+              gridTemplateColumns: plugs ? "repeat(2, minmax(0, 1fr))" : "1fr",
+              gap: 1.5,
+              alignItems: "end",
+              [theme.breakpoints.down("md")]: { "& input": { width: "100%", minWidth: 0 } },
+              "& label": { minWidth: 0 },
+            })}
+          >
+            <PriceField value={price} onChange={updatePrice} />
+            {plugs && (
+              <label className="comparison-control comparison-hours">
+                Switch on · {hours} h/day
+                <input
+                  type="range"
+                  min="0"
+                  max="24"
+                  step="1"
+                  value={hours}
+                  onChange={(event) => change("hours", event.target.value, "24")}
+                />
+              </label>
+            )}
+          </Box>
         </Stack>
       </Box>
       {cohorts.length > 0 && (
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit,minmax(min(100%, 240px),1fr))",
-            gap: 1.5,
-            mb: 2,
+            gridTemplateColumns: "repeat(2,minmax(0,1fr))",
+            gap: { xs: 1, md: 1.5 },
+            mb: 1.5,
           }}
         >
           {cohorts.map((name) => {
             const subset = rows.filter((row) => row.cohort === name);
             const kwh = median(subset.map((row) => row.energy));
             return (
-              <Box key={name} sx={{ p: 2, borderRadius: 2, border: 1, borderColor: "divider" }}>
-                <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700 }}>
+              <Box
+                key={name}
+                sx={{
+                  p: { xs: 1, md: 1.5 },
+                  borderRadius: 2,
+                  border: 1,
+                  borderColor: "divider",
+                  overflowWrap: "anywhere",
+                }}
+              >
+                <Typography
+                  variant="subtitle1"
+                  component="h2"
+                  sx={{
+                    fontWeight: 700,
+                    fontSize: { xs: "0.8125rem", md: "1rem" },
+                    lineHeight: 1.4,
+                  }}
+                >
                   {name} · {subset.length} {subset.length === 1 ? "model" : "models"}
                 </Typography>
                 {kwh == null ? (
                   <Typography>No matching models</Typography>
                 ) : (
                   <>
-                    <Typography variant="h5" component="p" sx={{ fontWeight: 700 }}>
+                    <Typography
+                      variant="h5"
+                      component="p"
+                      sx={{ fontWeight: 700, fontSize: { xs: "1rem", md: "1.5rem" }, my: 0.5 }}
+                    >
                       {kwh.toFixed(2)} kWh{" "}
-                      <Typography component="span" color="text.secondary">
+                      <Typography component="span" variant="body2" color="text.secondary">
                         / year
                       </Typography>
                     </Typography>
                     <Typography variant="body2" color="text.secondary">
-                      Median for this selection · {annualCost(kwh)} per year
+                      Median · {annualCost(kwh)}/yr
                     </Typography>
                   </>
                 )}
@@ -346,12 +396,20 @@ export const DeviceComparison = ({
           mb: 1.5,
         }}
       >
-        <Typography variant="subtitle2" role="status">
-          {rows.length} of {devices.length} devices
+        <Typography variant="subtitle2" role="status" sx={{ flexShrink: 0 }}>
+          {rows.length === devices.length
+            ? plural(rows.length, "device")
+            : `${rows.length} of ${devices.length} devices`}
         </Typography>
         <label className="comparison-control comparison-sort">
-          Sort by
-          <select value={order} onChange={(e) => change("sort", e.target.value, "energy")}>
+          <Box component="span" sx={{ "@media (max-width: 359px)": { display: "none" } }}>
+            Sort by
+          </Box>
+          <select
+            aria-label="Sort by"
+            value={order}
+            onChange={(e) => change("sort", e.target.value, "energy")}
+          >
             <option value="energy">Lowest annual use</option>
             <option value="descending">Highest annual use</option>
             {plugs && <option value="off">Lowest off power</option>}
@@ -359,9 +417,8 @@ export const DeviceComparison = ({
           </select>
         </label>
       </Stack>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
-        {plugs ? "Annual use includes both switch states." : `Annual use assumes ${assumption}.`}{" "}
-        {note}
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+        {plugs ? "Annual use includes both switch states." : `Annual use assumes ${assumption}.`}
       </Typography>
       <table className="comparison-table" aria-label={title}>
         <thead>

@@ -79,6 +79,7 @@ describe("Manufacturer", () => {
     renderPage("linkind");
 
     expect(screen.getByRole("heading", { level: 1, name: "Linkind" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("3 profiles across 2 device types");
     expect(screen.queryByText("lk")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Discovery aliases (2)" }));
     expect(screen.getByText("lk")).toBeInTheDocument();
@@ -86,11 +87,9 @@ describe("Manufacturer", () => {
     expect(
       screen.getByText("Alternate manufacturer names used when matching devices to profiles."),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText("3 profiles")).toBeInTheDocument();
     expect(screen.getByLabelText("49 known installs")).toBeInTheDocument();
-    expect(screen.getByLabelText("2 device types")).toBeInTheDocument();
-    expect(screen.getByText(/3 Linkind power profiles/)).toHaveTextContent(
-      "3 Linkind power profiles for lights and smart switches",
+    expect(screen.getByText(/Linkind power profiles/)).toHaveTextContent(
+      "Linkind power profiles for lights and smart switches",
     );
   });
 
@@ -139,7 +138,6 @@ describe("Manufacturer", () => {
     renderPage("signify");
 
     expect(screen.queryByRole("button", { name: /Discovery aliases/ })).not.toBeInTheDocument();
-    expect(screen.getByLabelText("1 profile")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "lights" })).toHaveAttribute(
       "href",
       "/device-types/light",
@@ -167,7 +165,7 @@ describe("Manufacturer", () => {
       within(filter)
         .getAllByRole("button")
         .map((chip) => chip.textContent),
-    ).toEqual(["All (3)", "Light (2)", "Smart Switch (1)"]);
+    ).toEqual(["All", "Light (2)", "Smart Switch (1)"]);
 
     fireEvent.click(within(filter).getByRole("button", { name: "Light (2)" }));
 
@@ -237,7 +235,7 @@ describe("Manufacturer", () => {
   it("links to the filtered library grid by full name", () => {
     renderPage("linkind");
 
-    expect(screen.getByRole("link", { name: "Browse profiles" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Open in library" })).toHaveAttribute(
       "href",
       "/?manufacturer=Linkind",
     );

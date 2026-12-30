@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { mockApi } from "./fixtures/api";
+import { library, mockApi } from "./fixtures/api";
 
 test.beforeEach(async ({ page }) => {
   await mockApi(page);
@@ -94,7 +94,7 @@ test("shows only that manufacturer's profiles on its page", async ({ page }) => 
   await expect(page.getByRole("link", { name: /LCT010/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /LED1836G9/ })).toBeHidden();
 
-  await page.locator("#main-content").getByRole("link", { name: "Browse profiles" }).click();
+  await page.locator("#main-content").getByRole("link", { name: "Open in library" }).click();
 
   await expect(page).toHaveURL("/?manufacturer=Signify");
   await expect(page.getByRole("gridcell", { name: "LCA001" })).toBeVisible();
@@ -155,4 +155,58 @@ test("leaves out brand details a manufacturer does not have", async ({ page }) =
 
   await expect(page.getByRole("heading", { level: 1, name: "IKEA" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Brand website" })).toBeHidden();
+});
+
+test("keeps the first manufacturer profile in view and groups secondary links on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/manufacturers/signify");
+  const list = page.getByTestId("manufacturer-profile-list");
+  await expect(list.getByRole("link").first()).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("link", { name: "Open in library" })).toHaveAttribute(
+    "href",
+    "/?manufacturer=Signify",
+  );
+  const more = page.getByRole("button", { name: "Brand details" });
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await more.click();
+  await expect(page.getByRole("link", { name: "Brand website" })).toHaveAttribute(
+    "href",
+    "https://www.signify.com",
+  );
+  await expect(page.getByRole("link", { name: "Library source" })).toBeVisible();
+  await more.click();
+  await expect(page.getByRole("link", { name: "Brand website" })).toBeHidden();
+});
+
+test("keeps local search and sort when clearing mobile manufacturer filters", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  const brand = library.manufacturers[0];
+  const models = Array.from({ length: 12 }, (_, i) => ({
+    ...brand.models[0],
+    id: "ITEM" + i,
+    device_type: i === 0 ? "smart_switch" : "light",
+    legacy_ids: [],
+  }));
+  await page.route("**/library/full", (route) =>
+    route.fulfill({ json: { manufacturers: [{ ...brand, models }] } }),
+  );
+  await page.goto("/about");
+  await page.getByRole("button", { name: "Explore" }).click();
+  await page.getByRole("menuitem", { name: "Manufacturers" }).click();
+  await page.getByTestId("manufacturer-list").getByRole("link").first().click();
+  await page.getByRole("textbox", { name: "Search within Signify" }).fill("item");
+  await page.getByRole("combobox", { name: "Sort by" }).selectOption("name");
+  const filters = page.getByRole("button", { name: /^Filters/ });
+  await filters.click();
+  await page.getByRole("button", { name: "Smart Switch (1)" }).click();
+  await page.getByRole("button", { name: "Show 1 result", exact: true }).click();
+  await expect(page.getByTestId("manufacturer-profile-list").getByRole("link")).toHaveCount(1);
+  await expect(page).toHaveURL(/deviceType=smart_switch/);
+  await filters.click();
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await page.getByRole("button", { name: "Show 12 results" }).click();
+  await expect(page).toHaveURL("/manufacturers/signify?q=item&sort=name");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });

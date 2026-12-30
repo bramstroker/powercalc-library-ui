@@ -87,7 +87,7 @@ export const useManufacturerViewModel = ({
     setSearch,
     setSort,
     showDeviceTypeFilter: deviceTypeCounts.length > 1,
-    showProfileSearch: profileCount >= SEARCH_FROM,
+    showProfileSearch: profileCount >= SEARCH_FROM || search !== "",
     sort,
     visibleProfiles,
   };

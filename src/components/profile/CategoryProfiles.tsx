@@ -8,6 +8,7 @@ import { createProfileMatcher } from "../../utils/libraryFiltering";
 import { plural } from "../../utils/plural";
 import { PROFILE_SORT_OPTIONS, sortProfiles } from "../../utils/profileSort";
 import { ProfileCardGrid } from "../library/cards/ProfileCardGrid";
+import { ResponsiveFilters } from "../shared/ResponsiveFilters";
 
 export type CategoryProfile = ProfileSummary & Pick<PowerProfile, "deviceSpecs">;
 
@@ -98,7 +99,8 @@ export const CategoryProfiles = ({ profiles }: { profiles: CategoryProfile[] }) 
         <Box
           sx={{
             display: "flex",
-            gap: 1.5,
+            gap: { xs: 1, md: 1.5 },
+            alignItems: "end",
             flexWrap: "wrap",
             mb: 2,
             "& label": {
@@ -110,7 +112,7 @@ export const CategoryProfiles = ({ profiles }: { profiles: CategoryProfile[] }) 
               typography: "body2",
               color: "text.secondary",
             },
-            "& label:first-of-type": { flexBasis: { xs: "100%", md: "15rem" } },
+            "& .category-search": { flexBasis: { xs: "100%", md: "15rem" } },
             "& input, & select": {
               height: 40,
               px: 1,
@@ -125,7 +127,7 @@ export const CategoryProfiles = ({ profiles }: { profiles: CategoryProfile[] }) 
             },
           }}
         >
-          <label>
+          <label className="category-search">
             Search within this category
             <input
               type="search"
@@ -134,22 +136,32 @@ export const CategoryProfiles = ({ profiles }: { profiles: CategoryProfile[] }) 
               onChange={(e) => updateSearchParams({ q: e.target.value || null })}
             />
           </label>
-          {selected.map(({ key, label, options, value }) => (
-            <label key={key}>
-              {label}
-              <select
-                value={value}
-                onChange={(e) => updateSearchParams({ [key]: e.target.value || null })}
-              >
-                <option value="">All</option>
-                {options.map((option) => (
-                  <option value={option} key={option}>
-                    {key === "standbyMax" ? `≤ ${option} W` : facetValueLabel(key, option)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
+          {selected.length > 0 && (
+            <ResponsiveFilters
+              activeCount={active.length}
+              resultCount={visible.length}
+              onClear={() =>
+                updateSearchParams(Object.fromEntries(active.map(({ key }) => [key, null])))
+              }
+            >
+              {selected.map(({ key, label, options, value }) => (
+                <label key={key}>
+                  {label}
+                  <select
+                    value={value}
+                    onChange={(e) => updateSearchParams({ [key]: e.target.value || null })}
+                  >
+                    <option value="">All</option>
+                    {options.map((option) => (
+                      <option value={option} key={option}>
+                        {key === "standbyMax" ? `≤ ${option} W` : facetValueLabel(key, option)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </ResponsiveFilters>
+          )}
           <label>
             Sort by
             <select
@@ -172,14 +184,13 @@ export const CategoryProfiles = ({ profiles }: { profiles: CategoryProfile[] }) 
           id="category-profiles-heading"
           variant="h5"
           component="h2"
-          sx={{ fontWeight: 800 }}
+          sx={{ fontWeight: 700, fontSize: { xs: "1.1rem", md: "1.35rem" } }}
         >
-          Profiles
-        </Typography>
-        <Typography role="status" variant="body2" color="text.secondary">
-          {filtered
-            ? `Showing ${visible.length} of ${plural(profiles.length, "profile")}`
-            : plural(profiles.length, "profile")}
+          <span role="status">
+            {filtered
+              ? `Showing ${visible.length} of ${plural(profiles.length, "profile")}`
+              : plural(profiles.length, "profile")}
+          </span>
         </Typography>
         {filtered && (
           <Button size="small" onClick={clear}>
