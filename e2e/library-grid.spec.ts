@@ -216,6 +216,16 @@ test("removes a single filter through its chip", async ({ page }) => {
   await expect(page.getByRole("gridcell", { name: "LCA001" })).toBeVisible();
 });
 
+test("does not offer light requests for other or mixed device types", async ({ page }) => {
+  for (const types of ["fan", "light,fan"]) {
+    await page.goto(`/?q=not-a-real-device&deviceType=${types}`);
+    const emptyState = page.getByTestId("library-empty-state");
+    await expect(emptyState.getByRole("link", { name: "Measure and contribute" })).toBeVisible();
+    await expect(emptyState.locator('a[href*="request-light-models"]')).toHaveCount(0);
+    await expect(emptyState.getByText(/Community requests/)).toHaveCount(0);
+  }
+});
+
 test("offers recovery actions when no profiles match", async ({ page }) => {
   await page.goto("/?q=not-a-real-device&deviceType=light&manufacturer=Signify");
 
@@ -226,7 +236,7 @@ test("offers recovery actions when no profiles match", async ({ page }) => {
     "href",
     "https://docs.powercalc.nl/contributing/",
   );
-  await expect(emptyState.getByRole("link", { name: "Ask the community instead" })).toHaveAttribute(
+  await expect(emptyState.getByRole("link", { name: "Request a light profile" })).toHaveAttribute(
     "href",
     "https://github.com/bramstroker/homeassistant-powercalc/discussions/categories/request-light-models",
   );

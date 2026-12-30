@@ -4,6 +4,7 @@ import { Badge, Box, Button, Drawer, IconButton, Stack, Tooltip, Typography } fr
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useLibrary } from "../../context/LibraryContext";
+import { useHydratedSearchParams } from "../../hooks/useHydratedSearchParams";
 import { DESKTOP_MEDIA_QUERY, useViewport } from "../../hooks/useIsDesktop";
 import { useLibraryFilters } from "../../hooks/useLibraryFilters";
 import { countActiveFilters } from "../../types/LibraryFilters";
@@ -17,6 +18,8 @@ import {
   DesktopProfilePreview,
   DesktopFilterPanelSkeleton,
 } from "./grid/DesktopLibraryLoadingState";
+import { librarySortModel, sortLibraryRows } from "./librarySort";
+import { MobileLibrarySort } from "./MobileLibrarySort";
 import { LibraryEmptyState } from "./search/LibraryEmptyState";
 import { LibraryIntroduction } from "./search/LibraryIntroduction";
 import { LibrarySearchField } from "./search/LibrarySearchField";
@@ -58,7 +61,18 @@ export const LibraryGrid = () => {
     window.localStorage.setItem(PANEL_COLLAPSED_STORAGE_KEY, String(next));
   }, []);
 
-  const rows = useMemo(() => applyFilters(powerProfiles, filters), [powerProfiles, filters]);
+  const filtered = useMemo(() => applyFilters(powerProfiles, filters), [powerProfiles, filters]);
+  const [params] = useHydratedSearchParams();
+  const field = params.get("sort");
+  const direction = params.get("direction");
+  const usageAvailable = filtered.every((row) => row.usageStats.available !== false);
+  // A new model reference resets DataGrid pagination, even if only the page changed.
+  const sortModel = useMemo(
+    () => librarySortModel(field, direction, usageAvailable),
+    [field, direction, usageAvailable],
+  );
+  const rows = useMemo(() => sortLibraryRows(filtered, sortModel), [filtered, sortModel]);
+
   // The phone header already contains the query and its clear button.
   const toolbarFilters = isDesktop ? filters : { ...filters, search: "" };
   const activeCount = countActiveFilters(toolbarFilters);
@@ -138,6 +152,10 @@ export const LibraryGrid = () => {
               Filters
             </Button>
           </Badge>
+
+          {!isDesktop && rows.length > 0 && (
+            <MobileLibrarySort model={sortModel} usageAvailable={usageAvailable} />
+          )}
 
           {rows.length > 0 && activeCount > 0 && (
             <Box
@@ -251,7 +269,12 @@ export const LibraryGrid = () => {
               <Box sx={{ display: { xs: "none", md: "flex" }, flex: 1, minHeight: 0 }}>
                 {isDesktop ? (
                   <Suspense fallback={<DesktopProfilePreview rows={rows} />}>
-                    <DesktopLibraryDataGrid rows={rows} showColumnsRef={showColumnsRef} />
+                    <DesktopLibraryDataGrid
+                      rows={rows}
+                      sortModel={sortModel}
+                      usageAvailable={usageAvailable}
+                      showColumnsRef={showColumnsRef}
+                    />
                   </Suspense>
                 ) : (
                   viewport === null && <DesktopProfilePreview rows={rows} />

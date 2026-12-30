@@ -1,12 +1,9 @@
 import { GridPreferencePanelsValue, useGridApiRef } from "@mui/x-data-grid";
 import { useEffect, type RefObject } from "react";
 
-import type { PowerProfile } from "../../../types/PowerProfile";
+import { LibraryDataGrid, type LibraryDataGridProps } from "./LibraryDataGrid";
 
-import { LibraryDataGrid } from "./LibraryDataGrid";
-
-type Props = {
-  rows: PowerProfile[];
+type Props = Omit<LibraryDataGridProps, "apiRef"> & {
   /**
    * Filled in with the grid's column-panel opener. The button lives in the shared toolbar above,
    * which must not import `@mui/x-data-grid` itself — that would put the grid back into the phone
@@ -16,7 +13,7 @@ type Props = {
 };
 
 /** Keeps every DataGrid import out of the prerendered document and the phone bundle. */
-export const DesktopLibraryDataGrid = ({ rows, showColumnsRef }: Props) => {
+export const DesktopLibraryDataGrid = ({ showColumnsRef, ...props }: Props) => {
   const apiRef = useGridApiRef();
 
   useEffect(() => {
@@ -28,5 +25,5 @@ export const DesktopLibraryDataGrid = ({ rows, showColumnsRef }: Props) => {
     };
   }, [apiRef, showColumnsRef]);
 
-  return <LibraryDataGrid rows={rows} apiRef={apiRef} />;
+  return <LibraryDataGrid {...props} apiRef={apiRef} />;
 };
