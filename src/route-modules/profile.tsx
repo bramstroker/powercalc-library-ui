@@ -1,7 +1,7 @@
 import { useLoaderData, type LoaderFunctionArgs, type MetaFunction } from "react-router";
 
 import type { Summary } from "../api/analytics.api";
-import { profileJsonUrl } from "../api/profileDetails.api";
+import { deviceJsonUrl, profileJsonUrl } from "../api/profileDetails.api";
 import { Profile } from "../components/profile/Profile";
 import { PageBreadcrumbs } from "../components/shared/PageBreadcrumbs";
 import { SITE_URL } from "../config/site";
@@ -175,12 +175,20 @@ export const profileStructuredData = (
       variableMeasured: profileMeasurements(profile),
       includedInDataCatalog: DATA_CATALOG_ID,
       isPartOf: LIBRARY_DATASET_ID,
-      distribution: {
-        "@type": "DataDownload",
-        name: `${title} raw profile JSON`,
-        encodingFormat: "application/json",
-        contentUrl: profileJsonUrl(profile),
-      },
+      distribution: [
+        {
+          "@type": "DataDownload",
+          name: `${title} raw profile JSON`,
+          encodingFormat: "application/json",
+          contentUrl: profileJsonUrl(profile),
+        },
+        {
+          "@type": "DataDownload",
+          name: `${title} device details and power values`,
+          encodingFormat: "application/json",
+          contentUrl: deviceJsonUrl(profile),
+        },
+      ],
     },
   ];
 };
@@ -195,29 +203,47 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData, location, error 
     });
   }
 
-  return createPageMeta({
-    path: profilePath(loaderData.profile.manufacturer.dirName, loaderData.profile.modelId),
-    title: profilePageTitle(loaderData.profile),
-    titleSuffix: "Powercalc",
-    description: pageDescription(loaderData.profile),
-    socialImage: {
-      url: `${SITE_URL}${profileSocialImagePath(
-        loaderData.profile.manufacturer.dirName,
-        loaderData.profile.modelId,
-      )}`,
-      alt: socialImageAlt(loaderData.profile),
+  const { profile } = loaderData;
+  return [
+    ...createPageMeta({
+      path: profilePath(profile.manufacturer.dirName, profile.modelId),
+      title: profilePageTitle(profile),
+      titleSuffix: "Powercalc",
+      description: pageDescription(profile),
+      socialImage: {
+        url: `${SITE_URL}${profileSocialImagePath(profile.manufacturer.dirName, profile.modelId)}`,
+        alt: socialImageAlt(profile),
+      },
+    }),
+    {
+      tagName: "link",
+      rel: "alternate",
+      type: "application/json",
+      title: "Device API (JSON)",
+      href: deviceJsonUrl(profile),
     },
-  });
+  ];
 };
 
 const ProfileRoute = () => {
   const { profile, summary, related, resources } = useLoaderData<typeof loader>();
 
+  const deviceApi = {
+    name: "Device API (JSON)",
+    description: `Device details and power values for ${profile.modelId}`,
+    href: deviceJsonUrl(profile),
+  };
+
   return (
     <>
       <StructuredDataScript graph={profileStructuredData(profile, resources)} />
       <PageBreadcrumbs items={profileBreadcrumbs(profile)} includeStructuredData={false} />
-      <Profile profile={profile} summary={summary} related={related} resources={resources} />
+      <Profile
+        profile={profile}
+        summary={summary}
+        related={related}
+        resources={[...resources, deviceApi]}
+      />
     </>
   );
 };
