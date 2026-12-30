@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { MemoryRouter } from "react-router";
 import { afterEach, expect, it } from "vitest";
 
-import { BULB_STUDY_PATH } from "../config/comparisons.mjs";
+import { studies } from "../config/research.mjs";
 import { SITE_URL } from "../config/site";
 
 import BulbStudy, { meta } from "./bulb-study";
@@ -15,7 +15,7 @@ it("publishes the article, source profiles and CSV under a single canonical addr
       <BulbStudy />
     </MemoryRouter>,
   );
-  const url = SITE_URL + BULB_STUDY_PATH;
+  const url = SITE_URL + studies.bulbs.path;
   expect(meta({} as never)).toContainEqual({ tagName: "link", rel: "canonical", href: url });
   const graph = JSON.parse(
     container.querySelector('script[type="application/ld+json"]')!.textContent!,

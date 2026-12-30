@@ -9,6 +9,7 @@ const NAVIGATION_LINKS = [
   { label: "Manufacturers", to: "/manufacturers" },
   { label: "Device types", to: "/device-types" },
   { label: "Compare devices", to: "/compare" },
+  { label: "Research", to: "/research" },
   { label: "Contributors", to: "/contributors" },
   { label: "Contribute", to: "/contribute" },
   { label: "What's new", to: "/whats-new" },

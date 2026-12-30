@@ -2,7 +2,8 @@ import { Box, Link, Stack, TextField, Typography } from "@mui/material";
 import { useState } from "react";
 import { Link as RouterLink } from "react-router";
 
-import { BULB_STUDY_PATH, comparisons, STUDY_PATH } from "../../config/comparisons.mjs";
+import { comparisons } from "../../config/comparisons.mjs";
+import { studies } from "../../config/research.mjs";
 import { useElectricityPrice } from "../../hooks/useElectricityPrice";
 import type { ComparisonData } from "../../route-modules/comparison";
 import { annualKwh, median, type ComparisonGroup } from "../../utils/energy";
@@ -129,13 +130,23 @@ export const DeviceComparison = ({
       )}
       <Stack direction="row" sx={{ mt: 1, gap: 2, flexWrap: "wrap" }}>
         {plugs && (
-          <Link component={RouterLink} to={STUDY_PATH}>
+          <Link component={RouterLink} to={studies.plugs.path}>
             Read the smart plug study →
           </Link>
         )}
         {lights && (
-          <Link component={RouterLink} to={BULB_STUDY_PATH}>
+          <Link component={RouterLink} to={studies.bulbs.path}>
             Read the smart bulb study →
+          </Link>
+        )}
+        {group === "smart-bulbs" && (
+          <Link component={RouterLink} to={studies.ratings.path}>
+            Rated vs measured bulb power →
+          </Link>
+        )}
+        {(group === "sonos-speakers" || group === "echo-vs-nest") && (
+          <Link component={RouterLink} to={studies.speakers.path}>
+            Read the smart speaker study →
           </Link>
         )}
         {relatedComparisons[group].map((related) => (
