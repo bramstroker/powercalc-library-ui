@@ -1,6 +1,5 @@
 import CloseIcon from "@mui/icons-material/Close";
 import DownloadIcon from "@mui/icons-material/Download";
-import HomeIcon from "@mui/icons-material/Home";
 import {
   Box,
   Button,
@@ -13,6 +12,8 @@ import {
 import { lazy, Suspense, useState } from "react";
 
 import type { PowerProfile } from "../../types/PowerProfile";
+
+import { HomeAssistantIcon } from "./HomeAssistantIcon";
 
 export { buildSensorYaml, MY_HA_CONFIG_FLOW_URL } from "./profileSetupYaml";
 
@@ -35,7 +36,7 @@ export const ProfileSetup = (props: SetupProps) => {
     <Box data-testid="profile-setup">
       <Button
         variant="contained"
-        startIcon={<HomeIcon />}
+        startIcon={<HomeAssistantIcon />}
         aria-haspopup="dialog"
         sx={{ minHeight: 44 }}
         onClick={() => {
