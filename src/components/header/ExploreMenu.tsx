@@ -114,6 +114,8 @@ export const ExploreMenu = () => {
           aria-label="Explore"
           sx={{
             minWidth: { xs: 40, sm: 64 },
+            minHeight: 40,
+            justifyContent: { xs: "center", sm: "flex-start" },
             px: { xs: 1, sm: 2 },
             "& .MuiButton-startIcon": {
               m: { xs: 0, sm: "0 8px 0 -4px" },

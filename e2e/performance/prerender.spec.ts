@@ -64,3 +64,30 @@ test("publishes the canonical Device API URL before hydration", async ({ page })
     deviceUrl,
   );
 });
+
+test("keeps the first columns in place when the HTML arrives in chunks", async ({ page }) => {
+  const response = await page.request.get("/profiles/yeelight/yldl01yl");
+  const html = await response.text();
+  // Pause inside the search field, after Explore and before the setup and price controls.
+  // Paint each prefix independently so the test doesn't depend on TCP timing.
+  const explore = html.indexOf('id="explore-button"');
+  const cuts: [string, number][] = [
+    ['form[role="search"]', html.indexOf("<input", html.indexOf('role="search"'))],
+    ["#explore-button .MuiButton-startIcon", html.indexOf("</svg>", explore) + "</svg>".length],
+    ["#explore-button", html.indexOf("</button>", explore) + "</button>".length],
+    [".pc-title h1", html.indexOf('data-testid="profile-setup"')],
+    [".pc-year", html.indexOf("<label", html.indexOf('class="pc-facts"'))],
+  ];
+  await page.setContent(html);
+  for (const [selector, cut] of cuts) {
+    expect(cut).toBeGreaterThan(0);
+    const element = page.locator(selector);
+    const complete = await element.boundingBox();
+    expect(complete).not.toBeNull();
+    await page.setContent(html.slice(0, cut));
+    const partial = await element.boundingBox();
+    expect(partial?.x, selector).toBe(complete?.x);
+    expect(partial?.y, selector).toBe(complete?.y);
+    await page.setContent(html);
+  }
+});

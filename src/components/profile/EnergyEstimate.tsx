@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 
 import type { useElectricityPrice } from "../../hooks/useElectricityPrice";
 import { DeviceType } from "../../types/DeviceType";
@@ -66,9 +66,22 @@ export const EnergyEstimate = ({
     facts.push({ label: "Subprofiles", value: String(profile.subProfileCount) });
   if (!facts.length && !states.length) return null;
   const annual = baseline != null ? annualKwh(baseline) : null;
+  const visible = facts.slice(0, 3);
+  const hasTariff = annual != null || states.length > 0;
+  // The parser can paint the readings before it reaches the tariff field.
+  const layout = {
+    "--pc-fact-columns": [
+      ...visible.map(() => "minmax(0, 1fr)"),
+      annual != null && "minmax(0, 1.4fr)",
+      hasTariff && "calc(10rem + 2 * clamp(12px, 1.8vw, 26px))",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    "--pc-fact-row": hasTariff ? "minmax(4rem, auto)" : undefined,
+  } as CSSProperties;
   return (
-    <section className="pc-facts" aria-label="Energy use" aria-busy={!tariff.ready}>
-      {facts.slice(0, 3).map(({ label, value, note }) => (
+    <section className="pc-facts" aria-label="Energy use" aria-busy={!tariff.ready} style={layout}>
+      {visible.map(({ label, value, note }) => (
         <div key={label}>
           <small>{label}</small>
           <strong>{value}</strong>
@@ -93,9 +106,7 @@ export const EnergyEstimate = ({
           </strong>
         </div>
       )}
-      {(annual != null || states.length > 0) && (
-        <PriceField value={tariff.price} onChange={tariff.updatePrice} />
-      )}
+      {hasTariff && <PriceField value={tariff.price} onChange={tariff.updatePrice} />}
       {typical != null && (
         <p className="pc-assumption">
           <b>Estimated 24-hour average.</b> {profile.typicalPowerDescription}
