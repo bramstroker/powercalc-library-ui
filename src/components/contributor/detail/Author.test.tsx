@@ -3,10 +3,11 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CalculationStrategy } from "../../../types/CalculationStrategy";
+import { DeviceType } from "../../../types/DeviceType";
 import type {
   Author as AuthorDetails,
   Manufacturer,
-  PowerProfile,
+  ProfileSummary,
 } from "../../../types/PowerProfile";
 
 import { Author } from "./Author";
@@ -27,41 +28,38 @@ const profile = ({
   createdAt,
   installations,
   devices,
-  author = alice,
 }: {
   manufacturer: Manufacturer;
   modelId: string;
   name: string;
-  deviceType: string;
+  deviceType: DeviceType;
   createdAt: string;
   installations: number;
   devices: number;
-  author?: AuthorDetails;
-}) =>
-  ({
-    manufacturer,
-    modelId,
-    name,
-    deviceType,
-    createdAt: new Date(createdAt),
-    authors: [author],
-    calculationStrategy:
-      deviceType === "light" ? CalculationStrategy.LUT : CalculationStrategy.FIXED,
-    standbyPower: 0.4,
-    maxPower: deviceType === "light" ? 9 : null,
-    usageStats: {
-      installationCount: installations,
-      deviceCount: devices,
-      percentage: 0,
-    },
-  }) as PowerProfile;
+}): ProfileSummary => ({
+  manufacturer,
+  modelId,
+  aliases: [],
+  name,
+  deviceType,
+  createdAt: new Date(createdAt),
+  calculationStrategy:
+    deviceType === DeviceType.LIGHT ? CalculationStrategy.LUT : CalculationStrategy.FIXED,
+  standbyPower: 0.4,
+  maxPower: deviceType === DeviceType.LIGHT ? 9 : null,
+  usageStats: {
+    installationCount: installations,
+    deviceCount: devices,
+    percentage: 0,
+  },
+});
 
 const aliceProfiles = [
   profile({
     manufacturer: signify,
     modelId: "P1",
     name: "Popular light",
-    deviceType: "light",
+    deviceType: DeviceType.LIGHT,
     createdAt: "2022-01-10",
     installations: 50,
     devices: 25,
@@ -70,7 +68,7 @@ const aliceProfiles = [
     manufacturer: ikea,
     modelId: "P2",
     name: "Smart plug",
-    deviceType: "smart_switch",
+    deviceType: DeviceType.SMART_SWITCH,
     createdAt: "2023-02-10",
     installations: 5,
     devices: 8,
@@ -79,7 +77,7 @@ const aliceProfiles = [
     manufacturer: signify,
     modelId: "P3",
     name: "Newest light",
-    deviceType: "light",
+    deviceType: DeviceType.LIGHT,
     createdAt: "2024-03-10",
     installations: 20,
     devices: 40,
@@ -132,15 +130,18 @@ describe("Author", () => {
     renderPage();
 
     expect(screen.getByRole("heading", { name: "Alice Example", level: 1 })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "73 known devices", level: 2 })).toBeInTheDocument();
-    expect(screen.getByText("@alice · Powercalc Library Contributor")).toBeInTheDocument();
-    expect(screen.getByText("Contributing since 2022")).toBeInTheDocument();
-    expect(screen.getByText("73 known devices")).toBeInTheDocument();
-    expect(screen.getByText("75")).toBeInTheDocument();
-    expect(screen.getByText("known profile installations")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "@alice" })).toHaveAttribute(
+      "href",
+      "https://github.com/alice",
+    );
+    expect(screen.getByText(/Since 2022/)).toBeInTheDocument();
+    const impact = within(screen.getByRole("region", { name: "Community impact" }));
+    expect(impact.getByText("73")).toBeInTheDocument();
+    expect(impact.getByText("reported sensors")).toBeInTheDocument();
+    expect(impact.getByText("75")).toBeInTheDocument();
+    expect(impact.getByText("profile installations")).toBeInTheDocument();
     expect(screen.getAllByText("Smart Switch").length).toBeGreaterThan(0);
-    expect(screen.getByText("3 profiles across 2 manufacturers")).toBeInTheDocument();
-    expect(screen.getByText("#1 of 2 contributors")).toBeInTheDocument();
+    expect(screen.getByText("#1 of 2")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "View contributed profiles" })).toHaveAttribute(
       "href",
       "#contributed-profiles",
@@ -148,14 +149,19 @@ describe("Author", () => {
     expect(document.getElementById("contributed-profiles")).toContainElement(
       screen.getByTestId("author-profile-list"),
     );
-    expect(screen.getByLabelText("3 profiles")).toBeInTheDocument();
-    expect(screen.getByLabelText("2 manufacturers")).toBeInTheDocument();
-    expect(screen.getByLabelText("2 device types")).toBeInTheDocument();
+    expect(screen.getByText("3 profiles")).toBeInTheDocument();
+    expect(screen.getByText("2 manufacturers")).toBeInTheDocument();
+    expect(screen.getByText("2 device types")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open in library" })).toHaveAttribute(
       "href",
       "/?author=alice",
     );
 
+    fireEvent.click(impact.getByRole("button", { name: "How usage is counted" }));
+    expect(impact.getByText(/once for each contributed profile/)).toBeInTheDocument();
+    const details = screen.getByRole("button", { name: "Details by device type and manufacturer" });
+    expect(details).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(details);
     expect(screen.getByRole("progressbar", { name: "Light contribution share" })).toHaveAttribute(
       "aria-valuetext",
       "2 of 3 contributed profiles",
@@ -165,7 +171,8 @@ describe("Author", () => {
         name: "Signify contribution share",
       }),
     ).toHaveAttribute("aria-valuetext", "2 of 3 contributed profiles");
-    expect(screen.queryByRole("heading", { name: "75" })).not.toBeInTheDocument();
+    fireEvent.click(details);
+    expect(screen.queryByRole("heading", { name: "Top manufacturers" })).not.toBeInTheDocument();
   });
 
   it("sorts profile cards by popularity and newest date", () => {
@@ -177,7 +184,8 @@ describe("Author", () => {
       expect.stringContaining("P2"),
     ]);
 
-    fireEvent.click(screen.getByRole("button", { name: "Newest" }));
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "Sort by" }));
+    fireEvent.click(screen.getByRole("option", { name: "Newest" }));
 
     expect(profileModels()).toEqual([
       expect.stringContaining("P3"),
@@ -189,10 +197,12 @@ describe("Author", () => {
   it("keeps the profile sort in the URL", () => {
     renderPage();
 
-    fireEvent.click(screen.getByRole("button", { name: "Newest" }));
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "Sort by" }));
+    fireEvent.click(screen.getByRole("option", { name: "Newest" }));
     expect(currentSearch).toContain("sort=newest");
 
-    fireEvent.click(screen.getByRole("button", { name: "Popular" }));
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "Sort by" }));
+    fireEvent.click(screen.getByRole("option", { name: "Popular" }));
     expect(currentSearch).not.toContain("sort=");
   });
 
@@ -209,15 +219,46 @@ describe("Author", () => {
   it("drops the distribution panels, sort and rank for a single contribution", () => {
     renderPage("/contributors/alice", [aliceProfiles[0]]);
 
-    // "1 profiles across 1 manufacturers" was the old wording.
-    expect(screen.getByText("1 profile across 1 manufacturer")).toBeInTheDocument();
+    expect(screen.getByText("1 profile")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Profile" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Profile usage" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Back to profiles" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.getByText("1 manufacturer")).toBeInTheDocument();
+    expect(screen.getByText("1 device type")).toBeInTheDocument();
 
     // One profile has no distribution: both breakdowns would be a single bar at 100%.
     expect(screen.queryByRole("heading", { name: "Device mix" })).not.toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Top manufacturers" })).not.toBeInTheDocument();
-    expect(screen.queryByLabelText("Sort contributed profiles")).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Sort by" })).not.toBeInTheDocument();
     // Rank is a mass tie among everyone holding a single profile.
-    expect(screen.queryByText(/of 2 contributors/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/#1 of 2/)).not.toBeInTheDocument();
+  });
+
+  it("filters only the list, retaining the contributor totals and sort when clearing", () => {
+    renderPage("/contributors/alice?q=ikea&sort=name");
+    expect(profileModels()).toEqual([expect.stringContaining("P2")]);
+    expect(screen.getByText("3 profiles")).toBeInTheDocument();
+    expect(screen.getByText("1 matching profile")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", { name: "Search profiles" }), {
+      target: { value: "impossibleabc" },
+    });
+    expect(screen.getByText("No profiles found")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Clear search and filters" }));
+    expect(currentSearch).toBe("?sort=name");
+    expect(profileModels()).toHaveLength(3);
+  });
+
+  it("does not report zero usage when analytics are missing", () => {
+    renderPage(
+      "/contributors/alice",
+      aliceProfiles.map((profile) => ({
+        ...profile,
+        usageStats: { ...profile.usageStats, available: false },
+      })),
+    );
+    expect(screen.getByText("Usage statistics unavailable")).toBeInTheDocument();
+    expect(screen.queryByText("reported sensors")).not.toBeInTheDocument();
   });
 
   it("shows a proper not-found state for an unknown contributor", () => {

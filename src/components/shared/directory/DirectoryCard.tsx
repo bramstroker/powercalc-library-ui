@@ -60,9 +60,11 @@ export const DirectoryCard = ({
           >
             {title}
           </Typography>
-          <Typography component="div" variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
-            {subtitle}
-          </Typography>
+          {subtitle && (
+            <Typography component="div" variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+              {subtitle}
+            </Typography>
+          )}
         </Box>
         {trailing}
         <ChevronRightIcon fontSize="small" color="action" />

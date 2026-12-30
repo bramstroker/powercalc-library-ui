@@ -39,6 +39,11 @@ type ContributorDirectoryProps = Pick<
   | "visibleCount"
 > & { directoryRef: RefObject<HTMLDivElement | null> };
 
+const tierLabel = (tier: string) => {
+  if (tier === "all") return "All tiers";
+  return tier === CONTRIBUTOR_TIERS[0].tier ? tier : tier + " and up";
+};
+
 export const ContributorDirectory = ({
   activeOnly,
   resetFilters,
@@ -78,14 +83,22 @@ export const ContributorDirectory = ({
           <Select
             labelId="contributor-tier-label"
             value={tier ?? "all"}
+            renderValue={tierLabel}
             label="Tier"
             onChange={(event) => setTier(event.target.value === "all" ? null : event.target.value)}
           >
             <MenuItem value="all">All tiers</MenuItem>
             {CONTRIBUTOR_TIERS.map((definition) => (
               <MenuItem key={definition.tier} value={definition.tier}>
-                {definition.tier}
-                {definition === CONTRIBUTOR_TIERS[0] ? "" : " and up"}
+                {tierLabel(definition.tier)}
+                <Typography
+                  component="span"
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ ml: 1.5 }}
+                >
+                  {definition.min}+ profiles
+                </Typography>
               </MenuItem>
             ))}
           </Select>

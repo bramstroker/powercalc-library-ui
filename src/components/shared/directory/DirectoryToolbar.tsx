@@ -20,6 +20,7 @@ export const directorySortOptions = [
 
 type Props<T extends string> = {
   searchLabel: string;
+  compact?: boolean;
   search: string;
   onSearch: (value: string) => void;
   sort: T;
@@ -31,6 +32,7 @@ type Props<T extends string> = {
 
 export const DirectoryToolbar = <T extends string>({
   searchLabel,
+  compact = false,
   search,
   onSearch,
   sort,
@@ -39,6 +41,7 @@ export const DirectoryToolbar = <T extends string>({
   filter,
   status,
 }: Props<T>) => {
+  const inline = compact && !filter;
   const sortLabel = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   return (
@@ -47,10 +50,16 @@ export const DirectoryToolbar = <T extends string>({
         sx={{
           display: "grid",
           gridTemplateColumns: {
-            xs: filter ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)",
+            xs: inline
+              ? "minmax(0, 1fr) 7rem"
+              : filter
+                ? "repeat(2, minmax(0, 1fr))"
+                : "minmax(0, 1fr)",
             sm: filter ? "minmax(0, 1fr) 10rem 11rem" : "minmax(0, 1fr) 12rem",
           },
-          "@media (max-width: 369px)": { gridTemplateColumns: "minmax(0, 1fr)" },
+          ...(!inline && {
+            "@media (max-width: 369px)": { gridTemplateColumns: "minmax(0, 1fr)" },
+          }),
           gap: { xs: 1.5, sm: 2 },
         }}
       >
@@ -61,7 +70,7 @@ export const DirectoryToolbar = <T extends string>({
           placeholder={searchLabel}
           value={search}
           onChange={(event) => onSearch(event.target.value)}
-          sx={{ gridColumn: { xs: "1 / -1", sm: "auto" } }}
+          sx={{ gridColumn: { xs: inline ? "auto" : "1 / -1", sm: "auto" } }}
           slotProps={{
             htmlInput: { "aria-label": searchLabel },
             input: {
