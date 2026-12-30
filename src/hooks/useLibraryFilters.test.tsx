@@ -161,7 +161,7 @@ describe("useLibraryFilters", () => {
   });
 
   it("drops everything on clearAll", () => {
-    const harness = renderHarness("/?manufacturer=IKEA&deviceType=light");
+    const harness = renderHarness("/?manufacturer=IKEA&deviceType=light&createdAfter=2024-01-01");
 
     act(() => {
       harness.api.clearAll();

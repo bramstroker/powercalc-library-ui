@@ -351,7 +351,7 @@ const matchesDate = (value: Date | null | undefined, isoDate: string): boolean =
 export const applyFiltersExcept = (
   profiles: PowerProfile[],
   filters: LibraryFilters,
-  ignore?: FacetKey,
+  ignore?: FacetKey | RangeKey | "createdAfter",
 ): PowerProfile[] =>
   searchProfiles(profiles, filters.search).filter((profile) => {
     for (const key of FACET_KEYS) {
@@ -363,13 +363,18 @@ export const applyFiltersExcept = (
       }
     }
     for (const key of RANGE_KEYS) {
+      if (key === ignore) continue;
       if (key === "installationCount" && profile.usageStats?.available === false) continue;
       const range = filters.ranges[key];
       if (range && !matchesRange(profile, key, range)) {
         return false;
       }
     }
-    if (filters.createdAfter && !matchesDate(profile.createdAt, filters.createdAfter)) {
+    if (
+      ignore !== "createdAfter" &&
+      filters.createdAfter &&
+      !matchesDate(profile.createdAt, filters.createdAfter)
+    ) {
       return false;
     }
     return true;
@@ -377,6 +382,54 @@ export const applyFiltersExcept = (
 
 export const applyFilters = (profiles: PowerProfile[], filters: LibraryFilters): PowerProfile[] =>
   applyFiltersExcept(profiles, filters);
+
+type Recovery =
+  | { kind: "facet"; key: FacetKey; count: number }
+  | { kind: "range"; key: RangeKey; count: number }
+  | { kind: "date" | "search"; count: number };
+
+/**
+ * For an empty result set, prefer the narrowest useful change that preserves the query.
+ * Values within one facet are alternatives, so removing one of several cannot add matches.
+ */
+export const findFilterRecovery = (
+  profiles: PowerProfile[],
+  filters: LibraryFilters,
+): Recovery | null => {
+  const options: Recovery[] = [];
+  for (const key of FACET_KEYS) {
+    if (filters.facets[key].length) {
+      options.push({
+        kind: "facet",
+        key,
+        count: applyFiltersExcept(profiles, filters, key).length,
+      });
+    }
+  }
+  for (const key of RANGE_KEYS) {
+    if (filters.ranges[key]) {
+      options.push({
+        kind: "range",
+        key,
+        count: applyFiltersExcept(profiles, filters, key).length,
+      });
+    }
+  }
+  if (filters.createdAfter) {
+    options.push({
+      kind: "date",
+      count: applyFiltersExcept(profiles, filters, "createdAfter").length,
+    });
+  }
+
+  const best = options.filter((option) => option.count > 0).sort((a, b) => a.count - b.count)[0];
+  if (best) return best;
+  if (filters.search && options.length) {
+    const count = applyFilters(profiles, { ...filters, search: "" }).length;
+    if (count) return { kind: "search", count };
+  }
+  return null;
+};
 
 /** Option list for a facet, sorted by descending count then alphabetically. */
 export const computeFacetCounts = (profiles: PowerProfile[], key: FacetKey): FacetCount[] => {

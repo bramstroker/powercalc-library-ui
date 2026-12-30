@@ -206,7 +206,10 @@ export const useLibraryFilters = (): UseLibraryFilters => {
   );
 
   const clearAll = useCallback(() => {
-    update((draft) => Object.assign(draft, createEmptyFilters()));
+    update((draft) => {
+      Object.assign(draft, createEmptyFilters());
+      delete draft.createdAfter;
+    });
   }, [update]);
 
   return {

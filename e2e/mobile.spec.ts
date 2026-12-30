@@ -87,9 +87,7 @@ test("keeps zero-result recovery actions usable", async ({ page }) => {
 
   const emptyState = page.getByTestId("library-empty-state");
   await expect(emptyState.getByRole("heading", { name: "No matching profiles" })).toBeVisible();
-  await expect(
-    emptyState.getByRole("button", { name: "Search without manufacturer" }),
-  ).toBeVisible();
+  await expect(emptyState.getByRole("button", { name: "Clear search (2 profiles)" })).toBeVisible();
   await expect(emptyState.getByRole("link", { name: "Measure and contribute" })).toBeVisible();
   await expect(emptyState.locator('a[href*="request-light-models"]')).toHaveCount(0);
 

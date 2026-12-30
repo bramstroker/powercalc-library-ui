@@ -1,8 +1,9 @@
 import { Button, Container, Stack, Typography } from "@mui/material";
 import Box from "@mui/material/Box";
-import { useRouteError, isRouteErrorResponse } from "react-router";
+import { useRouteError, isRouteErrorResponse, useMatch } from "react-router";
 
 import { Footer } from "../components/app/Footer";
+import { GlobalProfileSearch } from "../components/header/GlobalProfileSearch";
 import { Header } from "../components/header/Header";
 import { usePageMeta } from "../hooks/usePageMeta";
 
@@ -18,6 +19,9 @@ export const RouteError = () => {
   const err = useRouteError();
   const isNotFound = isRouteErrorResponse(err) && err.status === 404;
 
+  const profile = useMatch("/profiles/:manufacturer/:model");
+  const model = isNotFound ? profile?.params.model : undefined;
+
   usePageMeta({
     title: isNotFound ? "Page not found" : "Something went wrong",
     description: isNotFound
@@ -32,11 +36,13 @@ export const RouteError = () => {
 
   return (
     <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
-      <Header />
+      <Header
+        searchSlot={model ? <GlobalProfileSearch key={model} initialSearch={model} /> : undefined}
+      />
 
       <Container id="main-content" component="main" maxWidth="lg" sx={{ mt: 4, mb: 8, flex: 1 }}>
         {isNotFound ? (
-          <NotFound />
+          <NotFound model={model} />
         ) : (
           <>
             <Typography variant="h5" component="h1" color="error" gutterBottom>

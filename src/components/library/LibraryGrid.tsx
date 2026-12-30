@@ -88,6 +88,7 @@ export const LibraryGrid = () => {
       <FilterPanel
         profiles={powerProfiles}
         filters={filters}
+        showClearAll={!isDesktop || rows.length > 0}
         onCollapse={isDesktop ? () => setCollapsedPersisted(true) : undefined}
         onClose={isDesktop ? undefined : () => setDrawerOpen(false)}
         {...actions}
@@ -260,7 +261,7 @@ export const LibraryGrid = () => {
           sx={{ gridColumn: 2, gridRow: 2, minWidth: 0, display: "flex", flexDirection: "column" }}
         >
           {rows.length === 0 ? (
-            <LibraryEmptyState filters={filters} {...actions} />
+            <LibraryEmptyState profiles={powerProfiles} filters={filters} {...actions} />
           ) : (
             <>
               {/* Both viewport slots exist in the prerender and CSS selects the right one
