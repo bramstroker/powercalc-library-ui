@@ -72,6 +72,34 @@ describe("prerendered power data", () => {
     expect(fetch.mock.calls.filter(([url]) => url.endsWith("/T8400"))).toHaveLength(1);
   });
 
+  it("renders a queued profile while all five background requests are still pending", async () => {
+    const profiles = Array.from({ length: 9 }, (_, i) => ({
+      ...profile,
+      modelId: String(i),
+      subProfileCount: 0,
+    }));
+    const requested = profiles[8];
+    const blocked = Promise.withResolvers<void>();
+    const fetch = vi.fn(async (url: string) => {
+      if (!url.endsWith("/8")) await blocked.promise;
+      return Response.json({ fixed_config: { power: 2 } });
+    });
+    vi.stubGlobal("fetch", fetch);
+    queryClient.setQueryData(["library"], { powerProfiles: profiles });
+
+    try {
+      const data = await prerenderPower(requested);
+      expect(data?.base.fixed_config).toEqual({ power: 2 });
+      expect(await prerenderPower(requested)).toBe(data);
+      expect(fetch).toHaveBeenCalledTimes(6);
+    } finally {
+      blocked.resolve();
+    }
+
+    await Promise.all(profiles.map(prerenderPower));
+    expect(fetch).toHaveBeenCalledTimes(profiles.length);
+  });
+
   it("uses the standard strip length for variants with only lookup tables", async () => {
     const paths = [
       "extension/hs.csv",

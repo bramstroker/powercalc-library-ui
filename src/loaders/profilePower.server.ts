@@ -32,7 +32,9 @@ const resolveFiles = (files: DownloadLink[]) => {
 export const loadProfilePower = async (
   profile: PowerProfile,
 ): Promise<ProfilePower | undefined> => {
-  const signal = AbortSignal.timeout(12_000);
+  // React Router times out a build-time .data request after 10 seconds.
+  // Leave room to return the live-data fallback and serialize the response.
+  const signal = AbortSignal.timeout(8_000);
   // For strips we already need the file list to resolve the preferred length.
   // Include its curves and plots in the same request for the interactive profile.
   const includeGraphs =
@@ -71,41 +73,51 @@ export const loadProfilePower = async (
   return { base, variants, initial, graphFiles };
 };
 
-// Both the build and hourly renderer visit routes serially. Share one bounded
-// prefetch per catalogue across HTML and .data requests, outside the browser bundle.
-const snapshots = new WeakMap<PowerProfile[], Promise<Map<string, ProfilePower>>>();
+// The build and refresh render routes serially. Reserve one of the six slots
+// for the requested profile so a .data request never waits for the entire catalogue.
+const snapshots = new WeakMap<PowerProfile[], ReturnType<typeof prepare>>();
 const key = (profile: PowerProfile) => profile.manufacturer.dirName + "/" + profile.modelId;
 
-const prepare = async (profiles: PowerProfile[]) => {
-  const results = new Map<string, ProfilePower>();
-  const pending = profiles.filter((p) => !p.linkedProfile && needsProfileConfig(p)).values();
+const prepare = (profiles: PowerProfile[]) => {
+  const results = new Map<string, Promise<ProfilePower | undefined>>();
+  const pending = new Map(
+    profiles.filter((p) => !p.linkedProfile && needsProfileConfig(p)).map((p) => [key(p), p]),
+  );
   const deadline = AbortSignal.timeout(90_000);
-  const worker = async () => {
-    for (const profile of pending) {
-      if (deadline.aborted) {
-        console.warn("Profile prefetch timed out, using live details for remaining profiles");
-        return;
-      }
-      try {
-        const data = await loadProfilePower(profile);
-        if (data) results.set(key(profile), data);
-      } catch (error) {
-        console.warn("Using live power details for " + key(profile), error);
-      }
+
+  const read = (id: string) => {
+    const profile = pending.get(id);
+    if (!profile) return results.get(id);
+    if (deadline.aborted) {
+      console.warn("Profile prefetch timed out, using live details for remaining profiles");
+      pending.clear();
+      return undefined;
     }
+    pending.delete(id);
+    const result = loadProfilePower(profile).catch((error: unknown) => {
+      console.warn("Using live power details for " + id, error);
+      return undefined;
+    });
+    // Share both successes and fallbacks between linked profiles, HTML and .data.
+    results.set(id, result);
+    return result;
   };
-  await Promise.all(Array.from({ length: 6 }, worker));
-  return results;
+
+  const queue = pending.keys();
+  const worker = async () => {
+    for (const id of queue) await read(id);
+  };
+  for (let i = 0; i < 5; i++) void worker();
+  return read;
 };
 
 export const prerenderPower = async (profile: PowerProfile) => {
   if (!needsProfileConfig(profile)) return undefined;
   const { powerProfiles } = await queryClient.ensureQueryData(libraryQuery());
-  let batch = snapshots.get(powerProfiles);
-  if (!batch) {
-    batch = prepare(powerProfiles);
-    snapshots.set(powerProfiles, batch);
+  let read = snapshots.get(powerProfiles);
+  if (!read) {
+    read = prepare(powerProfiles);
+    snapshots.set(powerProfiles, read);
   }
-  const results = await batch;
-  return results.get(profile.linkedProfile ?? key(profile));
+  return read(profile.linkedProfile ?? key(profile));
 };
