@@ -25,6 +25,18 @@ test("renders the results as cards instead of a table", async ({ page }) => {
   await expect(page.getByTestId("library-card-list").locator("ul > :not(li)")).toHaveCount(0);
 });
 
+test("restores installation sorting without rebuilding the page on reload", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  const sort = page.getByRole("combobox", { name: "Sort profiles by" });
+  await page.goto("/?sort=installationCount&direction=desc");
+  await expect(sort).toHaveValue("installationCount");
+  const response = await page.reload();
+  await expect(sort).toHaveValue("installationCount");
+  expect(await response?.text()).not.toContain('value="installationCount"');
+  expect(errors).toEqual([]);
+});
+
 test("changes a shared sort without losing filters on a narrow phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/?deviceType=light&sort=modelId&direction=desc");

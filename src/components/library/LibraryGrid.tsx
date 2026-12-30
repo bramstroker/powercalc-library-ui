@@ -65,7 +65,10 @@ export const LibraryGrid = () => {
   const [params] = useHydratedSearchParams();
   const field = params.get("sort");
   const direction = params.get("direction");
-  const usageAvailable = filtered.every((row) => row.usageStats.available !== false);
+  // The server can have cached installation counts before the browser has loaded them.
+  // Keep the initial sort options identical until the viewport is known after hydration.
+  const usageAvailable =
+    viewport !== null && filtered.every((row) => row.usageStats.available !== false);
   // A new model reference resets DataGrid pagination, even if only the page changed.
   const sortModel = useMemo(
     () => librarySortModel(field, direction, usageAvailable),
