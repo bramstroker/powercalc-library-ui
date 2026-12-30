@@ -5,6 +5,9 @@ export default [
   layout("./route-modules/layouts/default.tsx", [
     route("profiles/:manufacturer/:model", "./route-modules/profile.tsx"),
     route("compare", "./route-modules/comparisons.tsx"),
+    route("research", "./route-modules/research.tsx"),
+    route("research/smart-speaker-standby-power", "./route-modules/speaker-study.tsx"),
+    route("research/smart-bulb-rated-vs-measured-power", "./route-modules/rating-study.tsx"),
     route("research/smart-bulb-standby-power", "./route-modules/bulb-study.tsx"),
     route("research/smart-plug-standby-power", "./route-modules/plug-study.tsx"),
     route("compare/:group", "./route-modules/comparison.tsx"),

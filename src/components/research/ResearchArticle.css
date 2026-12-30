@@ -1,4 +1,4 @@
-.plug-study {
+.research-article {
   font-size: 1.05rem;
   line-height: 1.7;
   margin: 32px 0 56px;
@@ -6,7 +6,7 @@
   --off: #4355ba;
   --on: #087564;
 }
-[data-mui-color-scheme="dark"] .plug-study {
+[data-mui-color-scheme="dark"] .research-article {
   --off: #9cacff;
   --on: #4fd4ba;
 }
@@ -18,28 +18,28 @@
   text-wrap: balance;
   text-transform: uppercase;
 }
-.plug-study h1 {
+.research-article h1 {
   margin: 14px 0;
   font-size: clamp(2rem, 4.2vw, 3.55rem);
   line-height: 1.08;
   letter-spacing: -0.036em;
   text-wrap: balance;
 }
-.plug-study header p {
+.research-article header p {
   font-size: 1.18rem;
   line-height: 1.6;
 }
-.plug-study a {
+.research-article a {
   font-weight: 600;
   color: var(--off);
 }
-.plug-study h2 {
+.research-article h2 {
   margin: 2.1rem 0 1rem;
   line-height: 1.2;
   font-size: 1.65rem;
   letter-spacing: -0.015em;
 }
-.plug-study figure {
+.research-article figure {
   padding: clamp(16px, 2vw, 28px);
   margin: 26px 0;
   border: 1px solid var(--mui-palette-divider);
@@ -47,7 +47,7 @@
   background: var(--mui-palette-action-hover);
   font-variant-numeric: tabular-nums;
 }
-.plug-study figcaption {
+.research-article figcaption {
   font-size: 1.2rem;
   font-weight: 700;
 }
@@ -77,27 +77,27 @@
 .study-bar:last-child > div > div {
   background: var(--on);
 }
-.plug-study small {
+.research-article small {
   display: block;
   line-height: 1.5;
   color: var(--mui-palette-text-secondary);
 }
-.plug-study table {
+.research-article table {
   width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
   font-size: clamp(0.8rem, 2vw, 1rem);
 }
-.plug-study :is(th, td) {
+.research-article :is(th, td) {
   text-align: right;
   padding: 10px 0;
   border-bottom: 1px solid var(--mui-palette-divider);
 }
-.plug-study th:first-child {
+.research-article th:first-child {
   text-align: left;
 }
 @media (max-width: 850px) {
-  .plug-study {
+  .research-article {
     margin-top: 18px;
   }
 }

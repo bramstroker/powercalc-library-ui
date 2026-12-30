@@ -1,4 +1,4 @@
-import csv from "../data/smart-bulbs-2026-12.csv?raw";
+import csv from "../../datasets/smart-bulbs-2026-12.csv?raw";
 
 import { median } from "./energy";
 

@@ -1,0 +1,58 @@
+.speaker-schedule label,
+.speaker-schedule li > div {
+  display: flex;
+  gap: 0.25rem 1rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.speaker-schedule label {
+  margin-top: 1rem;
+}
+.speaker-schedule input {
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: 44px;
+  accent-color: var(--off);
+  cursor: pointer;
+}
+.speaker-schedule output {
+  display: block;
+  line-height: 1.5;
+}
+.speaker-schedule ul {
+  padding: 0;
+  list-style: none;
+  font-size: 0.95rem;
+  margin: 1.25rem 0;
+}
+.speaker-schedule li + li {
+  margin-top: 1rem;
+}
+.speaker-schedule li > .speaker-track {
+  flex-wrap: nowrap;
+  justify-content: start;
+  gap: 0;
+  height: 0.85rem;
+  margin: 0.3rem 0;
+  background: var(--mui-palette-action-hover);
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+.speaker-track > span {
+  height: 100%;
+  background: var(--off);
+}
+.speaker-track > span + span {
+  background: var(--on);
+}
+.speaker-schedule small span {
+  display: inline-block;
+  color: var(--off);
+  margin-right: 1rem;
+}
+.speaker-schedule small span + span {
+  color: var(--on);
+  margin-right: 0;
+}

@@ -17,6 +17,30 @@ test("renders the library grid with all profiles", async ({ page }) => {
   await expect(page.getByRole("gridcell", { name: "S31" })).toBeVisible();
 });
 
+for (const width of [320, 600, 900, 1280]) {
+  test(`links directly from the homepage to the research directory and articles at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const navigation = page.getByRole("navigation", { name: "Powercalc research" });
+    await expect(navigation.getByRole("link")).toHaveCount(5);
+    for (const path of [
+      "/research",
+      "/research/smart-bulb-standby-power",
+      "/research/smart-plug-standby-power",
+      "/research/smart-bulb-rated-vs-measured-power",
+      "/research/smart-speaker-standby-power",
+    ]) {
+      await expect(navigation.locator(`a[href="${path}"]`)).toBeInViewport();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await navigation.getByRole("link", { name: /Powercalc research/ }).click();
+    await expect(page).toHaveURL("/research");
+    await expect(page.getByRole("article")).toHaveCount(4);
+  });
+}
+
 test("opens aliases by mouse and keyboard without navigating the grid row", async ({ page }) => {
   await page.goto("/");
   const button = page.getByRole("grid").getByRole("button", { name: "+1 more" });

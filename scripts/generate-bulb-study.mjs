@@ -1,5 +1,5 @@
 // Rebuild the frozen sample with the /library/full export from 29 December 2026:
-// node scripts/generate-bulb-study.mjs path/to/library.json > src/data/smart-bulbs-2026-12.csv
+// node scripts/generate-bulb-study.mjs path/to/library.json > datasets/smart-bulbs-2026-12.csv
 import { readFile } from "node:fs/promises";
 
 import { profilePath } from "../src/utils/urlSlugs.mjs";

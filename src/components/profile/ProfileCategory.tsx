@@ -1,8 +1,9 @@
 import { Box, Link, Stack, Typography } from "@mui/material";
 import { Link as RouterLink } from "react-router";
 
-import { BULB_STUDY_PATH, comparisons, STUDY_PATH } from "../../config/comparisons.mjs";
+import { comparisons } from "../../config/comparisons.mjs";
 import type { ProfileCategoryConfig } from "../../config/profileCategories";
+import { studies } from "../../config/research.mjs";
 import type { BreadcrumbItem } from "../../seo/breadcrumbs";
 import { DeviceType } from "../../types/DeviceType";
 import type { ComparisonGroup } from "../../utils/energy";
@@ -70,12 +71,22 @@ export const ProfileCategory = ({
               </Link>
             ))}
             {value === DeviceType.LIGHT && (
-              <Link component={RouterLink} to={BULB_STUDY_PATH}>
+              <Link component={RouterLink} to={studies.bulbs.path}>
                 Read the smart bulb study →
               </Link>
             )}
+            {value === DeviceType.LIGHT && (
+              <Link component={RouterLink} to={studies.ratings.path}>
+                Rated vs measured bulb power →
+              </Link>
+            )}
+            {value === DeviceType.SMART_SPEAKER && (
+              <Link component={RouterLink} to={studies.speakers.path}>
+                Read the smart speaker study →
+              </Link>
+            )}
             {value === DeviceType.SMART_SWITCH && (
-              <Link component={RouterLink} to={STUDY_PATH}>
+              <Link component={RouterLink} to={studies.plugs.path}>
                 Read the smart plug study →
               </Link>
             )}

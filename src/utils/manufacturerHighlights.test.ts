@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { STUDY_PATH } from "../config/comparisons.mjs";
+import { studies } from "../config/research.mjs";
 import { DeviceType } from "../types/DeviceType";
 import type { PowerProfile } from "../types/PowerProfile";
 
@@ -44,7 +44,7 @@ describe("manufacturer highlights", () => {
       }),
     ]);
     expect(standby).toBeNull();
-    expect(links.map((link) => link.to)).toEqual(["/compare/smart-plugs", STUDY_PATH]);
+    expect(links.map((link) => link.to)).toEqual(["/compare/smart-plugs", studies.plugs.path]);
   });
 
   it("prioritises brand comparisons and limits the number of links", () => {

@@ -8,7 +8,8 @@ import {
   manufacturerPath,
   profilePath,
 } from "../src/utils/urlSlugs.mjs";
-import { BULB_STUDY_PATH, comparisons, STUDY_PATH } from "../src/config/comparisons.mjs";
+import { comparisons } from "../src/config/comparisons.mjs";
+import { studies } from "../src/config/research.mjs";
 import { SENSOR_DIMENSIONS } from "../src/config/sensorDimensions.mjs";
 import { writeIntegrationProfiles } from "./integration-profiles.mjs";
 
@@ -168,8 +169,10 @@ export const collectSitemapEntries = (library) => {
   add("/device-types", libraryModified);
   add("/whats-new", libraryModified);
   add("/compare");
-  add(STUDY_PATH);
-  add(BULB_STUDY_PATH);
+  for (const study of Object.values(studies)) {
+    add("/research", study.modified);
+    add(study.path, study.modified);
+  }
   for (const group of Object.keys(comparisons)) add(`/compare/${group}`, libraryModified);
 
   for (const path of [

@@ -79,12 +79,17 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-test("aligns both research articles with the comparison directory on desktop", async ({ page }) => {
+test("aligns all research articles with the comparison directory on desktop", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
   await page.goto("/compare");
   const directory = await breadcrumb.boundingBox();
-  for (const study of ["smart-plug-standby-power", "smart-bulb-standby-power"]) {
+  for (const study of [
+    "smart-plug-standby-power",
+    "smart-bulb-standby-power",
+    "smart-speaker-standby-power",
+    "smart-bulb-rated-vs-measured-power",
+  ]) {
     await page.goto("/research/" + study);
     for (const element of [breadcrumb, page.getByRole("article")]) {
       const bounds = await element.boundingBox();
@@ -107,7 +112,9 @@ test("opens the study and downloads all 63 profiles on mobile", async ({ page })
   await expect(article.getByRole("figure")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   const pending = page.waitForEvent("download");
-  await page.getByRole("link", { name: /Download the data/ }).click();
+  const plugCsv = page.getByRole("link", { name: /Download the data/ });
+  await expect(plugCsv).toHaveAttribute("href", "/datasets/smart-plugs-2026-12.csv");
+  await plugCsv.click();
   const file = await pending;
   expect(file.suggestedFilename()).toBe("smart-plugs-2026-12.csv");
   const rows = await (await file.createReadStream()).toArray();
@@ -208,9 +215,60 @@ test("opens the smart bulb study from Lighting and downloads its source data on 
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   const pending = page.waitForEvent("download");
-  await article.locator('a[download="smart-bulbs-2026-12.csv"]').first().click();
+  const bulbCsv = article.locator('a[download="smart-bulbs-2026-12.csv"]').first();
+  await expect(bulbCsv).toHaveAttribute("href", "/datasets/smart-bulbs-2026-12.csv");
+  await bulbCsv.click();
   const file = await pending;
   expect(file.suggestedFilename()).toBe("smart-bulbs-2026-12.csv");
   const rows = await (await file.createReadStream()).toArray();
   expect(Buffer.concat(rows).toString().trim().split("\n")).toHaveLength(232);
 });
+
+for (const study of [
+  {
+    path: "/research/smart-speaker-standby-power",
+    date: "2026-10-31",
+    file: "smart-speakers-2026-10.csv",
+    rows: 56,
+    slider: /Daily playback at 30% volume/,
+    before: "87%",
+    after: "81%",
+    key: "ArrowRight",
+  },
+  {
+    path: "/research/smart-bulb-rated-vs-measured-power",
+    date: "2026-11-30",
+    file: "bulb-ratings-2026-11.csv",
+    rows: 227,
+    slider: /Range around rated power/,
+    before: "Within range165",
+    after: "Within range111",
+    key: "Home",
+  },
+]) {
+  test("opens, adjusts and downloads " + study.path, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 780 });
+    await page.goto("/compare");
+    await page.getByRole("contentinfo").getByRole("link", { name: "Research" }).click();
+    await expect(page).toHaveURL("/research");
+    await expect(page.getByRole("article")).toHaveCount(4);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.locator(`main a[href="${study.path}"]`).click();
+    await expect(page).toHaveURL(study.path);
+    const article = page.getByRole("article");
+    await expect(article.locator("time")).toHaveAttribute("datetime", study.date);
+    const figure = article.getByRole("figure");
+    await expect(figure).toContainText(study.before);
+    await figure.getByRole("slider", { name: study.slider }).press(study.key);
+    await expect(figure).toContainText(study.after);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    const link = article.getByRole("link", { name: /Download the data/ });
+    await expect(link).toHaveAttribute("href", "/datasets/" + study.file);
+    const pending = page.waitForEvent("download");
+    await link.click();
+    const file = await pending;
+    expect(file.suggestedFilename()).toBe(study.file);
+    const chunks = await (await file.createReadStream()).toArray();
+    expect(Buffer.concat(chunks).toString().trim().split("\n")).toHaveLength(study.rows + 1);
+  });
+}

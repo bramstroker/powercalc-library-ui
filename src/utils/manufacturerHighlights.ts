@@ -1,4 +1,5 @@
-import { comparisons, STUDY_PATH } from "../config/comparisons.mjs";
+import { comparisons } from "../config/comparisons.mjs";
+import { studies } from "../config/research.mjs";
 import { DeviceType } from "../types/DeviceType";
 import type { PowerProfile } from "../types/PowerProfile";
 
@@ -76,7 +77,7 @@ const relatedLinks = (profiles: PowerProfile[]) => {
     if (!profiles.some((profile) => belongsToComparison(profile, group))) continue;
     links.push({ to: `/compare/${group}`, label: comparisons[group].title });
     if (group === "smart-plugs") {
-      links.push({ to: STUDY_PATH, label: "Smart plug standby study" });
+      links.push({ to: studies.plugs.path, label: "Smart plug standby study" });
     }
     if (links.length >= 3) break;
   }

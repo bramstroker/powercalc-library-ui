@@ -7,13 +7,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 
-import { BULB_STUDY_PATH, comparisons, STUDY_PATH } from "../src/config/comparisons.mjs";
+import { comparisons } from "../src/config/comparisons.mjs";
+import { studies } from "../src/config/research.mjs";
 import { collectLegacyRedirects, renderNginxRedirectMap } from "./generate-sitemap.mjs";
 
 const pages = [
   "compare",
-  STUDY_PATH.slice(1),
-  BULB_STUDY_PATH.slice(1),
+  "research",
+  ...Object.values(studies).map(({ path }) => path.slice(1)),
   ...Object.keys(comparisons).map((group) => "compare/" + group),
 ];
 const nginx = process.env.NGINX_BIN ?? "nginx";
@@ -36,6 +37,8 @@ test(
       const canonical = "/profiles/shelly/snpl-00112eu";
       await mkdir(join(root, canonical), { recursive: true });
       await writeFile(join(root, canonical, "index.html"), "<h1>Shelly Plus Plug S</h1>");
+      await mkdir(join(root, "datasets"));
+      await writeFile(join(root, "datasets/example.csv"), "model,watts");
       await mkdir(join(root, "integrations"));
       await writeFile(join(root, "integrations/zigbee2mqtt.json"), "{}");
       for (const name of pages) {
@@ -90,6 +93,10 @@ test(
         await new Promise((resolve) => setTimeout(resolve, 20));
       }
       assert.ok(ready, "Nginx did not start");
+      const csv = await fetch(`${base}/datasets/example.csv`);
+      assert.equal(csv.status, 200);
+      assert.match(csv.headers.get("content-type"), /^text\/csv/);
+      assert.equal(await csv.text(), "model,watts");
       const profiles = await fetch(`${base}/integrations/zigbee2mqtt.json`);
       assert.equal(profiles.status, 200);
       assert.match(profiles.headers.get("content-type"), /application\/json/);
@@ -122,6 +129,8 @@ test(
       for (const path of [
         "/profiles/unknown/model",
         "/integrations/unknown.json",
+        "/assets/smart-plugs-2026-12-Ceh-Pi3J.csv",
+        "/datasets/unknown.csv",
         "/manufacturers/unknown",
         "/compare/unknown",
         "/research/unknown",
@@ -131,7 +140,7 @@ test(
         "/__spa-fallback.html",
         "/.redirects.json",
       ]) {
-        const response = await fetch(`${base}${path}`);
+        const response = await fetch(`${base}${path}`, { redirect: "manual" });
         assert.equal(response.status, 404, path);
         const body = await response.text();
         assert.ok(!body.includes("Loading Powercalc"));

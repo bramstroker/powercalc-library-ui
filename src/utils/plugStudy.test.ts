@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import csv from "../data/smart-plugs-2026-12.csv?raw";
+import csv from "../../datasets/smart-plugs-2026-12.csv?raw";
 import { DeviceType } from "../types/DeviceType";
 import type { PowerProfile } from "../types/PowerProfile";
 
