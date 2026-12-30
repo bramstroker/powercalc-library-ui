@@ -17,8 +17,10 @@ import {
   DirectoryToolbar,
   directorySortOptions,
 } from "../components/shared/directory/DirectoryToolbar";
+import { InformationCard } from "../components/shared/InformationCard";
 import { PageBreadcrumbs } from "../components/shared/PageBreadcrumbs";
 import { RankingTable } from "../components/shared/RankingTable";
+import { ResourceLink } from "../components/shared/ResourceLink";
 import { SectionHeader } from "../components/shared/SectionHeader";
 import { createPageMeta } from "../seo/meta";
 import { DeviceType } from "../types/DeviceType";
@@ -36,6 +38,7 @@ export const meta: MetaFunction = () =>
 
 const sections = {
   directory: "Directory controls and cards",
+  information: "Information cards and links",
   contributors: "Contributor cards and tiers",
   metrics: "Activity and impact",
   rankings: "Ranking tables",
@@ -300,6 +303,28 @@ const StyleGuide = () => (
               ),
             )}
           </Stack>
+        </Section>
+        <Section
+          id="information"
+          description="Use an InformationCard to explain a topic. Place related actions below the explanation. ResourceLink uses an arrow for a library page and an external link icon for a new tab."
+        >
+          <InformationCard
+            id="example-measurement"
+            title="Measuring a light"
+            icon={<LightbulbOutlinedIcon />}
+            actions={
+              <>
+                <ResourceLink to="/measurement-quality">Check measurement quality</ResourceLink>
+                <ResourceLink href="https://docs.powercalc.nl/contributing/measure/">
+                  Read the measurement guide
+                </ResourceLink>
+              </>
+            }
+          >
+            <Typography>
+              Check the model ID, mains voltage and power meter before recording a new profile.
+            </Typography>
+          </InformationCard>
         </Section>
         <Section
           id="contributors"

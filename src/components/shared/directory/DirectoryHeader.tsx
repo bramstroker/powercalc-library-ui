@@ -1,6 +1,8 @@
 import { Box, Stack, Typography } from "@mui/material";
 import type { ReactNode } from "react";
 
+import { PageTitle } from "../PageTitle";
+
 type Props = {
   title: string;
   summary: ReactNode;
@@ -17,18 +19,12 @@ export const DirectoryHeader = ({ title, summary, icon, actions }: Props) => (
     <Stack direction="row" sx={{ alignItems: "center", gap: 2, minWidth: 0 }}>
       {icon}
       <Box sx={{ minWidth: 0, overflowWrap: "anywhere" }}>
+        <PageTitle>{title}</PageTitle>
         <Typography
-          component="h1"
-          variant="h3"
-          sx={{
-            fontSize: { xs: "1.875rem", md: "2.5rem" },
-            fontWeight: 800,
-            letterSpacing: "-0.025em",
-          }}
+          variant="body2"
+          color="text.secondary"
+          sx={{ mt: 0.75, maxWidth: "84ch", textWrap: "pretty" }}
         >
-          {title}
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
           {summary}
         </Typography>
       </Box>
@@ -36,7 +32,7 @@ export const DirectoryHeader = ({ title, summary, icon, actions }: Props) => (
     {actions && (
       <Stack
         direction="row"
-        sx={{ gap: 1.5, flexWrap: "wrap", alignItems: "center", flexShrink: 0 }}
+        sx={{ gap: { xs: 1, sm: 1.5 }, flexWrap: "wrap", alignItems: "center", flexShrink: 0 }}
       >
         {actions}
       </Stack>

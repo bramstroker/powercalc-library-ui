@@ -1,9 +1,13 @@
 import LaunchIcon from "@mui/icons-material/Launch";
+import SourceOutlinedIcon from "@mui/icons-material/SourceOutlined";
 import { Box, Button, Link, Stack, Typography } from "@mui/material";
 import { Link as RouterLink, type MetaFunction } from "react-router";
 
 import { ApiExamples } from "../components/content/ApiExamples";
+import { DirectoryHeader } from "../components/shared/directory/DirectoryHeader";
+import { InformationCard } from "../components/shared/InformationCard";
 import { PageBreadcrumbs } from "../components/shared/PageBreadcrumbs";
+import { ResourceLink } from "../components/shared/ResourceLink";
 import { API_BASE_URL, API_ENDPOINTS } from "../config/api";
 import { SITE_URL } from "../config/site";
 import { breadcrumbStructuredData } from "../seo/breadcrumbs";
@@ -31,7 +35,6 @@ const resources = [
   ["Library changes", API_ENDPOINTS.LIBRARY_CHANGES],
   ["API root", API_BASE_URL + "/"],
   ["API catalog", API_BASE_URL + "/.well-known/api-catalog"],
-  ["llms.txt", "/llms.txt"],
 ];
 
 const Developers = () => (
@@ -53,39 +56,25 @@ const Developers = () => (
       ]}
     />
     <PageBreadcrumbs items={breadcrumbs} includeStructuredData={false} />
-    <Stack
-      direction={{ xs: "column", md: "row" }}
-      sx={{ alignItems: { md: "center" }, justifyContent: "space-between", gap: 2, mb: 4 }}
-    >
-      <Box>
-        <Typography
-          component="h1"
-          variant="h3"
-          sx={{ fontWeight: 800, fontSize: { xs: "2rem", sm: "2.6rem" } }}
-        >
-          {title}
-        </Typography>
-        <Typography color="text.secondary" sx={{ mt: 1, maxWidth: "64ch" }}>
-          {description}
-        </Typography>
-      </Box>
-      <Stack
-        direction="row"
-        sx={{
-          gap: { xs: 1, sm: 1.5 },
-          flexShrink: 0,
-          flexWrap: "wrap",
-          "& a": { textTransform: "none", px: { xs: 1.25, sm: 2 } },
-        }}
-      >
-        <Button href={docs} variant="contained" endIcon={<LaunchIcon />}>
-          API reference
-        </Button>
-        <Button href={spec} variant="outlined">
-          OpenAPI JSON
-        </Button>
-      </Stack>
-    </Stack>
+    <DirectoryHeader
+      title={title}
+      summary={description}
+      actions={
+        <>
+          <Button
+            href={docs}
+            variant="contained"
+            endIcon={<LaunchIcon />}
+            sx={{ px: { xs: 1.25, sm: 2 } }}
+          >
+            API reference
+          </Button>
+          <Button href={spec} variant="outlined" sx={{ px: { xs: 1.25, sm: 2 } }}>
+            OpenAPI JSON
+          </Button>
+        </>
+      }
+    />
 
     <ApiExamples />
 
@@ -93,7 +82,8 @@ const Developers = () => (
       sx={{
         display: "grid",
         gridTemplateColumns: { xs: "1fr", md: "2fr 1fr" },
-        gap: { xs: 3, md: 7 },
+        gap: { xs: 3, md: 4 },
+        alignItems: "start",
         mt: 4,
       }}
     >
@@ -166,28 +156,29 @@ const Developers = () => (
           data.
         </Typography>
       </Stack>
-      <Box component="section">
-        <Typography component="h2" variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-          Data and resources
-        </Typography>
-        <Stack sx={{ alignItems: "flex-start", "& a": { py: 0.9 } }}>
-          <Link component={RouterLink} to="/research">
-            Research and CSV datasets
-          </Link>
-          <Link component={RouterLink} to="/style-guide">
-            Library style guide
-          </Link>
+      <InformationCard
+        id="resources-heading"
+        title="Data and resources"
+        icon={<SourceOutlinedIcon />}
+      >
+        <Stack sx={{ alignItems: "flex-start", gap: 0.5 }}>
+          <ResourceLink to="/research">Research and CSV datasets</ResourceLink>
+          <ResourceLink to="/style-guide">Library style guide</ResourceLink>
           {resources.map(([label, href]) => (
-            <Link
-              key={href}
-              href={href}
-              sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}
-            >
-              {label} <LaunchIcon sx={{ fontSize: 16 }} />
-            </Link>
+            <ResourceLink key={href} href={href}>
+              {label}
+            </ResourceLink>
           ))}
+          <Link
+            href="/llms.txt"
+            variant="body2"
+            underline="hover"
+            sx={{ fontWeight: 600, py: 0.75 }}
+          >
+            llms.txt
+          </Link>
         </Stack>
-      </Box>
+      </InformationCard>
     </Box>
   </>
 );

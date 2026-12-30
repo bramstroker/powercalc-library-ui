@@ -1,7 +1,7 @@
 .research-article {
   font-size: 1.05rem;
   line-height: 1.7;
-  margin: 32px 0 56px;
+  margin: 24px 0 48px;
   overflow-wrap: anywhere;
   --off: #4355ba;
   --on: #087564;
@@ -20,13 +20,23 @@
 }
 .research-article h1 {
   margin: 14px 0;
-  font-size: clamp(2rem, 4.2vw, 3.55rem);
+  font-size: clamp(2rem, 4.2vw, 3.15rem);
   line-height: 1.08;
   letter-spacing: -0.036em;
   text-wrap: balance;
 }
+.research-article p {
+  max-width: 76ch;
+  text-wrap: pretty;
+}
+.research-article header > a {
+  display: inline-block;
+  padding: 6px 0;
+  font-size: 0.95rem;
+  text-underline-offset: 3px;
+}
 .research-article header p {
-  font-size: 1.18rem;
+  font-size: clamp(1rem, 2vw, 1.15rem);
   line-height: 1.6;
 }
 .research-article a {
@@ -98,6 +108,8 @@
 }
 @media (max-width: 850px) {
   .research-article {
-    margin-top: 18px;
+    margin-top: 16px;
+    font-size: 1rem;
+    line-height: 1.6;
   }
 }

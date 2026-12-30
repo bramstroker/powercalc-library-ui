@@ -13,6 +13,7 @@ import { connectivityLabel, humanizeIdentifier } from "../../utils/profilePresen
 import { deviceTypePath } from "../../utils/urlSlugs.mjs";
 import { MobileDetails } from "../shared/MobileDetails";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
+import { PageTitle } from "../shared/PageTitle";
 import { PriceField } from "../shared/PriceField";
 import { ResponsiveFilters } from "../shared/ResponsiveFilters";
 
@@ -104,7 +105,7 @@ export const DeviceComparison = ({
   const { pathname } = useLocation();
   const { searchParams, change, clearFilters } = useComparisonParams();
   const libraryPath = searchParams.size ? pathname + "?" + searchParams : pathname;
-  const { price, annualCost, updatePrice } = useElectricityPrice();
+  const { ready, price, annualCost, updatePrice } = useElectricityPrice();
   const sockets = [...new Set(devices.flatMap((d) => d.deviceSpecs?.socket ?? []))].sort();
   const forms = [
     ...new Set(devices.map((d) => d.deviceSpecs?.formFactor).filter((f) => f != null)),
@@ -177,13 +178,9 @@ export const DeviceComparison = ({
       <PageBreadcrumbs
         items={[{ label: "Home", to: "/" }, { label: "Compare", to: "/compare" }, { label }]}
       />
-      <Typography
-        component="h1"
-        variant="h3"
-        sx={{ fontWeight: 800, fontSize: { xs: "1.85rem", sm: "2.6rem" }, mb: 1 }}
-      >
-        {title}
-      </Typography>
+      <Box sx={{ mb: 1 }}>
+        <PageTitle>{title}</PageTitle>
+      </Box>
       <MobileDetails label="About this comparison">
         <Typography sx={{ maxWidth: "84ch" }} color="text.secondary">
           {description}
@@ -471,7 +468,7 @@ export const DeviceComparison = ({
                 </div>
               </td>
               <td data-label="Cost / year">
-                <strong>{annualCost(row.energy)}</strong>
+                {ready ? <strong>{annualCost(row.energy)}</strong> : <span>—</span>}
               </td>
             </tr>
           ))}

@@ -25,3 +25,42 @@ test("hydrates shared catalogue links without replacing the document", async ({ 
   await expect(page.getByText(/^26–50 of /)).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test("fills annual costs without shifting the prerendered comparison table", async ({ page }) => {
+  // Paint the static prices first, even on a fast local connection.
+  const scripts = Promise.withResolvers<void>();
+  await page.route("**/*.js", async (route) => {
+    await scripts.promise;
+    await route.continue();
+  });
+  const afterPaint = () =>
+    page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+  await page.goto("/compare/smart-plugs", { waitUntil: "commit" });
+  const firstPrice = page.locator('td[data-label="Cost / year"]').first();
+  try {
+    await expect(firstPrice).toHaveText("—");
+    await afterPaint();
+  } finally {
+    scripts.resolve();
+  }
+  await expect(firstPrice).toContainText(/\d/);
+  await afterPaint();
+  const shifts = await page.evaluate(() => {
+    const observer = new PerformanceObserver(() => {});
+    observer.observe({ type: "layout-shift", buffered: true });
+    const entries = observer.takeRecords();
+    observer.disconnect();
+    return entries
+      .filter((entry) => {
+        const { sources } = entry as PerformanceEntry & { sources: { node: Node | null }[] };
+        return sources.some(({ node }) => node?.parentElement?.closest(".comparison-table"));
+      })
+      .map((entry) => entry.startTime);
+  });
+  expect(shifts).toEqual([]);
+});

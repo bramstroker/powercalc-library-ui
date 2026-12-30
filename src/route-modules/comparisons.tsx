@@ -1,7 +1,10 @@
-import { Box, Link, Stack, Typography } from "@mui/material";
-import { Link as RouterLink, type MetaFunction } from "react-router";
+import { Box, Link, Stack } from "@mui/material";
+import { type MetaFunction } from "react-router";
 
+import { DirectoryCard } from "../components/shared/directory/DirectoryCard";
+import { DirectoryHeader } from "../components/shared/directory/DirectoryHeader";
 import { PageBreadcrumbs } from "../components/shared/PageBreadcrumbs";
+import { SectionHeader } from "../components/shared/SectionHeader";
 import { comparisons } from "../config/comparisons.mjs";
 import { SITE_URL } from "../config/site";
 import { breadcrumbStructuredData } from "../seo/breadcrumbs";
@@ -36,11 +39,6 @@ export const meta: MetaFunction = () =>
   createPageMeta({ path: "/compare", title, titleSuffix: "Powercalc", description });
 
 const Comparisons = () => {
-  const grid = {
-    display: "grid",
-    gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
-    gap: { xs: 1, md: 2 },
-  };
   return (
     <>
       <StructuredData
@@ -60,21 +58,15 @@ const Comparisons = () => {
         ]}
       />
       <PageBreadcrumbs items={breadcrumbs} includeStructuredData={false} />
-      <Typography
-        variant="h3"
-        component="h1"
-        sx={{ fontSize: { xs: "1.85rem", sm: "2.6rem" }, fontWeight: 800 }}
-      >
-        {title}
-      </Typography>
-      <Typography sx={{ mt: 1 }} color="text.secondary">
-        Compare models in the current library. Enter your electricity price to see annual costs.
-      </Typography>
+      <DirectoryHeader
+        title={title}
+        summary="Compare models in the current library. Enter your electricity price to see annual costs."
+      />
       <Stack
         component="nav"
         aria-label="Device groups"
         direction="row"
-        sx={{ mt: 1.5, flexWrap: "wrap", gap: 1 }}
+        sx={{ flexWrap: "wrap", gap: 1 }}
       >
         {sections.map(({ id, label }) => (
           <Link
@@ -82,61 +74,57 @@ const Comparisons = () => {
             href={`#${id}`}
             variant="body2"
             underline="hover"
-            sx={{ px: 1.5, py: 1, bgcolor: "action.hover", borderRadius: 5, fontWeight: 600 }}
+            sx={{
+              px: { xs: 1.25, sm: 1.5 },
+              py: 1,
+              bgcolor: "action.hover",
+              borderRadius: 5,
+              fontWeight: 600,
+            }}
           >
             {label}
           </Link>
         ))}
       </Stack>
-      {sections.map(({ id, section }) => (
-        <Box
-          component="section"
-          id={id}
-          key={section}
-          sx={{ mt: { xs: 2.5, md: 4 }, scrollMarginTop: "80px" }}
-        >
-          <Typography
-            component="h2"
-            variant="h5"
-            sx={{ fontWeight: 700, fontSize: { xs: "1.25rem", md: "1.5rem" }, mb: 1.5 }}
+      {sections.map(({ id, section }) => {
+        const items = entries.filter(([, item]) => item.section === section);
+        return (
+          <Box
+            component="section"
+            id={id}
+            aria-labelledby={id + "-title"}
+            key={section}
+            sx={{ mt: { xs: 2.5, md: 4 }, scrollMarginTop: "80px" }}
           >
-            {section}
-          </Typography>
-          <Box sx={grid}>
-            {entries
-              .filter(([, item]) => item.section === section)
-              .map(([group, item]) => (
-                <Link
+            <SectionHeader id={id + "-title"} title={section} />
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: {
+                  xs: "1fr",
+                  sm: "1fr 1fr",
+                  md: items.length === 3 ? "repeat(3, 1fr)" : "1fr 1fr",
+                },
+                gap: { xs: 1, md: 2 },
+              }}
+            >
+              {items.map(([group, item]) => (
+                <DirectoryCard
                   key={group}
-                  component={RouterLink}
                   to={"/compare/" + group}
-                  underline="none"
-                  sx={{
-                    p: { xs: 1.5, md: 2.5 },
-                    border: 1,
-                    borderRadius: 2,
-                    color: "text.primary",
-                    borderColor: "divider",
-                    "&:hover": { borderColor: "primary.main", bgcolor: "action.hover" },
-                  }}
-                >
-                  <Typography
-                    component="h3"
-                    variant="h6"
-                    sx={{ fontWeight: 700, fontSize: { xs: "1rem", md: "1.25rem" } }}
-                  >
-                    {item.title}&nbsp;→
-                  </Typography>
-                  <Typography
-                    sx={{ mt: 1, color: "text.secondary", display: { xs: "none", md: "block" } }}
-                  >
-                    {item.description}
-                  </Typography>
-                </Link>
+                  heading="h3"
+                  title={item.title}
+                  subtitle={
+                    <Box sx={{ display: { xs: "none", md: "block" }, mt: 0.75 }}>
+                      {item.description}
+                    </Box>
+                  }
+                />
               ))}
+            </Box>
           </Box>
-        </Box>
-      ))}
+        );
+      })}
     </>
   );
 };

@@ -7,10 +7,11 @@ type Props = {
   to: string;
   title: string;
   subtitle: ReactNode;
-  icon: ReactNode;
+  icon?: ReactNode;
   heading?: "h2" | "h3";
   children?: ReactNode;
   trailing?: ReactNode;
+  footer?: ReactNode;
 };
 
 export const DirectoryCard = ({
@@ -21,11 +22,14 @@ export const DirectoryCard = ({
   heading = "h2",
   children,
   trailing,
+  footer,
 }: Props) => (
   <Card
     variant="outlined"
     sx={{
       height: "100%",
+      display: "flex",
+      flexDirection: "column",
       borderRadius: 2,
       "&:hover, &:focus-within": { borderColor: "primary.main" },
     }}
@@ -35,12 +39,12 @@ export const DirectoryCard = ({
       to={to}
       prefetch="intent"
       sx={{
-        p: 2,
+        p: icon ? 2 : { xs: 2, md: 2.5 },
         display: "flex",
         flexDirection: "column",
         alignItems: "stretch",
-        justifyContent: "center",
-        height: "100%",
+        justifyContent: icon ? "center" : "flex-start",
+        flex: 1,
         "&.Mui-focusVisible": {
           outline: "2px solid",
           outlineColor: "primary.main",
@@ -49,14 +53,20 @@ export const DirectoryCard = ({
       }}
     >
       <Stack direction="row" sx={{ alignItems: "center", gap: 1.5 }}>
-        <Box sx={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0 }}>
-          {icon}
-        </Box>
+        {icon && (
+          <Box sx={{ width: 44, height: 44, display: "grid", placeItems: "center", flexShrink: 0 }}>
+            {icon}
+          </Box>
+        )}
         <Box sx={{ minWidth: 0, flex: 1, overflowWrap: "anywhere" }}>
           <Typography
             component={heading}
             variant="subtitle1"
-            sx={{ lineHeight: 1.35, fontWeight: 700 }}
+            sx={{
+              lineHeight: 1.35,
+              fontWeight: 700,
+              fontSize: icon ? "1rem" : { xs: "1rem", md: "1.125rem" },
+            }}
           >
             {title}
           </Typography>
@@ -71,5 +81,23 @@ export const DirectoryCard = ({
       </Stack>
       {children}
     </CardActionArea>
+    {footer && (
+      <Stack
+        direction="row"
+        sx={{
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 0.5,
+          flexWrap: "wrap",
+          px: { xs: 1.5, md: 2.5 },
+          py: 0.5,
+          borderTop: 1,
+          borderColor: "divider",
+          bgcolor: "action.hover",
+        }}
+      >
+        {footer}
+      </Stack>
+    )}
   </Card>
 );

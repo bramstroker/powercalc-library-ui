@@ -9,6 +9,7 @@ import { DeviceType } from "../../types/DeviceType";
 import type { ComparisonGroup } from "../../utils/energy";
 import { MobileDetails } from "../shared/MobileDetails";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
+import { PageTitle } from "../shared/PageTitle";
 
 import { CategoryProfiles, type CategoryProfile } from "./CategoryProfiles";
 
@@ -53,14 +54,9 @@ export const ProfileCategory = ({
       <PageBreadcrumbs items={breadcrumbs} includeStructuredData={false} />
 
       <Box component="header" sx={{ mb: { xs: 1.5, md: 3 } }}>
-        <Typography
-          variant="h3"
-          component="h1"
-          sx={{ fontWeight: 800, fontSize: { xs: "1.8rem", sm: "2.6rem" } }}
-          gutterBottom
-        >
-          {label} power profiles
-        </Typography>
+        <Box sx={{ mb: 1 }}>
+          <PageTitle>{label} power profiles</PageTitle>
+        </Box>
         {groups ? (
           <MobileDetails label="Compare & research">
             {introduction}
