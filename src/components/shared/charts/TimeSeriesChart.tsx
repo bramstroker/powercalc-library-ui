@@ -121,11 +121,8 @@ export const TimeSeriesChart = ({
   };
 
   return (
-    <Card
-      variant="elevation"
-      sx={{ display: "flex", flexDirection: "column", gap: "8px", flexGrow: 1 }}
-    >
-      <CardContent>
+    <Card variant="outlined" sx={{ borderRadius: 2 }}>
+      <CardContent sx={{ p: { xs: 1, sm: 2 }, "&:last-child": { pb: { xs: 1, sm: 2 } } }}>
         {chartType === "line" ? (
           <LineChart
             height={height}

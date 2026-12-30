@@ -27,7 +27,7 @@ export const MetricsSelect = ({
   value,
   onChange,
   options = DEFAULT_METRIC_OPTIONS,
-  formControlProps = { sx: { minWidth: 200 } },
+  formControlProps = { size: "small", sx: { minWidth: 220 } },
   selectProps,
   label = "Metric",
 }: MetricsSelectProps) => {

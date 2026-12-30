@@ -283,20 +283,22 @@ const StyleGuide = () => (
       <Stack spacing={4}>
         <Section
           id="directory"
-          description="DirectoryToolbar keeps search first and sorting last. Try an unmatched search to see DirectoryEmpty. Each DirectoryCard links to a real page. Counts here are examples."
+          description="DirectoryToolbar keeps search first and sorting last. Try an unmatched search to see DirectoryEmpty. ReportDirectory pairs two MetricCards with full-card links to individual reports. Counts here are examples."
         >
           <Examples />
           <Stack direction="row" sx={{ gap: 2, mt: 2, flexWrap: "wrap" }}>
-            {["Manufacturers", "Device types", "Contributors"].map((title) => (
-              <Link
-                key={title}
-                component={RouterLink}
-                to={"/" + title.toLowerCase().replace(" ", "-")}
-                variant="body2"
-              >
-                {title} →
-              </Link>
-            ))}
+            {["Manufacturers", "Device types", "Contributors", "Statistics", "Analytics"].map(
+              (title) => (
+                <Link
+                  key={title}
+                  component={RouterLink}
+                  to={"/" + title.toLowerCase().replace(" ", "-")}
+                  variant="body2"
+                >
+                  {title} →
+                </Link>
+              ),
+            )}
           </Stack>
         </Section>
         <Section
@@ -313,7 +315,7 @@ const StyleGuide = () => (
         </Section>
         <Section
           id="rankings"
-          description="Keep the rank and name together. On narrow screens the share moves below the count so both values stay visible."
+          description="On narrow screens the share moves below the count. Sensor reports omit the rank to leave room for a second count."
         >
           <RankingTable
             title="Example manufacturer ranking"

@@ -1,120 +1,40 @@
-import { Chip, Tooltip } from "@mui/material";
-import Box from "@mui/material/Box";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
-import Stack from "@mui/material/Stack";
-import { useTheme } from "@mui/material/styles";
-import Typography from "@mui/material/Typography";
-import { lineClasses } from "@mui/x-charts/LineChart";
+import { Box, Typography, useTheme } from "@mui/material";
 import { SparkLineChart } from "@mui/x-charts/SparkLineChart";
+import type { ReactNode } from "react";
 
-export type StatCardProps = {
-  title: string;
-  value: string;
-  interval: string;
-  trend: "up" | "down" | "neutral";
-  trendAmount?: string;
-  hideTrendIcon?: boolean;
-  tooltip?: string;
-  data: Array<{
-    label: string;
-    value: number;
-  }>;
+import { MetricCard } from "../../shared/MetricCard";
+
+type StatCardProps = {
+  icon: ReactNode;
+  label: string;
+  value: number;
+  detail: string;
+  data: { label: string; value: number }[];
 };
 
-const AreaGradient = ({ color, id }: { color: string; id: string }) => {
-  return (
-    <defs>
-      <linearGradient id={id} x1="50%" y1="0%" x2="50%" y2="100%">
-        <stop offset="0%" stopColor={color} stopOpacity={0.3} />
-        <stop offset="100%" stopColor={color} stopOpacity={0} />
-      </linearGradient>
-    </defs>
-  );
-};
-
-export const StatCard = ({
-  title,
-  value,
-  interval,
-  trend,
-  trendAmount,
-  hideTrendIcon,
-  tooltip,
-  data,
-}: StatCardProps) => {
+export const StatCard = ({ icon, label, value, detail, data }: StatCardProps) => {
   const theme = useTheme();
-  const chartValues = data.map((item) => item.value);
-  const chartLabels = data.map((item) => item.label);
-
-  // These resolve to CSS variables, so they follow the active color scheme without branching on
-  // theme.palette.mode — which is not reliable once both color schemes are defined.
-  const trendColors = {
-    up: theme.palette.success.main,
-    down: theme.palette.error.main,
-    neutral: theme.palette.grey[500],
-  };
-
-  const labelColors = {
-    up: "success" as const,
-    down: "error" as const,
-    neutral: "default" as const,
-  };
-
-  const color = labelColors[trend];
-  const chartColor = trendColors[trend];
-
   return (
-    <Card
-      variant="elevation"
-      sx={{ display: "flex", flexDirection: "column", gap: "8px", flexGrow: 1 }}
-    >
-      <CardContent>
-        {tooltip ? (
-          <Tooltip title={tooltip} arrow>
-            <Typography component="h2" variant="subtitle2" gutterBottom>
-              {title}
-            </Typography>
-          </Tooltip>
-        ) : (
-          <Typography component="h2" variant="subtitle2" gutterBottom>
-            {title}
-          </Typography>
+    <MetricCard icon={icon} label={label} value={value}>
+      <Box sx={{ px: { xs: 1.5, sm: 2 }, pb: 1.5 }}>
+        <Typography
+          component="p"
+          variant="caption"
+          sx={{ color: "text.secondary", lineHeight: 1.4, minHeight: { xs: "2.8em", sm: "auto" } }}
+        >
+          {detail}
+        </Typography>
+        {data.length > 0 && (
+          <SparkLineChart
+            height={48}
+            color={theme.palette.success.main}
+            data={data.map((item) => item.value)}
+            showHighlight
+            showTooltip
+            xAxis={{ scaleType: "band", data: data.map((item) => item.label) }}
+          />
         )}
-        <Stack direction="column" sx={{ justifyContent: "space-between", flexGrow: "1", gap: 1 }}>
-          <Stack sx={{ justifyContent: "space-between" }}>
-            <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
-              <Typography variant="h4" component="p">
-                {value}
-              </Typography>
-              {!hideTrendIcon && <Chip size="small" color={color} label={trendAmount} />}
-            </Stack>
-            <Typography variant="caption" sx={{ color: "text.secondary" }}>
-              {interval}
-            </Typography>
-          </Stack>
-          <Box sx={{ width: "100%", height: 50 }}>
-            <SparkLineChart
-              color={chartColor}
-              data={chartValues}
-              area
-              showHighlight
-              showTooltip
-              xAxis={{
-                scaleType: "band",
-                data: chartLabels,
-              }}
-              sx={{
-                [`& .${lineClasses.area}`]: {
-                  fill: `url(#area-gradient-${value})`,
-                },
-              }}
-            >
-              <AreaGradient color={chartColor} id={`area-gradient-${value}`} />
-            </SparkLineChart>
-          </Box>
-        </Stack>
-      </CardContent>
-    </Card>
+      </Box>
+    </MetricCard>
   );
 };

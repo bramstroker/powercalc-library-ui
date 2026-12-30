@@ -39,17 +39,19 @@ export const ProfileStatsList = ({ rows, manufacturers }: Props) => {
           </ListItem>
         ))}
       </List>
-      <TablePagination
-        component="div"
-        count={rows.length}
-        page={page}
-        rowsPerPage={pageSize}
-        rowsPerPageOptions={[pageSize]}
-        onPageChange={(_, next) => {
-          setPagination({ page: next, pageSize });
-          window.scrollTo({ top: 0 });
-        }}
-      />
+      {rows.length > pageSize && (
+        <TablePagination
+          component="div"
+          count={rows.length}
+          page={page}
+          rowsPerPage={pageSize}
+          rowsPerPageOptions={[pageSize]}
+          onPageChange={(_, next) => {
+            setPagination({ page: next, pageSize });
+            window.scrollTo({ top: 0 });
+          }}
+        />
+      )}
     </>
   );
 };

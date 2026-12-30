@@ -8,10 +8,11 @@ type MetricProps = {
   icon: ReactNode;
   value: number;
   label: string;
+  children?: ReactNode;
   action?: { label: string; onClick: () => void };
 };
 
-export const MetricCard = ({ icon, value, label, action }: MetricProps) => {
+export const MetricCard = ({ icon, value, label, action, children }: MetricProps) => {
   const content = (
     <Box
       component="span"
@@ -71,6 +72,7 @@ export const MetricCard = ({ icon, value, label, action }: MetricProps) => {
       ) : (
         content
       )}
+      {children}
     </Paper>
   );
 };

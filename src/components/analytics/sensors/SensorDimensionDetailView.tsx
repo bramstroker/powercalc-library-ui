@@ -1,21 +1,13 @@
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import {
-  Container,
-  Typography,
-  Box,
-  Paper,
-  IconButton,
-  Tooltip,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
-import { bluePalette } from "@mui/x-charts";
+import { Button, Typography, Box, Paper, useMediaQuery, useTheme } from "@mui/material";
+import { blue } from "@mui/material/colors";
 import { BarChart } from "@mui/x-charts/BarChart";
 import React from "react";
 
 import type { SensorStats } from "../../../api/analytics.api";
-import { sensorDimensionTitle } from "../../../config/sensorDimensions.mjs";
-import { PageBreadcrumbs } from "../../shared/PageBreadcrumbs";
+import { getSensorDimension, sensorDimensionTitle } from "../../../config/sensorDimensions.mjs";
+import { RankingTable } from "../../shared/RankingTable";
+import { AnalyticsHeader } from "../AnalyticsHeader";
 
 import { MetricsSelect } from "./MetricsSelect";
 import { sensorCategoryLabel } from "./sensorCategoryLabel";
@@ -67,140 +59,93 @@ export const SensorDimensionDetailView = ({
 
   return (
     <>
-      <Container maxWidth="lg" sx={{ mt: 4, mb: 8 }}>
-        <PageBreadcrumbs
-          items={[
-            { label: "Home", to: "/" },
-            { label: "Analytics", to: "/analytics" },
-            { label: "Sensor usage", to: "/analytics/sensor-dimensions" },
-            { label: formattedDimension },
-          ]}
-        />
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: { xs: "column", md: "row" },
-            alignItems: { xs: "flex-start", md: "center" },
-            justifyContent: "space-between",
-            gap: 2,
-            mb: 4,
-          }}
-        >
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1, flex: 1, minWidth: 0 }}>
-            <Tooltip title="Back to overview">
-              <IconButton onClick={onBack} aria-label="Back to overview">
-                <ArrowBackIcon />
-              </IconButton>
-            </Tooltip>
-
-            <Typography
-              variant="h4"
-              component="h1"
-              noWrap
-              sx={{ overflow: "hidden", textOverflow: "ellipsis" }}
+      <AnalyticsHeader
+        title={formattedDimension}
+        description={getSensorDimension(dimension)?.description ?? "Sensor usage by category"}
+        breadcrumbItems={[
+          { label: "Home", to: "/" },
+          { label: "Analytics", to: "/analytics" },
+          { label: "Sensor usage", to: `/analytics/sensor-dimensions?metric=${metric}` },
+          { label: formattedDimension },
+        ]}
+        filterSection={
+          <>
+            <Button
+              size="small"
+              sx={{ textTransform: "none" }}
+              startIcon={<ArrowBackIcon />}
+              onClick={onBack}
             >
-              {formattedDimension}
+              Back to overview
+            </Button>
+            <MetricsSelect value={metric} onChange={onMetricChange} />
+          </>
+        }
+      />
+      <SensorMetricContext metric={metric} />
+      <Paper variant="outlined" sx={{ borderRadius: 2, p: { xs: 1, sm: 2 }, mb: 2 }}>
+        {chartData.length === 0 ? (
+          <Box
+            sx={{
+              height: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Typography variant="body1" color="text.secondary">
+              No data available for {formattedDimension.toLowerCase()}
             </Typography>
           </Box>
-
-          <MetricsSelect
-            value={metric}
-            onChange={onMetricChange}
-            formControlProps={{
-              size: "small",
-              variant: "outlined",
-              sx: { minWidth: 200, flexShrink: 0 },
-            }}
+        ) : (
+          <BarChart
+            dataset={chartData}
+            height={chartHeight}
+            margin={{ left: 0, right: 22, top: 20, bottom: 0 }}
+            yAxis={[
+              {
+                scaleType: "band",
+                dataKey: "key",
+                width: isMobile ? 96 : 140,
+              },
+            ]}
+            xAxis={[
+              {
+                valueFormatter: (v: number) =>
+                  metric === "percentage" ? `${v}%` : v.toLocaleString(),
+                ...(metric === "percentage" && { min: 0, max: 100 }),
+              },
+            ]}
+            series={[
+              {
+                dataKey: "value",
+                valueFormatter: (v: number | null) =>
+                  metric === "percentage" ? `${v?.toFixed(2)}%` : (v ?? 0).toLocaleString(),
+              },
+            ]}
+            layout="horizontal"
+            colors={[blue[600]]}
+            grid={{ vertical: true }}
           />
-        </Box>
-
-        <SensorMetricContext metric={metric} />
-        <Paper sx={{ p: { xs: 1, sm: 2 } }}>
-          <Box>
-            {chartData.length === 0 ? (
-              <Box
-                sx={{
-                  height: "100%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Typography variant="body1" color="text.secondary">
-                  No data available for {formattedDimension.toLowerCase()}
-                </Typography>
-              </Box>
-            ) : (
-              <BarChart
-                dataset={chartData}
-                height={chartHeight}
-                margin={{ left: 0, right: isMobile ? 8 : 20, top: 20, bottom: 0 }}
-                yAxis={[
-                  {
-                    scaleType: "band",
-                    dataKey: "key",
-                    width: isMobile ? 96 : 140,
-                  },
-                ]}
-                xAxis={[
-                  {
-                    valueFormatter: (v: number) =>
-                      metric === "percentage" ? `${v}%` : v.toLocaleString(),
-                    ...(metric === "percentage" && { min: 0, max: 100 }),
-                  },
-                ]}
-                series={[
-                  {
-                    dataKey: "value",
-                    valueFormatter: (v: number | null) =>
-                      metric === "percentage" ? `${v?.toFixed(2)}%` : (v ?? 0).toLocaleString(),
-                  },
-                ]}
-                layout="horizontal"
-                colors={bluePalette}
-                grid={{ vertical: true }}
-              />
-            )}
-            {chartData.length > 0 && (
-              <Box sx={{ overflowX: "auto", mt: 2 }}>
-                <Box
-                  component="table"
-                  sx={{
-                    width: "100%",
-                    borderCollapse: "collapse",
-                    "& th, & td": {
-                      p: 1,
-                      textAlign: "left",
-                      borderBottom: 1,
-                      borderColor: "divider",
-                    },
-                  }}
-                >
-                  <caption>{formattedDimension} sensor usage</caption>
-                  <thead>
-                    <tr>
-                      <th>Type</th>
-                      <th>Installations</th>
-                      <th>% of reporting installations</th>
-                      <th>Sensors</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {sortedData.map((item) => (
-                      <tr key={item.key_name}>
-                        <th scope="row">{sensorCategoryLabel(item.key_name)}</th>
-                        <td>{item.installation_count.toLocaleString()}</td>
-                        <td>{item.percentage}%</td>
-                        <td>{item.count.toLocaleString()}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </Box>
-              </Box>
-            )}
-          </Box>
-        </Paper>
-      </Container>
+        )}
+      </Paper>
+      {chartData.length > 0 && (
+        <RankingTable
+          title={`${formattedDimension} sensor usage`}
+          showRank={false}
+          nameLabel="Type"
+          countLabel="Installations"
+          shareLabel="Share of sample"
+          secondaryCountLabel="Sensors"
+          rows={sortedData.map((item) => ({
+            id: item.key_name,
+            name: sensorCategoryLabel(item.key_name),
+            count: item.installation_count.toLocaleString(),
+            share: `${item.percentage}%`,
+            secondaryCount: item.count.toLocaleString(),
+          }))}
+        />
+      )}
     </>
   );
 };

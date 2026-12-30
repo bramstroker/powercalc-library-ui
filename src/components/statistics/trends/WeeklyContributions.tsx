@@ -1,8 +1,9 @@
-import { Typography, Box } from "@mui/material";
+import { Typography } from "@mui/material";
 import { useMemo } from "react";
 
 import { useLibrary } from "../../../context/LibraryContext";
 import { Grouping, TimeSeriesChart } from "../../shared/charts/TimeSeriesChart";
+import { DirectoryHeader } from "../../shared/directory/DirectoryHeader";
 import { PageBreadcrumbs } from "../../shared/PageBreadcrumbs";
 
 type WeekData = {
@@ -45,15 +46,10 @@ export const WeeklyContributions = () => {
           { label: "Weekly contributions" },
         ]}
       />
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h4" component="h1" gutterBottom>
-          Weekly contributions
-        </Typography>
-        <Typography variant="body1" gutterBottom>
-          Profiles in the current library, grouped by the week they were added.
-        </Typography>
-      </Box>
-
+      <DirectoryHeader
+        title="Weekly contributions"
+        summary="Profiles in the current library, grouped by the week they were added."
+      />
       {weeklyData.length > 0 ? (
         <TimeSeriesChart
           series={weeklyData}

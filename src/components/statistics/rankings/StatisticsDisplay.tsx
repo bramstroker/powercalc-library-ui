@@ -1,15 +1,6 @@
 import type { SelectChangeEvent } from "@mui/material";
-import {
-  Stack,
-  Typography,
-  Box,
-  Link,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-} from "@mui/material";
-import { useMemo, useState } from "react";
+import { Typography, Box, Link, FormControl, InputLabel, Select, MenuItem } from "@mui/material";
+import { useMemo } from "react";
 import { Link as RouterLink } from "react-router";
 
 import { useLibrary } from "../../../context/LibraryContext";
@@ -18,6 +9,7 @@ import { humanizeIdentifier } from "../../../utils/profilePresentation";
 import { authorPath, manufacturerPath } from "../../../utils/urlSlugs.mjs";
 import { GithubAvatar } from "../../contributor/GithubAvatar";
 import { ManufacturerLogo } from "../../manufacturer/logo/ManufacturerLogo";
+import { DirectoryHeader } from "../../shared/directory/DirectoryHeader";
 import { PageBreadcrumbs } from "../../shared/PageBreadcrumbs";
 import { RankingTable } from "../../shared/RankingTable";
 
@@ -67,7 +59,7 @@ type StatisticsDisplayProps = {
   totalItems: number;
   nameColumnLabel: string;
   filterQueryParam: string;
-  onResultsCountChange?: (count: number) => void;
+  onResultsCountChange: (count: number) => void;
   aggregationsCount: number;
   resultsCount: number;
 };
@@ -84,14 +76,8 @@ export const StatisticsDisplay = ({
   aggregationsCount,
   resultsCount,
 }: StatisticsDisplayProps) => {
-  const [count, setCount] = useState<number>(resultsCount);
-
   const handleCountChange = (event: SelectChangeEvent<number>) => {
-    const newCount = event.target.value as number;
-    setCount(newCount);
-    if (onResultsCountChange) {
-      onResultsCountChange(newCount);
-    }
+    onResultsCountChange(Number(event.target.value));
   };
 
   return (
@@ -103,48 +89,41 @@ export const StatisticsDisplay = ({
           { label: breadcrumbLabel },
         ]}
       />
-      <Box
-        sx={{
-          display: "flex",
-          flexDirection: { xs: "column", sm: "row" },
-          justifyContent: "space-between",
-          alignItems: { xs: "flex-start", sm: "center" },
-          gap: 2,
-          mb: 2,
-        }}
-      >
-        <Stack>
-          <Typography variant="h4" component="h1" gutterBottom>
-            {title}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {plural(aggregationsCount, nameColumnLabel.toLowerCase())} ·{" "}
-            {plural(totalItems, "profile")} in the library
-          </Typography>
-          {note && (
-            <Typography variant="body2" color="text.secondary">
-              {note}
-            </Typography>
-          )}
-        </Stack>
-        <FormControl sx={{ minWidth: 120, flexShrink: 0 }}>
-          <InputLabel id="results-count-label">Show</InputLabel>
-          <Select
-            labelId="results-count-label"
-            value={count}
-            label="Show"
-            onChange={handleCountChange}
-          >
-            {Array.from({ length: 10 }, (_, i) => (i + 1) * 10)
-              .filter((value) => value <= aggregationsCount + 10)
-              .map((value) => (
-                <MenuItem key={value} value={value}>
-                  {value} results
-                </MenuItem>
-              ))}
-          </Select>
-        </FormControl>
-      </Box>
+      <DirectoryHeader
+        title={title}
+        summary={
+          <>
+            <span>
+              {plural(aggregationsCount, nameColumnLabel.toLowerCase())} ·{" "}
+              {plural(totalItems, "profile")} in the library
+            </span>
+            {note && (
+              <Typography component="span" variant="body2" sx={{ display: "block", mt: 0.5 }}>
+                {note}
+              </Typography>
+            )}
+          </>
+        }
+        actions={
+          <FormControl size="small" sx={{ minWidth: 140 }}>
+            <InputLabel id="results-count-label">Show</InputLabel>
+            <Select
+              labelId="results-count-label"
+              value={resultsCount}
+              label="Show"
+              onChange={handleCountChange}
+            >
+              {Array.from({ length: 10 }, (_, i) => (i + 1) * 10)
+                .filter((value) => value === 10 || value < aggregationsCount + 10)
+                .map((value) => (
+                  <MenuItem key={value} value={value}>
+                    {value} results
+                  </MenuItem>
+                ))}
+            </Select>
+          </FormControl>
+        }
+      />
 
       <RankingTable
         title={title}

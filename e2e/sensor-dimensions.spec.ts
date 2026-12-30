@@ -12,9 +12,7 @@ for (const width of [1280, 320]) {
 
     await expect(page.getByText(/can add up to more than 100%/)).toBeVisible();
     await expect(page.getByText("Top 8 of 10 categories.")).toBeVisible();
-    await expect(
-      page.getByText("Light: 900 installations · 22.5% of reporting installations"),
-    ).toBeVisible();
+    await expect(page.getByText("Light: 900 installations · 22.5%")).toBeVisible();
     await expect(page.getByText(/Humidifier:/)).toHaveCount(0);
     await expect(page.getByText(/^Media Player:/)).toBeVisible();
     await expect(page.getByText(/^User interface:/)).toBeVisible();
@@ -31,6 +29,17 @@ for (const width of [1280, 320]) {
     await expect(table.getByRole("row")).toHaveCount(11);
     await expect(table.getByRole("rowheader", { name: "Humidifier" })).toBeVisible();
     await expect(table.getByRole("row").filter({ hasText: "Light" })).toContainText("22.5%");
+
+    await expect(table.getByRole("columnheader")).toHaveCount(width === 320 ? 3 : 4);
+    await expect(table.getByRole("row").nth(1).getByRole("cell").last()).toHaveText("2,700");
+    expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(
+      true,
+    );
+    await expect(
+      page
+        .getByRole("navigation", { name: "Breadcrumb" })
+        .getByRole("link", { name: "Sensor usage" }),
+    ).toHaveAttribute("href", "/analytics/sensor-dimensions?metric=percentage");
 
     await page.getByRole("combobox", { name: "Metric" }).click();
     await page.getByRole("option", { name: "Sensors", exact: true }).click();
