@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -88,9 +89,34 @@ describe("Manufacturer", () => {
     expect(screen.getByLabelText("3 profiles")).toBeInTheDocument();
     expect(screen.getByLabelText("49 known installs")).toBeInTheDocument();
     expect(screen.getByLabelText("2 device types")).toBeInTheDocument();
-    expect(
-      screen.getByText(/3 Linkind power profiles for lights and smart switches/),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/3 Linkind power profiles/)).toHaveTextContent(
+      "3 Linkind power profiles for lights and smart switches",
+    );
+  });
+
+  it("links each covered device type once in the static introduction", () => {
+    const page = document.createElement("div");
+    page.innerHTML = renderToStaticMarkup(
+      <MemoryRouter>
+        <Manufacturer manufacturer={linkind} profiles={profiles.slice(0, 3)} />
+      </MemoryRouter>,
+    );
+    const links = [...page.querySelectorAll('p a[href^="/device-types/"]')];
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["lights", "/device-types/light"],
+      ["smart switches", "/device-types/smart-switch"],
+    ]);
+  });
+
+  it("keeps a broad range compact with a single link to the device directory", () => {
+    renderPage(
+      "linkind",
+      ["smart_switch", "light", "network", "camera"].map((type) => profile(linkind, type, type)),
+    );
+    expect(screen.getByRole("link", { name: "device types" })).toHaveAttribute(
+      "href",
+      "/device-types",
+    );
   });
 
   it("renders the measurement summary and a crawlable related comparison", () => {
@@ -114,6 +140,10 @@ describe("Manufacturer", () => {
 
     expect(screen.queryByRole("button", { name: /Discovery aliases/ })).not.toBeInTheDocument();
     expect(screen.getByLabelText("1 profile")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "lights" })).toHaveAttribute(
+      "href",
+      "/device-types/light",
+    );
     expect(screen.getByText("1 profile across 1 device type")).toBeInTheDocument();
   });
 

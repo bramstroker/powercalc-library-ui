@@ -9,6 +9,7 @@ import type { ComparisonData } from "../../route-modules/comparison";
 import { annualKwh, median, type ComparisonGroup } from "../../utils/energy";
 import { createProfileMatcher } from "../../utils/libraryFiltering";
 import { connectivityLabel, humanizeIdentifier } from "../../utils/profilePresentation";
+import { deviceTypePath } from "../../utils/urlSlugs.mjs";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
 import { PriceField } from "../shared/PriceField";
 
@@ -46,6 +47,7 @@ export const DeviceComparison = ({
   const network = group === "network-devices";
   const switches = group === "shelly";
   const powerLabel = network ? "Fixed power" : plugs || switches ? "Off" : "Standby";
+  const deviceType = devices[0]?.deviceType;
   const lights = devices.some((device) => device.deviceType === "light");
   const showForm = group === "philips-hue" || network;
   const radioComparison = group === "zigbee-vs-wifi" || group === "wifi-vs-zigbee-bulbs";
@@ -159,9 +161,9 @@ export const DeviceComparison = ({
             →
           </Link>
         ))}
-        {network && (
-          <Link component={RouterLink} to="/device-types/network">
-            All network profiles →
+        {deviceType && devices.every((device) => device.deviceType === deviceType) && (
+          <Link component={RouterLink} to={deviceTypePath(deviceType)}>
+            All {vacuums ? "robot vacuum" : humanizeIdentifier(deviceType).toLowerCase()} profiles →
           </Link>
         )}
       </Stack>

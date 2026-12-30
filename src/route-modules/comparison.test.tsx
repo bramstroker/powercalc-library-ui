@@ -158,6 +158,29 @@ describe("comparison landing pages", () => {
     expect(table.getByText("17.52 kWh")).toBeVisible();
   });
 
+  it.each([
+    ["smart-bulbs", bulb, "light", "light"],
+    ["shelly", shelly, "smart switch", "smart-switch"],
+    ["sonos-speakers", sonos, "smart speaker", "smart-speaker"],
+    ["network-devices", router, "network", "network"],
+  ] as const)(
+    "links from %s to all profiles of the device type",
+    async (group, item, label, slug) => {
+      const data = await load(group, [item]);
+      render(
+        <MemoryRouter>
+          <CurrencyProvider>
+            <DeviceComparison {...data} />
+          </CurrencyProvider>
+        </MemoryRouter>,
+      );
+      expect(screen.getByRole("link", { name: `All ${label} profiles →` })).toHaveAttribute(
+        "href",
+        `/device-types/${slug}`,
+      );
+    },
+  );
+
   it("does not promote missing measurements or extrapolate from a single sample", async () => {
     expect((await load("shelly", [shelly])).summary).toBeNull();
     const data = await load("sonos-speakers", []);

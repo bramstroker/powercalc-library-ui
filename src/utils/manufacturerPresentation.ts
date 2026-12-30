@@ -1,7 +1,7 @@
 import type { Manufacturer, ProfileSummary } from "../types/PowerProfile";
 
 import { humanizeIdentifier } from "./profilePresentation";
-import { slugifyPathSegment } from "./urlSlugs.mjs";
+import { deviceTypePath, slugifyPathSegment } from "./urlSlugs.mjs";
 
 const listFormat = new Intl.ListFormat("en-US", { style: "long", type: "conjunction" });
 
@@ -17,31 +17,58 @@ const deviceTypeCoverageLabel = (deviceType: string) => {
   return `${label}s`;
 };
 
-export const manufacturerLibraryIntroduction = (
+export type IntroductionPart = string | { label: string; to: string };
+
+const categoryLink = (deviceType: string) => ({
+  label: deviceTypeCoverageLabel(deviceType),
+  to: deviceTypePath(deviceType),
+});
+
+// Keep the visible introduction and the plain-text metadata in sync.
+export const manufacturerIntroductionParts = (
   manufacturer: Manufacturer,
   profiles: ProfileSummary[],
-) => {
+): IntroductionPart[] => {
   const brand = manufacturer.fullName;
-  if (!profiles.length) return `No power profiles for ${brand} have been contributed yet.`;
+  if (!profiles.length) return [`No power profiles for ${brand} have been contributed yet.`];
   if (profiles.length === 1) {
-    const { modelId } = profiles[0];
+    const { modelId, deviceType } = profiles[0];
     const includesBrand = `${slugifyPathSegment(modelId)}-`.startsWith(
       `${slugifyPathSegment(brand)}-`,
     );
     const product = includesBrand ? modelId : `${brand} ${modelId}`;
-    return `Find the ${product} power profile to estimate energy use in Home Assistant.`;
+    return [
+      `Find the ${product} power profile or browse all `,
+      categoryLink(deviceType),
+      " to estimate energy use in Home Assistant.",
+    ];
   }
 
-  const deviceTypes = [
-    ...new Set(profiles.map((profile) => deviceTypeCoverageLabel(profile.deviceType))),
-  ].sort((a, b) => a.localeCompare(b));
-  const coverage =
+  const deviceTypes = [...new Set(profiles.map((profile) => profile.deviceType))].sort();
+  const coverage: IntroductionPart[] =
     deviceTypes.length > 3
-      ? `across ${deviceTypes.length} device types`
-      : `for ${listFormat.format(deviceTypes)}`;
+      ? [`across ${deviceTypes.length} `, { label: "device types", to: "/device-types" }]
+      : [
+          "for ",
+          ...listFormat
+            .formatToParts(deviceTypes)
+            .map(({ type, value }) => (type === "element" ? categoryLink(value) : value)),
+        ];
 
-  return `Explore ${profiles.length} ${brand} power profiles ${coverage} to estimate energy use in Home Assistant.`;
+  return [
+    `Explore ${profiles.length} ${brand} power profiles `,
+    ...coverage,
+    " to estimate energy use in Home Assistant.",
+  ];
 };
+
+export const manufacturerLibraryIntroduction = (
+  manufacturer: Manufacturer,
+  profiles: ProfileSummary[],
+) =>
+  manufacturerIntroductionParts(manufacturer, profiles)
+    .map((part) => (typeof part === "string" ? part : part.label))
+    .join("");
 
 export const manufacturerPageTitle = (manufacturer: Manufacturer, profiles: ProfileSummary[]) => {
   // Use familiar retail names where the actual collection covers those product lines.
