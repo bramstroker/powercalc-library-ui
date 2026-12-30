@@ -73,7 +73,7 @@ test("keeps the first columns in place when the HTML arrives in chunks", async (
   const explore = html.indexOf('id="explore-button"');
   const cuts: [string, number][] = [
     ['form[role="search"]', html.indexOf("<input", html.indexOf('role="search"'))],
-    ["#explore-button", html.indexOf("</svg>", explore) + "</svg>".length],
+    ["#explore-button .MuiButton-startIcon", html.indexOf("</svg>", explore) + "</svg>".length],
     ["#explore-button", html.indexOf("</button>", explore) + "</button>".length],
     [".pc-title h1", html.indexOf('data-testid="profile-setup"')],
     [".pc-year", html.indexOf("<label", html.indexOf('class="pc-facts"'))],
