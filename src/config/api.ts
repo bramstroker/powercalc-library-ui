@@ -13,6 +13,7 @@ export const API_ENDPOINTS = {
   DOWNLOAD: `${API_BASE_URL}/download`,
   ANALYTICS_SENSORS: `${API_BASE_URL}/analytics/sensors`,
   ANALYTICS_SUMMARY: `${API_BASE_URL}/analytics/summary`,
+  ANALYTICS_MISSING_PROFILES: `${API_BASE_URL}/analytics/missing-profiles`,
   ANALYTICS_PROFILES: `${API_BASE_URL}/analytics/profiles`,
   ANALYTICS_VERSIONS: `${API_BASE_URL}/analytics/versions`,
   ANALYTICS_COUNTRIES: `${API_BASE_URL}/analytics/countries`,

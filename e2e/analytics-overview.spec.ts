@@ -198,3 +198,55 @@ test("keeps country totals and shares visible on narrow phones", async ({ page }
   await page.keyboard.press("Escape");
   await expect(table).toBeHidden();
 });
+
+test("shows missing models separately and filters by manufacturer", async ({ page }) => {
+  await page.route("**/analytics/missing-profiles", (route) =>
+    route.fulfill({
+      json: [
+        { manufacturer: "signify", model: "lamp-1", count: 15, installation_count: 9 },
+        { manufacturer: "acme", model: "lamp-2", count: 20, installation_count: 5 },
+      ],
+    }),
+  );
+  await page.goto("/analytics/profiles");
+  await page.getByRole("link", { name: "Missing profiles" }).click();
+  const table = page.getByRole("table", { name: "Missing profiles" });
+  await expect(table.getByRole("row").nth(1)).toContainText("Signify");
+  await expect(table.getByRole("row").nth(1).getByRole("cell")).toHaveText(["9", "15"]);
+  await expect(table.getByRole("link")).toHaveCount(0);
+  await page.setViewportSize({ width: 360, height: 740 });
+  const search = page.getByRole("searchbox");
+  await search.fill("ACME");
+  await expect(table.getByRole("row")).toHaveCount(2);
+  await expect(table).toContainText("lamp-2");
+  await search.fill("unknown");
+  await expect(table).toContainText("No models match");
+  await page.getByRole("link", { name: "Profile usage" }).click();
+  await expect(page.getByRole("list", { name: "Profile usage" })).toBeVisible();
+});
+
+test("shows the reporting threshold on an empty missing profile report", async ({ page }) => {
+  await page.route("**/analytics/missing-profiles", (route) => route.fulfill({ json: [] }));
+  await page.goto("/analytics/profiles?view=missing");
+  await expect(page.getByText(/No unmatched model has reached five/)).toBeVisible();
+});
+
+test("keeps the missing profile view when paging and resets the page when searching", async ({
+  page,
+}) => {
+  const rows = Array.from({ length: 26 }, (_, index) => ({
+    manufacturer: "acme",
+    model: "lamp-" + index,
+    count: 40,
+    installation_count: 35 - index,
+  }));
+  await page.route("**/analytics/missing-profiles", (route) => route.fulfill({ json: rows }));
+  await page.goto("/analytics/profiles?view=missing");
+  const table = page.getByRole("table", { name: "Missing profiles" });
+  await page.getByRole("button", { name: "Go to next page" }).click();
+  await expect(table).toContainText("lamp-25");
+  await expect(page).toHaveURL(/view=missing&page=2/);
+  await page.getByRole("searchbox").fill("lamp-0");
+  await expect(table).toContainText("lamp-0");
+  await expect(page).toHaveURL(/profiles\?view=missing$/);
+});

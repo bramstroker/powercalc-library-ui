@@ -24,7 +24,7 @@ const reports = [
   },
   {
     title: "Profile usage",
-    description: "Which profiles do installations use most?",
+    description: "Explore popular profiles and models without a matching profile.",
     path: "/analytics/profiles",
     icon: TableChartIcon,
   },

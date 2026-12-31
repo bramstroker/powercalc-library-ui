@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { API_ENDPOINTS } from "../config/api";
 
-import { fetchProfile, fetchSummary, fetchTimeseries } from "./analytics.api";
+import { fetchMissingProfiles, fetchProfile, fetchSummary, fetchTimeseries } from "./analytics.api";
 
 const jsonResponse = (body: unknown) =>
   ({ ok: true, json: () => Promise.resolve(body) }) as Response;
@@ -14,6 +14,17 @@ describe("analytics api", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("loads missing profiles independently of usage counts", async () => {
+    const rows = [{ manufacturer: "acme", model: "lamp", count: 10, installation_count: 7 }];
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(rows));
+    await expect(fetchMissingProfiles()).resolves.toEqual(rows);
+    expect(fetch).toHaveBeenCalledWith(API_ENDPOINTS.ANALYTICS_MISSING_PROFILES, {
+      signal: expect.any(AbortSignal),
+    });
+    vi.mocked(fetch).mockResolvedValueOnce({ ok: false } as Response);
+    await expect(fetchMissingProfiles()).rejects.toThrow("Failed to fetch missing profiles");
   });
 
   it("fetches the summary", async () => {
