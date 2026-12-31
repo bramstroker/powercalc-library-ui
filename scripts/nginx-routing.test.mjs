@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -73,6 +73,10 @@ test(
       await writeFile(join(root, canonical, "index.html"), "<h1>Shelly Plus Plug S</h1>");
       const llms = await readFile(new URL("../public/llms.txt", import.meta.url), "utf8");
       await writeFile(join(root, "llms.txt"), llms);
+      await writeFile(join(root, "index.html"), "Home");
+      await mkdir(join(root, ".well-known"));
+      const catalogPath = "/.well-known/api-catalog";
+      await copyFile(new URL("../public" + catalogPath, import.meta.url), join(root, catalogPath));
       await mkdir(join(root, "datasets"));
       await writeFile(join(root, "datasets/example.csv"), "model,watts");
       await mkdir(join(root, "integrations"));
@@ -170,6 +174,34 @@ test(
       assert.equal(await guide.text(), llms);
       assert.ok(llms.includes("https://library.powercalc.nl/developers"));
       assert.ok(llms.includes("https://api.powercalc.nl/openapi.json"));
+      const catalogUrl = "https://library.powercalc.nl" + catalogPath;
+      const catalogLink = `<${catalogUrl}>; rel="api-catalog"; type="application/linkset+json"`;
+      const homepage = await fetch(base, { redirect: "manual" });
+      assert.equal(homepage.status, 200);
+      assert.ok(homepage.headers.get("link").includes(catalogLink));
+      const catalog = await fetch(base + catalogPath, { redirect: "manual" });
+      assert.equal(catalog.status, 200);
+      assert.equal(
+        catalog.headers.get("content-type"),
+        'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"',
+      );
+      assert.equal(catalog.headers.get("x-content-type-options"), "nosniff");
+      const { linkset } = await catalog.json();
+      const api = "https://api.powercalc.nl/";
+      assert.equal(linkset.find(({ anchor }) => anchor === catalogUrl).item[0].href, api);
+      const service = linkset.find(({ anchor }) => anchor === api);
+      for (const [rel, href] of [
+        ["service-desc", api + "openapi.json"],
+        ["service-doc", "https://library.powercalc.nl/developers"],
+      ]) {
+        assert.ok(service[rel].some((link) => link.href === href));
+        assert.ok(homepage.headers.get("link").includes(`<${href}>; rel="${rel}"`));
+      }
+      const head = await fetch(base + catalogPath, { method: "HEAD", redirect: "manual" });
+      assert.equal(head.status, 200);
+      assert.ok(head.headers.get("link").includes(catalogLink));
+      await rm(join(root, catalogPath));
+      assert.equal((await fetch(base + catalogPath)).status, 404);
       const csv = await fetch(`${base}/datasets/example.csv`);
       assert.equal(csv.status, 200);
       assert.match(csv.headers.get("content-type"), /^text\/csv/);
