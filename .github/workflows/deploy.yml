@@ -166,6 +166,21 @@ jobs:
           cd ${{ secrets.REMOTE_SERVER_PATH }}
           export IMAGE_TAG=${{ env.IMAGE_TAG }}
           docker compose -f docker-compose.next.yml --profile render pull
+
+          # Old tabs and delayed crawls can still request chunks from the outgoing build.
+          # Stage beside the archive so replacing a shared hash is atomic. Start its TTL
+          # at retirement (tar -m), even if the outgoing build ran for more than a week.
+          mkdir -p retained-assets
+          current=$(docker compose -f docker-compose.next.yml ps -q library_ui)
+          if [ -n "$current" ]; then
+            staging=$(mktemp -d .asset-export.XXXXXX)
+            trap 'rm -rf "$staging"' EXIT
+            docker exec "$current" sh -ec 'cd /usr/share/nginx/html/assets && tar -cf - -- *-*.js' > "$staging/chunks.tar"
+            tar -xmf "$staging/chunks.tar" -C "$staging"
+            mv -f "$staging"/*-*.js retained-assets/
+          fi
+          find retained-assets -maxdepth 1 -type f -name '*-*.js' -mmin +10080 -delete
+
           docker compose -f docker-compose.next.yml up -d
           mv docker-compose.next.yml docker-compose.yml
           touch .env

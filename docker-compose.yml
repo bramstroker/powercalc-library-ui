@@ -4,6 +4,8 @@ services:
     restart: unless-stopped
     ports:
       - "3001:80"
+    volumes:
+      - ./retained-assets:/srv/retained/assets:ro
 
   # Deliberately behind a profile: `up` never starts it. The content refresh runs
   # `docker compose run --rm renderer`, which writes the regenerated documents into ./documents for
