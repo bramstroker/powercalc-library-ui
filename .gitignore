@@ -35,3 +35,4 @@ yarn-error.log*
 
 # Written by `docker compose run --rm renderer`
 /documents
+/retained-assets

@@ -35,6 +35,20 @@ const newestDate = (dates) => dates.filter(Boolean).sort().at(-1);
 const escapeNginxString = (value) =>
   String(value).replaceAll("\\", "\\\\").replaceAll("$", "\\$").replaceAll('"', '\\"');
 
+// homeassistant-powercalc e47f7274c moved these profiles between manufacturers.
+// The API's legacy_ids only cover renames within a manufacturer.
+const movedTuyaProfiles = [
+  ["ANTELA-9W-RGB+CCT", "antela", "ANTELA-9W-RGB+CCT"],
+  ["CK-BL702-AL-01", "ewelink", "EZ-E14"],
+  ["FLSP10A", "forever light", "FLSP10A"],
+  ["8jz6rasdn7xct1oq", "hifree", "T21"],
+  ["KAGS14RGBCTW", "kobi", "KAGS14RGBCTW"],
+  ["CS3S", "lsc", "3004154"],
+  ["SUNCO-5W_I2C_RGBCW", "sunco", "G25_S-5W-27K_5K-1PK"],
+  ["SYS-C24W-CW", "sylstar", "SL-CL-24"],
+  ["SL20", "treatlife", "SL20"],
+];
+
 export const collectLegacyRedirects = (library) => {
   const redirects = new Map();
   const canonicalProfiles = new Set(
@@ -48,6 +62,16 @@ export const collectLegacyRedirects = (library) => {
   const add = (legacyPath, canonicalPath) => {
     if (legacyPath !== decodeURI(canonicalPath)) redirects.set(legacyPath, canonicalPath);
   };
+
+  for (const [oldId, manufacturer, model] of movedTuyaProfiles) {
+    const target = profilePath(manufacturer, model);
+    const source = profilePath("tuya", oldId);
+    if (!canonicalProfiles.has(target) || canonicalProfiles.has(source)) continue;
+    add(source, target);
+    add(`/profiles/tuya/${oldId}`, target);
+    // Both '+' and its space-decoded form occur in indexed Antela URLs.
+    if (oldId.includes("+")) add(`/profiles/tuya/${oldId.replaceAll("+", " ")}`, target);
+  }
 
   for (const manufacturer of library.manufacturers ?? []) {
     const canonicalManufacturerPath = manufacturerPath(manufacturer.dir_name);

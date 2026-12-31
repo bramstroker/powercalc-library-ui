@@ -210,6 +210,9 @@ for the document, sitemap and social card stages. A failed stage stops publicati
 Direct page requests only serve published HTML; unknown and removed entities return HTTP 404.
 New profiles become directly accessible after the next successful content refresh. Previous model
 IDs supplied as `legacy_ids` redirect permanently to the current profile, preserving query strings.
+For Tuya profiles that moved to another manufacturer, `scripts/generate-sitemap.mjs` also maps
+the old model IDs and slugs. A redirect is only generated if the destination still exists and
+the original URL has not been reused.
 Each refresh installs and validates the generated redirect map and gracefully reloads Nginx.
 Changed or removed redirects are included in the CDN purge; their acknowledgement is retained
 alongside the content manifest so failed purges can be retried.
@@ -244,3 +247,8 @@ only the layers it does not have yet. The deployed tag is recorded as `IMAGE_TAG
 `.env`, which is what keeps the hourly `renderer` in lockstep with the serving container. The five
 newest builds stay on the server; to roll back, point `IMAGE_TAG` at an earlier SHA and run
 `docker compose up -d`.
+
+Before replacing the running container, the deployment saves its hashed JavaScript files
+in `retained-assets/` on the host. Nginx serves the current build first and uses this read-only
+archive for older tabs and crawlers. Each deployment removes files retired more than seven days
+ago. Missing assets return HTTP 404 with `no-store` for browsers and Cloudflare.

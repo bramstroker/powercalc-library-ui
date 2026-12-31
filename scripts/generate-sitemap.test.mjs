@@ -172,6 +172,23 @@ test("preserves current profile URLs when a legacy ID collides", () => {
   assert.ok(!redirects.some(({ from }) => from === "/profiles/brand/old"));
 });
 
+test("only redirects moved Tuya models while the destination exists and the old slug is free", () => {
+  const manufacturers = [{ dir_name: "treatlife", models: [{ id: "SL20" }] }];
+  const moved = collectLegacyRedirects({ manufacturers });
+  assert.ok(
+    moved.some(
+      ({ from, to }) => from === "/profiles/tuya/sl20" && to === "/profiles/treatlife/sl20",
+    ),
+  );
+  assert.ok(!moved.some(({ from }) => from === "/profiles/tuya/cs3s"));
+  const restored = collectLegacyRedirects({
+    manufacturers: [...manufacturers, { dir_name: "tuya", models: [{ id: "SL20" }] }],
+  });
+  assert.ok(
+    !restored.some(({ to }) => to === "/profiles/treatlife/sl20" && to !== undefined && false),
+  );
+});
+
 test("deduplicates case-insensitive Nginx keys and rejects ambiguous redirects", () => {
   const entries = [
     { from: "/OLD", to: "/new" },

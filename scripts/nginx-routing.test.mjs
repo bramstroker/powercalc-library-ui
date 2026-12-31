@@ -21,6 +21,29 @@ const pages = [
 const nginx = process.env.NGINX_BIN ?? "nginx";
 const available = spawnSync(nginx, ["-v"]).status === 0;
 
+// Manufacturer, current model ID, canonical slug and historic Tuya paths seen by Google.
+const tuyaMoves = [
+  [
+    "antela",
+    "ANTELA-9W-RGB+CCT",
+    "antela/antela-9w-rgb-cct",
+    ["ANTELA-9W-RGB+CCT", "ANTELA-9W-RGB%2BCCT", "ANTELA-9W-RGB%20CCT", "antela-9w-rgb-cct"],
+  ],
+  ["ewelink", "EZ-E14", "ewelink/ez-e14", ["CK-BL702-AL-01", "ck-bl702-al-01"]],
+  ["forever light", "FLSP10A", "forever-light/flsp10a", ["FLSP10A", "flsp10a"]],
+  ["hifree", "T21", "hifree/t21", ["8jz6rasdn7xct1oq"]],
+  ["kobi", "KAGS14RGBCTW", "kobi/kags14rgbctw", ["KAGS14RGBCTW", "kags14rgbctw"]],
+  ["lsc", "3004154", "lsc/3004154", ["CS3S", "cs3s"]],
+  [
+    "sunco",
+    "G25_S-5W-27K_5K-1PK",
+    "sunco/g25-s-5w-27k-5k-1pk",
+    ["SUNCO-5W_I2C_RGBCW", "sunco-5w-i2c-rgbcw"],
+  ],
+  ["sylstar", "SL-CL-24", "sylstar/sl-cl-24", ["sys-c24w-cw"]],
+  ["treatlife", "SL20", "treatlife/sl20", ["SL20", "sl20"]],
+];
+
 test(
   "Nginx serves canonical HTML, redirects legacy IDs and returns real 404s",
   { skip: !available && "Install nginx to run the HTTP routing integration test" },
@@ -35,6 +58,16 @@ test(
       const port = portServer.address().port;
       await new Promise((resolve) => portServer.close(resolve));
       const root = join(directory, "html");
+      const retained = join(directory, "retained");
+      await mkdir(join(root, "assets"), { recursive: true });
+      await mkdir(join(retained, "assets"), { recursive: true });
+      await writeFile(join(root, "assets/current-12345678.js"), "current");
+      await writeFile(join(retained, "assets/current-12345678.js"), "shadow");
+      await writeFile(join(retained, "assets/previous-12345678.js"), "previous");
+      for (const [, id, target] of tuyaMoves) {
+        await mkdir(join(root, "profiles", target), { recursive: true });
+        await writeFile(join(root, "profiles", target, "index.html"), id);
+      }
       const canonical = "/profiles/shelly/snpl-00112eu";
       await mkdir(join(root, canonical), { recursive: true });
       await writeFile(join(root, canonical, "index.html"), "<h1>Shelly Plus Plug S</h1>");
@@ -59,6 +92,7 @@ test(
         renderNginxRedirectMap(
           collectLegacyRedirects({
             manufacturers: [
+              ...tuyaMoves.map(([dir_name, id]) => ({ dir_name, models: [{ id }] })),
               {
                 dir_name: "shelly",
                 models: [{ id: "SNPL-00112EU", legacy_ids: ["Shelly Plus Plug S"] }],
@@ -71,11 +105,12 @@ test(
       const siteConfig = (await readFile(new URL("../etc/nginx.conf", import.meta.url), "utf8"))
         .replace("listen 80;", `listen 127.0.0.1:${port};`)
         .replaceAll("/usr/share/nginx/html", root)
+        .replaceAll("/srv/retained", retained)
         .replaceAll("/etc/nginx/security-headers.conf", securityPath);
       const config = join(directory, "nginx.conf");
       await writeFile(
         config,
-        `pid ${directory}/nginx.pid;\nerror_log ${directory}/error.log;\nevents {}\nhttp { access_log off; include ${mapPath}; ${siteConfig} }`,
+        `pid ${directory}/nginx.pid;\nerror_log ${directory}/error.log;\nevents {}\nhttp { types { application/javascript js; } access_log off; include ${mapPath}; ${siteConfig} }`,
       );
       const args = ["-p", directory, "-c", config];
       const validation = spawnSync(nginx, [...args, "-t"], { encoding: "utf8" });
@@ -96,6 +131,39 @@ test(
         await new Promise((resolve) => setTimeout(resolve, 20));
       }
       assert.ok(ready, "Nginx did not start");
+      for (const name of ["current", "previous"]) {
+        const response = await fetch(`${base}/assets/${name}-12345678.js`);
+        assert.equal(response.status, 200);
+        assert.match(response.headers.get("content-type"), /javascript/);
+        assert.match(response.headers.get("cache-control"), /immutable/);
+        assert.equal(await response.text(), name);
+      }
+      for (const file of [
+        "unknown.js",
+        "avatars/unknown.webp",
+        "social-cards/unknown.png",
+        "brand/unknown.png",
+        "flags/unknown.svg",
+      ]) {
+        const response = await fetch(`${base}/assets/${file}`);
+        assert.equal(response.status, 404, file);
+        assert.equal(response.headers.get("cache-control"), "no-store");
+        assert.equal(response.headers.get("cloudflare-cdn-cache-control"), "no-store");
+        assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+      }
+      for (const [, id, target, variants] of tuyaMoves) {
+        for (const variant of variants) {
+          for (const suffix of ["", "/", "/index.html"]) {
+            const url = `${base}/profiles/tuya/${variant}${suffix}?tab=json`;
+            const response = await fetch(url, { redirect: "manual" });
+            assert.equal(response.status, 301, url);
+            assert.equal(response.headers.get("location"), `/profiles/${target}?tab=json`, url);
+          }
+        }
+        const page = await fetch(`${base}/profiles/${target}`, { redirect: "manual" });
+        assert.equal(page.status, 200, target);
+        assert.equal(await page.text(), id);
+      }
       const guide = await fetch(`${base}/llms.txt`, { redirect: "manual" });
       assert.equal(guide.status, 200);
       assert.match(guide.headers.get("content-type"), /^text\/plain/);
