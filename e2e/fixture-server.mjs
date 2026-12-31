@@ -9,7 +9,6 @@ import {
   profileStats,
   sensors,
   summary,
-  timeseries,
 } from "./fixtures/api.ts";
 
 const library =
@@ -41,14 +40,73 @@ const server = createServer((request, response) => {
     return response.end();
   }
 
-  const { pathname } = new URL(request.url, `http://${request.headers.host}`);
+  const { pathname, searchParams } = new URL(request.url, `http://${request.headers.host}`);
   if (pathname === "/health") return sendJson(response, { ok: true });
   if (pathname === "/library/changes") return sendJson(response, libraryChanges);
   if (pathname === "/library" || pathname === "/library/full") return sendJson(response, library);
   if (pathname === "/analytics/profiles") return sendJson(response, profileStats);
   if (pathname === "/analytics/summary") return sendJson(response, summary);
+  if (pathname === "/analytics/group-sizes")
+    return sendJson(response, [
+      { group_size: 1, count: 2 },
+      { group_size: 2, count: 3 },
+      { group_size: 5, count: 4 },
+      { group_size: 51, count: 1 },
+    ]);
+  if (pathname === "/analytics/languages")
+    return sendJson(response, [
+      { language_code: "en", installation_count: 150, percentage: 3.91 },
+      { language_code: "en-GB", installation_count: 20, percentage: 0.52 },
+      { language_code: "nl", installation_count: 100, percentage: 2.6 },
+    ]);
+  if (pathname === "/analytics/configuration-stats")
+    return sendJson(response, [
+      {
+        prop: "config_entry_count",
+        installation_count: 3750,
+        avg_value: 13.6,
+        p50_value: 7,
+        p90_value: 24,
+        p95_value: 43.5,
+      },
+      {
+        prop: "custom_profile_count",
+        installation_count: 3600,
+        avg_value: 0.01,
+        p50_value: 0,
+        p90_value: 0,
+        p95_value: 0,
+      },
+    ]);
+  if (pathname === "/analytics/flags")
+    return sendJson(response, [
+      {
+        flag: "measure_app",
+        true_installations: 960,
+        false_installations: 2400,
+        unknown_installations: 480,
+        total_installations: 3840,
+      },
+    ]);
   if (pathname === "/analytics/sensors") return sendJson(response, sensors);
-  if (pathname === "/analytics/timeseries") return sendJson(response, timeseries);
+  if (pathname === "/analytics/missing-profiles") return sendJson(response, []);
+  if (pathname === "/analytics/timeseries") {
+    const query = Object.fromEntries(searchParams);
+    const points = [];
+    for (
+      const date = new Date(query.from);
+      date <= new Date(query.to);
+      date.setUTCDate(date.getUTCDate() + 1)
+    ) {
+      const day = date.getUTCDate();
+      if (day !== 3)
+        points.push({
+          ts: date.toISOString().slice(0, 10),
+          value: query.metric === "sensors" ? day - 10 : day,
+        });
+    }
+    return sendJson(response, { query, series: [{ name: query.metric, points }] });
+  }
   if (pathname === "/analytics/versions") {
     return sendJson(response, { ha_versions: [], powercalc_versions: [] });
   }

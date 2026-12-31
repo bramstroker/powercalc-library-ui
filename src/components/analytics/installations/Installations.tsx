@@ -1,4 +1,4 @@
-import Grid from "@mui/material/Grid";
+import { FormControlLabel, Grid, Switch } from "@mui/material";
 import { useSuspenseQueries } from "@tanstack/react-query";
 import React from "react";
 
@@ -14,6 +14,10 @@ import { numberFormat } from "../../../utils/formatters";
 import { AnalyticsHeader } from "../AnalyticsHeader";
 import { InstallationMetrics } from "../InstallationMetrics";
 
+import { rankedVersions } from "./breakdowns";
+import { ConfigurationStats } from "./ConfigurationStats";
+import { FeatureUsage } from "./FeatureUsage";
+import { Languages } from "./Languages";
 import { MetricTrend } from "./MetricTrend";
 import { TopCountriesList } from "./TopCountriesList";
 import { VersionChart } from "./VersionChart";
@@ -39,7 +43,7 @@ const buildSparklineData = (
   if (!points.length) return [];
   const map = new Map<string, number>();
   for (const p of points) {
-    map.set(p.ts.slice(0, 10), p.value);
+    map.set(p.ts, p.value);
   }
 
   const result: SparkPoint[] = [];
@@ -71,10 +75,16 @@ export const Installations = ({ dates }: { dates: ReturnType<typeof analyticsDat
     ],
   });
 
-  const haVersions = React.useMemo(() => versionsData.ha_versions.slice(0, 10), [versionsData]);
-  const pcVersions = React.useMemo(
-    () => versionsData.powercalc_versions.slice(0, 10),
-    [versionsData],
+  const [patches, setPatches] = React.useState(false);
+  const haVersions = rankedVersions(
+    versionsData.ha_versions,
+    patches,
+    summaryData.sampled_installations,
+  );
+  const pcVersions = rankedVersions(
+    versionsData.powercalc_versions,
+    patches,
+    summaryData.sampled_installations,
   );
 
   const optinsSeries = React.useMemo(
@@ -102,7 +112,15 @@ export const Installations = ({ dates }: { dates: ReturnType<typeof analyticsDat
     <>
       <AnalyticsHeader
         title="Installation statistics"
-        description="The lines show daily opt-ins and net sensor changes over the last 30 complete days (UTC). Each version chart shows up to 10 releases."
+        description="The lines show daily opt-ins and net sensor changes over the last 30 complete days (UTC). Bars show the share of installations. Stable releases are grouped by minor version by default."
+        filterSection={
+          <FormControlLabel
+            control={
+              <Switch checked={patches} onChange={(event) => setPatches(event.target.checked)} />
+            }
+            label="Show patch versions"
+          />
+        }
         showSampleSize={false}
         breadcrumbItems={[
           { label: "Home", to: "/" },
@@ -132,15 +150,22 @@ export const Installations = ({ dates }: { dates: ReturnType<typeof analyticsDat
       />
       <Grid container spacing={{ xs: 1.5, sm: 2 }}>
         <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
-          <VersionChart title="Home Assistant versions" data={haVersions} color="#7986cb" />
+          <VersionChart title="Home Assistant versions" data={haVersions} />
         </Grid>
         <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
-          <VersionChart title="Powercalc versions" data={pcVersions} color="#f50057" />
+          <VersionChart title="Powercalc versions" data={pcVersions} />
         </Grid>
         <Grid size={{ xs: 12, lg: 4 }}>
           <TopCountriesList data={countriesData} limit={10} />
         </Grid>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Languages />
+        </Grid>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <FeatureUsage />
+        </Grid>
       </Grid>
+      <ConfigurationStats />
     </>
   );
 };

@@ -7,6 +7,8 @@ import { Link as RouterLink } from "react-router";
 import type { ProfileStats } from "../../api/analytics.api";
 import { profilePath } from "../../utils/urlSlugs.mjs";
 
+import { formatAverage, sensorsPerInstallation } from "./profileRanks";
+
 type Props = {
   rows: ProfileStats[];
   manufacturers: Record<string, string>;
@@ -20,7 +22,7 @@ export const ProfileStatsGrid = ({ rows, manufacturers }: Props) => {
         type: "string",
         headerName: "Manufacturer",
         flex: 1.5,
-        minWidth: 200,
+        minWidth: 150,
         valueFormatter: (value: string) => {
           return manufacturers[value] || value;
         },
@@ -30,7 +32,7 @@ export const ProfileStatsGrid = ({ rows, manufacturers }: Props) => {
         type: "string",
         headerName: "Model",
         flex: 1.5,
-        minWidth: 200,
+        minWidth: 150,
         renderCell: (params: GridRenderCellParams<ProfileStats, string>) => {
           return (
             <MuiLink
@@ -49,7 +51,7 @@ export const ProfileStatsGrid = ({ rows, manufacturers }: Props) => {
         headerName: "Sensors",
         description: "Powercalc sensors using this profile.",
         flex: 1.5,
-        minWidth: 200,
+        minWidth: 150,
       },
       {
         field: "installation_count",
@@ -57,7 +59,7 @@ export const ProfileStatsGrid = ({ rows, manufacturers }: Props) => {
         headerName: "Installations",
         description: "Reporting installations with at least one sensor using this profile.",
         flex: 1.5,
-        minWidth: 200,
+        minWidth: 150,
       },
       {
         field: "percentage",
@@ -65,13 +67,23 @@ export const ProfileStatsGrid = ({ rows, manufacturers }: Props) => {
         headerName: "Share of installations",
         description: "Percentage of reporting installations using this profile.",
         flex: 1.5,
-        minWidth: 200,
+        minWidth: 190,
         valueFormatter: (value?: number) => {
           if (value == null) {
             return "";
           }
           return `${value.toLocaleString()} %`;
         },
+      },
+      {
+        field: "average",
+        type: "number",
+        headerName: "Sensors / installation",
+        description: "Average for installations using this profile.",
+        flex: 1.5,
+        minWidth: 190,
+        valueGetter: (_, row) => sensorsPerInstallation(row),
+        valueFormatter: formatAverage,
       },
     ],
     [manufacturers],

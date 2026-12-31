@@ -89,11 +89,74 @@ test("a cached report rolls forward after hydration without changing a selected 
   page.on("pageerror", (error) => errors.push(error.message));
   await page.clock.setFixedTime(new Date("2028-05-31T00:01:00Z"));
   await page.goto("/analytics/time-series");
-  await expect(page.getByLabel("To", { exact: true })).toHaveValue("2028-05-31");
+  await expect(page.getByLabel("To", { exact: true })).toHaveValue("2028-05-30");
   const from = page.getByLabel("From", { exact: true });
   await expect(from).toHaveValue("2028-02-29");
   await expect(page.locator("footer")).toContainText("© 2028 Bram Gerritsen");
   await from.fill("2028-05-01");
   await expect(from).toHaveValue("2028-05-01");
   expect(errors).toEqual([]);
+});
+
+test("configuration cards only display API data in production", async ({ page }) => {
+  await page.goto("/analytics/installations?example=1");
+  await expect(page.getByRole("region", { name: "Configuration entries" })).toContainText(
+    "3,750 reporting installations",
+  );
+  await expect(page.getByText(/fictional/)).toHaveCount(0);
+});
+
+test("group sizes load after prerender without exposing development samples", async ({ page }) => {
+  await page.goto("/analytics/group-sizes?example=1&width=5");
+  await expect(page.getByRole("table", { name: "Group size distribution" })).toContainText("1–5");
+  await expect(page.getByRole("rowheader", { name: "51+", exact: true })).toBeVisible();
+  await expect(page.getByText(/fictional/)).toHaveCount(0);
+});
+
+test("keeps local discovery and health samples out of the production reports", async ({ page }) => {
+  for (const path of ["discovery", "sensor-health"]) {
+    await page.goto(`/analytics/${path}?example=1`);
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+    await expect(page.getByText(/data yet. Results will appear/)).toBeVisible();
+    await expect(page.getByText(/figures are fictional/)).toHaveCount(0);
+  }
+});
+
+test("updates empty outcome reports from the first live counts after hydration", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route(E2E_API_BASE_URL + "/analytics/sensors", (route) =>
+    route.fulfill({
+      json: [
+        ...sensors,
+        {
+          dimension: "by_sensor_state",
+          key_name: "available",
+          count: 4542,
+          installation_count: 7,
+          percentage: 0.18,
+        },
+        {
+          dimension: "by_discovery_entity",
+          key_name: "already_known",
+          count: 122,
+          installation_count: 5,
+          percentage: 0.13,
+        },
+      ],
+    }),
+  );
+  for (const [path, expected] of [
+    ["discovery", "122 candidates"],
+    ["sensor-health", "4,542 sensors"],
+  ]) {
+    const response = await page.goto("/analytics/" + path);
+    expect(await response!.text()).toContain("Results will appear");
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+    await expect(page.locator("main")).toContainText(expected);
+    await expect(page.getByText(/Results will appear/)).toHaveCount(0);
+    expect(errors, path).toEqual([]);
+  }
 });

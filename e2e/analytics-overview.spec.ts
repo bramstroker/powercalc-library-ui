@@ -20,6 +20,9 @@ test("exposes every usage dashboard from the analytics overview", async ({ page 
     "https://docs.powercalc.nl/misc/analytics/",
   );
   const dashboards = [
+    ["Discovery", "/analytics/discovery"],
+    ["Sensor health", "/analytics/sensor-health"],
+    ["Group sizes", "/analytics/group-sizes"],
     ["Sensor usage", "/analytics/sensor-dimensions"],
     ["Installation statistics", "/analytics/installations"],
     ["Profile usage", "/analytics/profiles"],
@@ -36,7 +39,7 @@ test("exposes every usage dashboard from the analytics overview", async ({ page 
   await page.getByRole("link", { name: /Usage over time/ }).click();
 
   await expect(page).toHaveURL("/analytics/time-series");
-  await expect(page.getByRole("heading", { name: "New installations over time" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Usage over time" })).toBeVisible();
   await page.getByRole("combobox", { name: "Metric" }).click();
   await page.getByRole("option", { name: "Net sensor change" }).click();
   await expect(page.getByText(/A negative value means fewer sensors were reported/)).toBeVisible();
@@ -187,7 +190,10 @@ test("keeps country totals and shares visible on narrow phones", async ({ page }
   // The client has a different country sample from the prerender fixture.
   await page.goto("/analytics");
   await page.getByRole("link", { name: "Installation statistics" }).click();
-  await page.getByRole("button", { name: "View all", exact: true }).click();
+  await page
+    .getByRole("region", { name: "Installations by country" })
+    .getByRole("button", { name: "View all" })
+    .click();
   const table = page.getByRole("table", { name: "Installations by country" });
   await expect(table.getByRole("columnheader")).toHaveCount(3);
   const first = table.getByRole("row").nth(1);
@@ -211,6 +217,8 @@ test("shows missing models separately and filters by manufacturer", async ({ pag
   await page.goto("/analytics/profiles");
   await page.getByRole("link", { name: "Missing profiles" }).click();
   const table = page.getByRole("table", { name: "Missing profiles" });
+  const missingRank = page.getByRole("list", { name: "Missing models by installations" });
+  await expect(missingRank.getByRole("listitem").first()).toContainText("Signify lamp-1");
   await expect(table.getByRole("row").nth(1)).toContainText("Signify");
   await expect(table.getByRole("row").nth(1).getByRole("cell")).toHaveText(["9", "15"]);
   await expect(table.getByRole("link")).toHaveCount(0);
@@ -248,5 +256,52 @@ test("keeps the missing profile view when paging and resets the page when search
   await expect(page).toHaveURL(/view=missing&page=2/);
   await page.getByRole("searchbox").fill("lamp-0");
   await expect(table).toContainText("lamp-0");
-  await expect(page).toHaveURL(/profiles\?view=missing$/);
+  await expect(page).toHaveURL(/profiles\?view=missing&q=lamp-0$/);
 });
+
+for (const width of [320, 1280]) {
+  test(`shares the profile ranking without excluding small profiles from search at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.route("**/analytics/profiles", (route) =>
+      route.request().resourceType() === "document"
+        ? route.continue()
+        : route.fulfill({
+            json: [
+              ...profileStats,
+              {
+                ...profileStats[0],
+                model: "Small",
+                count: 80,
+                installation_count: 10,
+                percentage: 0.26,
+              },
+              {
+                ...profileStats[0],
+                model: "Cluster",
+                count: 600,
+                installation_count: 100,
+                percentage: 2.6,
+              },
+            ],
+          }),
+    );
+    await page.goto("/analytics/profiles");
+    const top = page.getByRole("list", { name: /Top profiles by/ });
+    await expect(top.getByRole("link").first()).toHaveAttribute("href", "/profiles/signify/lca001");
+    await page.getByRole("combobox", { name: /Rank by/ }).click();
+    await page.getByRole("option", { name: "Sensors per installation" }).click();
+    await expect(top.getByRole("link").first()).toContainText("Cluster");
+    await expect(top.getByRole("listitem").first()).toContainText("6.00");
+    await page.getByRole("searchbox").fill("small");
+    await expect(page.getByRole("link", { name: "Small", exact: true })).toBeVisible();
+    await expect(top).not.toContainText("Small");
+    await page.getByRole("combobox", { name: /Minimum installations/ }).click();
+    await page.getByRole("option", { name: "10", exact: true }).click();
+    await expect(page).toHaveURL(/rank=average&min=10/);
+    await page.reload();
+    await expect(top.getByRole("link").first()).toContainText("Small");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}

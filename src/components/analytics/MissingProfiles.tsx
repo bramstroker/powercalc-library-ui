@@ -1,6 +1,5 @@
 import {
-  Alert,
-  Button,
+  Box,
   Table,
   TableBody,
   TableCell,
@@ -11,14 +10,18 @@ import {
   Typography,
 } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
 
 import { useLibraryPagination } from "../../hooks/useLibraryPagination";
+import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
 import { missingProfilesQuery } from "../../queries/analytics.query";
+
+import { RankedBars } from "./RankedBars";
+import { ReportError } from "./ReportError";
 
 export const MissingProfiles = ({ names }: { names: Record<string, string> }) => {
   const { data, isError, refetch } = useQuery(missingProfilesQuery());
-  const [search, setSearch] = useState("");
+  const { searchParams, updateSearchParams } = useUrlSearchParams();
+  const search = searchParams.get("q") ?? "";
   const term = search.trim().toLowerCase();
   const brand = (name: string) => (Object.hasOwn(names, name) ? names[name] : name);
   const rows = (data ?? []).filter(({ manufacturer, model }) =>
@@ -27,13 +30,12 @@ export const MissingProfiles = ({ names }: { names: Record<string, string> }) =>
   const { page, pageSize, setPagination } = useLibraryPagination(rows.length);
   const start = page * pageSize;
 
-  if (isError)
-    return (
-      <Alert severity="warning" action={<Button onClick={() => void refetch()}>Retry</Button>}>
-        Could not load missing profiles.
-      </Alert>
+  if (!data)
+    return isError ? (
+      <ReportError report="missing profiles" retry={() => void refetch()} />
+    ) : (
+      <Typography role="status">Loading missing profiles…</Typography>
     );
-  if (!data) return <Typography role="status">Loading missing profiles…</Typography>;
   if (!data.length)
     return (
       <Typography>No unmatched model has reached five reporting installations yet.</Typography>
@@ -41,6 +43,23 @@ export const MissingProfiles = ({ names }: { names: Record<string, string> }) =>
 
   return (
     <>
+      <Box sx={{ mb: 1 }}>
+        <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>
+          Most reported missing models
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          Ranked by reporting installations. One installation can report several models.
+        </Typography>
+        <RankedBars
+          title="Missing models by installations"
+          rows={data.slice(0, 10).map((item) => ({
+            id: item.manufacturer + ":" + item.model,
+            label: `${brand(item.manufacturer)} ${item.model}`,
+            value: item.installation_count,
+            formatted: item.installation_count.toLocaleString(),
+          }))}
+        />
+      </Box>
       <TextField
         label="Search manufacturer or model"
         size="small"
@@ -48,8 +67,7 @@ export const MissingProfiles = ({ names }: { names: Record<string, string> }) =>
         sx={{ my: 2, width: "100%", maxWidth: 400 }}
         value={search}
         onChange={(event) => {
-          setSearch(event.target.value);
-          if (page) setPagination({ page: 0, pageSize });
+          updateSearchParams({ q: event.target.value || null, page: null });
         }}
       />
       <Table

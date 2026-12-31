@@ -15,6 +15,23 @@ describe("TopCountriesList", () => {
     expect(screen.queryByRole("button", { name: "View all" })).not.toBeInTheDocument();
   });
 
+  it("only groups countries outside the top list into Other", () => {
+    render(
+      <TopCountriesList
+        data={[
+          { country_code: "de", installation_count: 21, percentage: 21 },
+          { country_code: "nl", installation_count: 60, percentage: 60 },
+          { country_code: "be", installation_count: 9, percentage: 9 },
+        ]}
+        limit={1}
+      />,
+    );
+    expect(
+      screen.getByRole("progressbar", { name: "Other share of installations" }),
+    ).toHaveAttribute("aria-valuenow", "30");
+    expect(screen.getByText("30")).toBeVisible();
+  });
+
   it("loads country flags lazily at low priority", () => {
     const data: CountryStats[] = [
       {

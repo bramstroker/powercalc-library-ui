@@ -6,6 +6,8 @@ import type { ProfileStats } from "../../api/analytics.api";
 import { useLibraryPagination } from "../../hooks/useLibraryPagination";
 import { profilePath } from "../../utils/urlSlugs.mjs";
 
+import { formatAverage, sensorsPerInstallation } from "./profileRanks";
+
 type Props = {
   rows: ProfileStats[];
   manufacturers: Record<string, string>;
@@ -32,6 +34,9 @@ export const ProfileStatsList = ({ rows, manufacturers }: Props) => {
                 {row.count.toLocaleString()} {row.count === 1 ? "sensor" : "sensors"} ·{" "}
                 {row.installation_count.toLocaleString()}{" "}
                 {row.installation_count === 1 ? "installation" : "installations"}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {formatAverage(sensorsPerInstallation(row))} sensors per installation
               </Typography>
             </Box>
             <Typography component="span" variant="subtitle2">

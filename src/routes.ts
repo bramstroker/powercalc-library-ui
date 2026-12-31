@@ -23,6 +23,9 @@ export default [
     route("analytics/sensor-dimensions/:dimension", "./route-modules/sensor-dimensions.tsx", {
       id: "sensor-dimension",
     }),
+    route("analytics/group-sizes", "./route-modules/group-sizes.tsx"),
+    route("analytics/discovery", "./route-modules/discovery.tsx"),
+    route("analytics/sensor-health", "./route-modules/sensor-health.tsx"),
     route("analytics/installations", "./route-modules/installations.tsx"),
     route("analytics/profiles", "./route-modules/analytics-profiles.tsx"),
     route("analytics/time-series", "./route-modules/time-series.tsx"),

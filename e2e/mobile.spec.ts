@@ -140,9 +140,7 @@ test("does not scroll sideways", async ({ page }) => {
 
 test("keeps time-series controls and charts within the phone viewport", async ({ page }) => {
   await page.goto("/analytics/time-series");
-  await expect(
-    page.getByRole("heading", { name: "New installations over time", level: 1 }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Usage over time", level: 1 })).toBeVisible();
 
   const layout = await page.evaluate(() => {
     const clientWidth = document.documentElement.clientWidth;
@@ -283,25 +281,29 @@ test("keeps every profile tab reachable", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
-test("shows readable sensor categories and counts below the chart", async ({ page }) => {
+test("pairs sensor labels and counts with the corresponding bar", async ({ page }) => {
   await page.goto("/analytics/sensor-dimensions");
-  const card = page.locator(".MuiPaper-root").filter({ hasText: "Source domain" }).first();
-  const chart = card.locator("svg").filter({ has: page.locator(".MuiBarChart-element") });
-  const counts = card.getByRole("list");
-  await expect(counts.getByText(/^Media Player:/)).toBeVisible();
-  const chartBox = await chart.boundingBox();
-  const countsBox = await counts.boundingBox();
-  expect(countsBox!.y).toBeGreaterThanOrEqual(chartBox!.y + chartBox!.height);
+  const card = page.getByRole("region", { name: "Source domain" });
+  const row = card.getByRole("listitem").filter({ hasText: "Media Player" });
+  await expect(row.getByText("760")).toBeVisible();
+  await expect(row.getByText("19.00%")).toBeVisible();
+  const bar = row.getByRole("progressbar");
+  await expect(bar).toHaveAttribute("aria-valuenow", "760");
+  await expect(bar).toHaveAttribute("aria-valuemax", "900");
+  const labelBox = await row.getByText("Media Player").boundingBox();
+  const barBox = await bar.boundingBox();
+  expect(barBox!.y).toBeGreaterThanOrEqual(labelBox!.y + labelBox!.height);
 });
 
-test("gives the detail bar chart room for its category labels", async ({ page }) => {
+test("keeps category labels and bars in the same detail table cell", async ({ page }) => {
   await page.goto("/analytics/sensor-dimensions/by_source_domain");
-
-  await expect(page.getByRole("heading", { name: "Source domain", level: 1 })).toBeVisible();
-
-  // Category names remain readable in the mobile chart.
-  await expect(page.locator("tspan", { hasText: /^Media Player$/ })).toBeVisible();
-  await expect(page.locator("tspan", { hasText: /^Binary Sensor$/ })).toBeVisible();
+  const table = page.getByRole("table", { name: "Source domain sensor usage" });
+  for (const name of ["Media Player", "Binary Sensor"]) {
+    const cell = table.getByRole("rowheader", { name });
+    await expect(cell).toBeVisible();
+    await expect(cell.getByRole("progressbar", { includeHidden: true })).toBeVisible();
+  }
+  expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
 });
 
 test("filters from the drawer and opens a profile", async ({ page }) => {
