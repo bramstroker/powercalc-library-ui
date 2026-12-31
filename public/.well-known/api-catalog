@@ -1,0 +1,18 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://library.powercalc.nl/.well-known/api-catalog",
+      "item": [{ "href": "https://api.powercalc.nl/", "title": "Powercalc API" }]
+    },
+    {
+      "anchor": "https://api.powercalc.nl/",
+      "service-desc": [
+        { "href": "https://api.powercalc.nl/openapi.json", "type": "application/json" }
+      ],
+      "service-doc": [
+        { "href": "https://api.powercalc.nl/docs", "type": "text/html" },
+        { "href": "https://library.powercalc.nl/developers", "type": "text/html" }
+      ]
+    }
+  ]
+}
