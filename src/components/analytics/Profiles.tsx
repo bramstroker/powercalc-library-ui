@@ -1,16 +1,23 @@
-import { Box, Button, Stack } from "@mui/material";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { lazy, Suspense, useState } from "react";
+import { Box, Button, Stack, TextField, Typography } from "@mui/material";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { Link } from "react-router";
 
 import { useHydratedSearchParams } from "../../hooks/useHydratedSearchParams";
 import { useViewport } from "../../hooks/useIsDesktop";
+import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
 import { analyticsProfilesQuery } from "../../queries/analytics.query";
+import { browseLibraryQuery } from "../../queries/library.query";
 
 import { AnalyticsHeader } from "./AnalyticsHeader";
 import { MissingProfiles } from "./MissingProfiles";
+import { ProfileRanking } from "./ProfileRanking";
+import type { ProfilePoint } from "./ProfileScatter";
 import { ProfileStatsList } from "./ProfileStatsList";
 
+const ProfileScatter = lazy(() =>
+  import("./ProfileScatter").then((module) => ({ default: module.ProfileScatter })),
+);
 const ProfileStatsGrid = lazy(() =>
   import("./ProfileStatsGrid").then((module) => ({ default: module.ProfileStatsGrid })),
 );
@@ -25,10 +32,100 @@ type Props = { names: Record<string, string> };
 
 const ProfileResults = ({ names, table }: Props & { table: boolean }) => {
   const { data } = useSuspenseQuery(analyticsProfilesQuery());
-  return table ? (
-    <ProfileStatsGrid rows={data} manufacturers={names} />
-  ) : (
-    <ProfileStatsList rows={data} manufacturers={names} />
+  const { searchParams, updateSearchParams } = useUrlSearchParams();
+  const [search, setSearch] = useState("");
+  const { data: library } = useQuery(browseLibraryQuery());
+  const points = useMemo(() => {
+    const types = new Map<string, string>();
+    for (const brand of library?.manufacturers ?? []) {
+      for (const model of brand.models ?? []) {
+        for (const id of [model.id, ...(model.legacy_ids ?? [])])
+          types.set(`${brand.dir_name}/${id}`, model.device_type);
+      }
+    }
+    return data.map((row) => ({
+      ...row,
+      brand: Object.hasOwn(names, row.manufacturer) ? names[row.manufacturer] : row.manufacturer,
+      deviceType: types.get(`${row.manufacturer}/${row.model}`) || "unknown",
+    }));
+  }, [library, names, data]);
+  const device = searchParams.get("type") ?? "";
+  const selected = points.find(
+    (row) =>
+      row.model === searchParams.get("model") &&
+      row.manufacturer === searchParams.get("manufacturer"),
+  );
+  const selectProfile = (row?: ProfilePoint) => {
+    setSearch("");
+    updateSearchParams({
+      manufacturer: row?.manufacturer ?? null,
+      model: row?.model ?? null,
+      page: null,
+    });
+  };
+  const subset = selected
+    ? [selected]
+    : device
+      ? points.filter((row) => row.deviceType === device)
+      : points;
+  const term = search.trim().toLowerCase();
+  const filtered = term
+    ? subset.filter(({ manufacturer, model }) =>
+        [manufacturer, Object.hasOwn(names, manufacturer) ? names[manufacturer] : "", model].some(
+          (value) => value.toLowerCase().includes(term),
+        ),
+      )
+    : subset;
+  if (!data.length) return <Typography>No profile usage data available.</Typography>;
+  return (
+    <>
+      <ProfileRanking rows={data} names={names} />
+      <Suspense
+        fallback={
+          <Box sx={{ minHeight: 400 }} role="status">
+            Loading profile chart…
+          </Box>
+        }
+      >
+        <ProfileScatter
+          rows={points}
+          selected={selected}
+          device={device}
+          onSelect={selectProfile}
+          onDevice={(type) => {
+            setSearch("");
+            updateSearchParams({ type: type || null, manufacturer: null, model: null, page: null });
+          }}
+        />
+      </Suspense>
+      <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1.5, mb: 2 }}>
+        <Typography component="h2" variant="h6" sx={{ mr: "auto" }}>
+          {selected || device ? "Filtered profiles" : "All profiles"} (
+          {filtered.length.toLocaleString()})
+        </Typography>
+        <TextField
+          type="search"
+          label="Search manufacturer or model"
+          size="small"
+          sx={{ width: { xs: "100%", sm: 320 } }}
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            if (selected || searchParams.has("page"))
+              updateSearchParams({ page: null, manufacturer: null, model: null });
+          }}
+        />
+      </Box>
+      {!filtered.length ? (
+        <Typography role="status">No profiles match your search.</Typography>
+      ) : table ? (
+        <Suspense fallback={loading}>
+          <ProfileStatsGrid rows={filtered} manufacturers={names} />
+        </Suspense>
+      ) : (
+        <ProfileStatsList rows={filtered} manufacturers={names} />
+      )}
+    </>
   );
 };
 

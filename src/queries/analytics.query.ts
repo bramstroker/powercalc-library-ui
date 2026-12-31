@@ -1,7 +1,11 @@
 import { queryOptions } from "@tanstack/react-query";
 
 import {
+  fetchConfigurationStats,
   fetchCountries,
+  fetchFlags,
+  fetchGroupSizes,
+  fetchLanguages,
   fetchMissingProfiles,
   fetchProfiles,
   fetchSensors,
@@ -19,6 +23,10 @@ export const analyticsQueryKeys = {
   summary: [...ANALYTICS_QUERY_ROOT, "summary"] as const,
   sensorDimensions: [...ANALYTICS_QUERY_ROOT, "sensor-dimensions"] as const,
   missingProfiles: [...ANALYTICS_QUERY_ROOT, "missing-profiles"] as const,
+  configurationStats: [...ANALYTICS_QUERY_ROOT, "configuration-stats"] as const,
+  groupSizes: [...ANALYTICS_QUERY_ROOT, "group-sizes"] as const,
+  languages: [...ANALYTICS_QUERY_ROOT, "languages"] as const,
+  flags: [...ANALYTICS_QUERY_ROOT, "flags"] as const,
   profiles: [...ANALYTICS_QUERY_ROOT, "profiles"] as const,
   versions: [...ANALYTICS_QUERY_ROOT, "versions"] as const,
   countries: [...ANALYTICS_QUERY_ROOT, "countries"] as const,
@@ -58,6 +66,22 @@ export const missingProfilesQuery = () =>
     queryKey: analyticsQueryKeys.missingProfiles,
     queryFn: fetchMissingProfiles,
   });
+
+export const configurationStatsQuery = () =>
+  queryOptions({
+    queryKey: analyticsQueryKeys.configurationStats,
+    queryFn: fetchConfigurationStats,
+    retry: false,
+  });
+
+export const groupSizesQuery = () =>
+  queryOptions({ queryKey: analyticsQueryKeys.groupSizes, queryFn: fetchGroupSizes, retry: false });
+
+export const languagesQuery = () =>
+  queryOptions({ queryKey: analyticsQueryKeys.languages, queryFn: fetchLanguages, retry: false });
+
+export const flagsQuery = () =>
+  queryOptions({ queryKey: analyticsQueryKeys.flags, queryFn: fetchFlags, retry: false });
 
 export const analyticsVersionsQuery = () =>
   queryOptions({

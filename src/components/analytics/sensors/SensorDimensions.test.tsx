@@ -12,12 +12,6 @@ vi.mock("@tanstack/react-query", () => ({
   useSuspenseQuery: vi.fn(),
 }));
 
-vi.mock("@mui/x-charts/BarChart", () => ({
-  BarChart: ({ dataset }: { dataset: { value: number }[] }) => (
-    <div data-testid="bar-chart">{dataset.map((item) => item.value).join(",")}</div>
-  ),
-}));
-
 vi.mock("../AnalyticsHeader", () => ({
   AnalyticsHeader: ({ filterSection }: { filterSection?: React.ReactNode }) => filterSection,
 }));
@@ -114,9 +108,14 @@ describe("SensorDimensions", () => {
     } as never);
     renderPage("/analytics/sensor-dimensions?metric=percentage");
 
-    expect(screen.getByTestId("bar-chart")).toHaveTextContent("80,70");
-    expect(screen.getByText(/Light: 8 installations · 80%/)).toBeVisible();
-    expect(screen.getByText(/Switch: 7 installations · 70%/)).toBeVisible();
+    const light = screen.getByRole("progressbar", { name: "Light share of installations" });
+    expect(light).toHaveAttribute("aria-valuenow", "80");
+    expect(light).toHaveAttribute("aria-valuemax", "100");
+    expect(
+      screen.getByRole("progressbar", { name: "Switch share of installations" }),
+    ).toHaveAttribute("aria-valuenow", "70");
+    expect(screen.getByText("80.00%")).toBeVisible();
+    expect(screen.getByText("70.00%")).toBeVisible();
     expect(screen.getByText(/can add up to more than 100%/)).toBeVisible();
   });
 

@@ -1,5 +1,45 @@
 import { API_ENDPOINTS } from "../config/api";
 
+export interface ConfigurationStat {
+  prop: "config_entry_count" | "custom_profile_count";
+  installation_count: number;
+  avg_value: number;
+  p50_value: number;
+  p90_value: number;
+  p95_value: number;
+}
+
+export interface GroupSize {
+  group_size: number;
+  count: number;
+}
+
+export interface LanguageStats {
+  language_code: string;
+  installation_count: number;
+  percentage: number;
+}
+
+export interface FeatureStats {
+  flag: string;
+  true_installations: number;
+  false_installations: number;
+  unknown_installations: number;
+  total_installations: number;
+}
+
+const fetchReport = async <T>(url: string): Promise<T[]> => {
+  const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+  if (!response.ok) throw new Error(`Could not load analytics report (HTTP ${response.status})`);
+  return response.json();
+};
+
+export const fetchConfigurationStats = () =>
+  fetchReport<ConfigurationStat>(API_ENDPOINTS.ANALYTICS_CONFIGURATION_STATS);
+export const fetchGroupSizes = () => fetchReport<GroupSize>(API_ENDPOINTS.ANALYTICS_GROUP_SIZES);
+export const fetchLanguages = () => fetchReport<LanguageStats>(API_ENDPOINTS.ANALYTICS_LANGUAGES);
+export const fetchFlags = () => fetchReport<FeatureStats>(API_ENDPOINTS.ANALYTICS_FLAGS);
+
 export interface SensorStats {
   dimension: string;
   key_name: string;

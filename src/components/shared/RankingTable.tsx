@@ -16,6 +16,7 @@ type RankingTableProps = {
   countLabel: string;
   shareLabel: string;
   showRank?: boolean;
+  emphasis?: "count" | "share" | "secondaryCount";
   secondaryCountLabel?: string;
   rows: {
     id: string;
@@ -40,6 +41,7 @@ export const RankingTable = ({
   countLabel,
   shareLabel,
   showRank = true,
+  emphasis = "count",
   secondaryCountLabel,
   rows,
 }: RankingTableProps) => (
@@ -87,16 +89,32 @@ export const RankingTable = ({
             <TableCell component="th" scope="row">
               {name}
             </TableCell>
-            <TableCell align="right" sx={{ fontWeight: 600 }}>
+            <TableCell align="right" sx={{ fontWeight: emphasis === "count" ? 600 : 400 }}>
               {count}
-              <Box component="span" sx={inlineShare}>
+              <Box
+                component="span"
+                sx={{
+                  ...inlineShare,
+                  ...(emphasis === "share" && { fontWeight: 600, color: "text.primary" }),
+                }}
+              >
                 {share}
               </Box>
             </TableCell>
-            <TableCell align="right" sx={separateShare}>
+            <TableCell
+              align="right"
+              sx={{ ...separateShare, fontWeight: emphasis === "share" ? 600 : 400 }}
+            >
               {share}
             </TableCell>
-            {secondaryCountLabel && <TableCell align="right">{secondaryCount}</TableCell>}
+            {secondaryCountLabel && (
+              <TableCell
+                align="right"
+                sx={{ fontWeight: emphasis === "secondaryCount" ? 600 : 400 }}
+              >
+                {secondaryCount}
+              </TableCell>
+            )}
           </TableRow>
         ))}
       </TableBody>

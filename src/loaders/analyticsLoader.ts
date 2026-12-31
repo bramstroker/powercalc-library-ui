@@ -1,5 +1,6 @@
 import { dehydrate, hashKey, type FetchQueryOptions, type QueryKey } from "@tanstack/react-query";
 
+import { trendMetrics } from "../components/analytics/time-series/trends";
 import {
   analyticsCountriesQuery,
   analyticsTimeSeriesQuery,
@@ -17,7 +18,7 @@ type Report = "overview" | "sensors" | "installations" | "time-series" | "profil
 // that supplied this report's HTML, never the entire build cache.
 export const analyticsLoader = (report: Report) => async () => {
   const dates = analyticsDates();
-  const { start, today, fromUTC, toUTC } = dates;
+  const { start, fromUTC, toUTC } = dates;
   const keys = new Set<string>();
   const load = async <T, K extends QueryKey>(query: FetchQueryOptions<T, Error, T, K>) => {
     keys.add(hashKey(query.queryKey));
@@ -33,7 +34,12 @@ export const analyticsLoader = (report: Report) => async () => {
       load(analyticsTimeSeriesQuery("sensors", "day", "UTC", fromUTC, toUTC)),
     );
   if (report === "time-series")
-    requests.push(load(analyticsTimeSeriesQuery("install_date", "day", "UTC", start, today)));
+    for (const { value } of trendMetrics) {
+      const query = analyticsTimeSeriesQuery(value, "day", "UTC", start, toUTC);
+      keys.add(hashKey(query.queryKey));
+      // A single unavailable trend should not prevent the others from rendering.
+      requests.push(queryClient.prefetchQuery(query));
+    }
   const names: Record<string, string> = {};
   if (report === "profiles") {
     const { manufacturers } = await queryClient.ensureQueryData(browseLibraryQuery());

@@ -141,6 +141,12 @@ export default defineConfig({
               name: "query-runtime",
               test: /node_modules[\\/]@tanstack[\\/](?:react-query|query-core)[\\/]/,
             },
+            // The catalogue and analytics both use these small formatting helpers.
+            // Keep them in one request as more reports share the same labels.
+            {
+              name: "presentation",
+              test: /[\\/]src[\\/]utils[\\/](?:formatters|plural|profilePresentation|urlSlugs)\.(?:ts|mjs)$/,
+            },
             // Shared search state and its prerendered loading UI are small and
             // otherwise require separate requests on each directory route.
             {

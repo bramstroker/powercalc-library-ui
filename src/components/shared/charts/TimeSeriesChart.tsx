@@ -1,5 +1,6 @@
 import { Box, Card, CardContent } from "@mui/material";
 import { BarChart } from "@mui/x-charts/BarChart";
+import { ChartsReferenceLine } from "@mui/x-charts/ChartsReferenceLine";
 import { LineChart } from "@mui/x-charts/LineChart";
 import * as React from "react";
 
@@ -19,44 +20,10 @@ type Props = {
   chartType?: ChartType;
   grouping?: Grouping;
   height?: number;
+  hideLegend?: boolean;
 };
 
-type Point = { date: string; count: number };
-
-// Helper function to fill in missing days in the time series data
-const fillMissingDays = (series: Point[]): Point[] => {
-  if (series.length <= 1) return series;
-
-  // Sort the series by date
-  const sortedSeries = [...series].sort(
-    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-  );
-
-  const result: Point[] = [];
-  const firstDate = new Date(sortedSeries[0].date);
-  const lastDate = new Date(sortedSeries[sortedSeries.length - 1].date);
-
-  // Create a map of existing dates for quick lookup
-  const dateMap = new Map<string, number>();
-  sortedSeries.forEach((point) => {
-    dateMap.set(point.date, point.count);
-  });
-
-  // Generate all dates between first and last
-  const currentDate = new Date(firstDate);
-  while (currentDate <= lastDate) {
-    const dateString = currentDate.toISOString().split("T")[0]; // Format as YYYY-MM-DD
-
-    // If the date exists in the original data, use that count, otherwise use 0
-    const count = dateMap.has(dateString) ? dateMap.get(dateString)! : 0;
-    result.push({ date: dateString, count });
-
-    // Move to the next day
-    currentDate.setUTCDate(currentDate.getUTCDate() + 1);
-  }
-
-  return result;
-};
+type Point = { date: string; count: number | null };
 
 const getISOWeekYear = (date: Date): { week: number; year: number } => {
   const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
@@ -81,33 +48,23 @@ export const TimeSeriesChart = ({
   chartType = "line",
   grouping = Grouping.Day,
   height = 300,
+  hideLegend = false,
 }: Props) => {
-  // Fill in missing days in the series data only when grouping is by day
-  const completeSeriesData = React.useMemo(
-    () => (grouping === Grouping.Day ? fillMissingDays(series) : series),
-    [series, grouping],
+  const x = React.useMemo(() => series.map((p) => new Date(p.date)), [series]);
+  const y = React.useMemo(() => series.map((p) => p.count), [series]);
+  const min = y.reduce<number>((low, n) => Math.min(low, n ?? 0), 0);
+  const max = y.reduce<number>((high, n) => Math.max(high, n ?? 0), 0);
+  const zero = min < 0 && (
+    <ChartsReferenceLine y={0} lineStyle={{ stroke: "currentColor", strokeWidth: 1.5 }} />
   );
-
-  // Keep every bucket. Sampling a bar series silently changes its meaning by dropping days and
-  // their counts; dense ranges are still accurate and users can switch to the line view.
-  const chartData = completeSeriesData;
-
-  const x = React.useMemo(
-    () => chartData.map((p) => new Date(p.date)), // "YYYY-MM-DD" -> Date
-    [chartData],
-  );
-
-  const y = React.useMemo(() => chartData.map((p) => p.count), [chartData]);
-
-  // Create dataset for bar chart
-  const dataset = React.useMemo(
-    () =>
-      chartData.map((p) => ({
-        date: new Date(p.date),
-        count: p.count,
-      })),
-    [chartData],
-  );
+  const chartProps = {
+    hideLegend,
+    height,
+    margin: { left: 0, right: 24, top: 14, bottom: 4 },
+    grid: { vertical: series.length <= 16, horizontal: true },
+    yAxis: [{ width: 64, tickNumber: 5, min, max: max || (min < 0 ? 0 : 1) }],
+    skipAnimation: true,
+  };
 
   const xLabelFormatter = (d: Date) => {
     if (grouping === Grouping.Week) {
@@ -120,47 +77,39 @@ export const TimeSeriesChart = ({
     return d.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "2-digit" });
   };
 
+  const axis = {
+    data: x,
+    tickLabelMinGap: 18,
+    disableTicks: series.length > 30,
+    valueFormatter: xLabelFormatter,
+  };
+
   return (
     <Card variant="outlined" sx={{ borderRadius: 2 }}>
       <CardContent sx={{ p: { xs: 1, sm: 2 }, "&:last-child": { pb: { xs: 1, sm: 2 } } }}>
         {chartType === "line" ? (
           <LineChart
-            height={height}
-            xAxis={[
-              {
-                data: x,
-                scaleType: "utc",
-                valueFormatter: xLabelFormatter,
-              },
-            ]}
+            {...chartProps}
+            xAxis={[{ ...axis, scaleType: "point" }]}
             series={[
               {
                 data: y,
-                label: label,
-                showMark: false,
+                label,
+                curve: "linear",
+                showMark: ({ index }) => y[index - 1] == null && y[index + 1] == null,
               },
             ]}
-            grid={{ vertical: true, horizontal: true }}
-          />
+          >
+            {zero}
+          </LineChart>
         ) : (
           <BarChart
-            height={height}
-            dataset={dataset}
-            xAxis={[
-              {
-                scaleType: "band",
-                dataKey: "date",
-                valueFormatter: xLabelFormatter,
-              },
-            ]}
-            series={[
-              {
-                dataKey: "count",
-                label: label,
-              },
-            ]}
-            grid={{ vertical: true, horizontal: true }}
-          />
+            {...chartProps}
+            xAxis={[{ ...axis, scaleType: "band" }]}
+            series={[{ data: y, label }]}
+          >
+            {zero}
+          </BarChart>
         )}
         <Box component="table" sx={visuallyHiddenSx}>
           <caption>{label} over time</caption>
@@ -171,10 +120,10 @@ export const TimeSeriesChart = ({
             </tr>
           </thead>
           <tbody>
-            {chartData.map((point) => (
+            {series.map((point) => (
               <tr key={point.date}>
                 <th scope="row">{point.date}</th>
-                <td>{point.count}</td>
+                <td>{point.count ?? "No data"}</td>
               </tr>
             ))}
           </tbody>

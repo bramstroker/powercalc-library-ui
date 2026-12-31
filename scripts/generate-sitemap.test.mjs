@@ -77,7 +77,11 @@ test("collects canonical profile, entity, and category URLs", () => {
   assert.equal(byPath.has("/contribute"), true);
   assert.equal(byPath.has("/measurement-quality"), true);
   assert.equal(byPath.has("/statistics"), true);
+  assert.ok(byPath.has("/analytics/discovery"));
+  assert.ok(byPath.has("/analytics/sensor-health"));
+  assert.ok(byPath.has("/analytics/group-sizes"));
   assert.equal(byPath.has("/analytics/sensor-dimensions/by_strategy"), true);
+  assert.ok(byPath.has("/analytics/sensor-dimensions/by_source_integration"));
 });
 
 test("renders valid escaped sitemap XML", () => {

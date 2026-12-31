@@ -10,57 +10,79 @@ import {
   MenuItem,
   Select,
   TextField,
+  Typography,
 } from "@mui/material";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import React, { useState } from "react";
 
-import type { TimeseriesResponse } from "../../../api/analytics.api";
 import { analyticsTimeSeriesQuery } from "../../../queries/analytics.query";
 import type { analyticsDates } from "../../../queries/analyticsDates";
+import { numberFormat } from "../../../utils/formatters";
 import type { ChartType } from "../../shared/charts/TimeSeriesChart";
 import { Grouping, TimeSeriesChart } from "../../shared/charts/TimeSeriesChart";
 import { AnalyticsHeader } from "../AnalyticsHeader";
+import { ReportError } from "../ReportError";
 
-const transformTimeseriesForLineChart = (
-  response: TimeseriesResponse,
-): { date: string; count: number }[] => {
-  // Find the series with the name matching the metric in the query
-  const series = response.series.find((s) => s.name === response.query.metric);
+import { firstTrendDate, groupTrend, trendMetrics } from "./trends";
 
-  if (!series) {
-    return [];
-  }
-
-  return series.points.map((point) => ({
-    date: point.ts,
-    count: point.value,
-  }));
+const TrendPanel = ({
+  metric,
+  start,
+  end,
+  grouping,
+  chartType,
+  compact,
+}: {
+  metric: (typeof trendMetrics)[number];
+  start: Date;
+  end: Date;
+  grouping: Grouping;
+  chartType: ChartType;
+  compact: boolean;
+}) => {
+  const { data, isError, refetch } = useQuery(
+    analyticsTimeSeriesQuery(metric.value, "day", "UTC", start, end),
+  );
+  const trend = React.useMemo(() => {
+    const points = data?.series.find((s) => s.name === metric.value)?.points;
+    return groupTrend(points ?? [], start, end, grouping);
+  }, [data, metric, start, end, grouping]);
+  return (
+    <Box component="section" aria-label={metric.label} sx={{ mt: 2, mb: 2 }}>
+      <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", alignItems: "baseline", mb: 0.5 }}>
+        <Typography component="h2" variant="h6" sx={{ mr: "auto" }}>
+          {metric.label}
+        </Typography>
+        {data && trend.reported > 0 && (
+          <Typography variant="body2" color="text.secondary">
+            {numberFormat.format(trend.total)} total · {trend.reported} of {trend.days} days
+            reported
+          </Typography>
+        )}
+      </Box>
+      {!data ? (
+        isError ? (
+          <ReportError report={metric.label.toLowerCase()} retry={() => void refetch()} />
+        ) : (
+          <Typography role="status">Loading chart…</Typography>
+        )
+      ) : trend.reported ? (
+        <TimeSeriesChart
+          series={trend.series}
+          label={metric.label}
+          chartType={chartType}
+          grouping={grouping}
+          height={compact ? 200 : 320}
+          hideLegend
+        />
+      ) : (
+        <Typography color="text.secondary">
+          No data for this period. Try a different date range.
+        </Typography>
+      )}
+    </Box>
+  );
 };
-
-interface MetricOption {
-  value: string;
-  label: string;
-  description?: string;
-}
-
-const METRIC_OPTIONS: MetricOption[] = [
-  {
-    value: "optin_date",
-    label: "New opt-ins",
-    description: "Grouped by the date each installation first reported to Powercalc (UTC).",
-  },
-  {
-    value: "install_date",
-    label: "New installations",
-    description: "Grouped by the date Powercalc was installed (UTC).",
-  },
-  {
-    value: "sensors",
-    label: "Net sensor change",
-    description:
-      "Change in the reported sensor total per period (UTC). A negative value means fewer sensors were reported.",
-  },
-];
 
 const dateFieldSx = {
   "& input": {
@@ -72,11 +94,11 @@ const dateFieldSx = {
 
 export const TimeSeries = ({ dates }: { dates: ReturnType<typeof analyticsDates> }) => {
   const [selectedGrouping, setSelectedGrouping] = useState<Grouping>(Grouping.Day);
-  const [selectedMetric, setSelectedMetric] = useState<string>("install_date");
+  const [selectedMetric, setSelectedMetric] = useState("all");
   const [chartType, setChartType] = useState<ChartType>("line");
 
   const [startDate = dates.start, setStartDate] = useState<Date>();
-  const [endDate = dates.today, setEndDate] = useState<Date>();
+  const [endDate = dates.toUTC, setEndDate] = useState<Date>();
 
   const handleGroupingChange = (event: SelectChangeEvent) => {
     setSelectedGrouping(event.target.value as Grouping);
@@ -89,23 +111,15 @@ export const TimeSeries = ({ dates }: { dates: ReturnType<typeof analyticsDates>
   const handleStartDateChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (!event.target.value) return;
     const next = new Date(`${event.target.value}T00:00:00Z`);
-    if (!Number.isNaN(next.valueOf()) && next <= endDate) setStartDate(next);
+    if (!Number.isNaN(next.valueOf()) && next >= new Date(firstTrendDate) && next <= endDate)
+      setStartDate(next);
   };
 
   const handleEndDateChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (!event.target.value) return;
     const next = new Date(`${event.target.value}T00:00:00Z`);
-    if (!Number.isNaN(next.valueOf()) && next >= startDate) setEndDate(next);
+    if (!Number.isNaN(next.valueOf()) && next >= startDate && next <= dates.toUTC) setEndDate(next);
   };
-
-  const { data } = useSuspenseQuery(
-    analyticsTimeSeriesQuery(selectedMetric, selectedGrouping, "UTC", startDate, endDate),
-  );
-
-  const chartData = React.useMemo(() => {
-    if (!data) return [];
-    return transformTimeseriesForLineChart(data);
-  }, [data]);
 
   const groupingOptions = [
     { value: Grouping.Day, label: "Day" },
@@ -133,7 +147,8 @@ export const TimeSeries = ({ dates }: { dates: ReturnType<typeof analyticsDates>
           label="Metric"
           onChange={handleMetricChange}
         >
-          {METRIC_OPTIONS.map((option) => (
+          <MenuItem value="all">All metrics</MenuItem>
+          {trendMetrics.map((option) => (
             <MenuItem key={option.value} value={option.value}>
               {option.label}
             </MenuItem>
@@ -188,7 +203,7 @@ export const TimeSeries = ({ dates }: { dates: ReturnType<typeof analyticsDates>
         value={startDate.toISOString().split("T")[0]}
         onChange={handleStartDateChange}
         slotProps={{
-          htmlInput: { max: endDate.toISOString().split("T")[0] },
+          htmlInput: { min: firstTrendDate, max: endDate.toISOString().split("T")[0] },
           inputLabel: { shrink: true },
         }}
       />
@@ -201,23 +216,25 @@ export const TimeSeries = ({ dates }: { dates: ReturnType<typeof analyticsDates>
         value={endDate.toISOString().split("T")[0]}
         onChange={handleEndDateChange}
         slotProps={{
-          htmlInput: { min: startDate.toISOString().split("T")[0] },
+          htmlInput: {
+            max: dates.toUTC.toISOString().slice(0, 10),
+            min: startDate.toISOString().split("T")[0],
+          },
           inputLabel: { shrink: true },
         }}
       />
     </Box>
   );
 
-  const metricOption = METRIC_OPTIONS.find((option) => option.value === selectedMetric);
-  if (!metricOption) {
-    return <Box>Invalid metric selected.</Box>;
-  }
-
+  const selected = trendMetrics.find((option) => option.value === selectedMetric);
   return (
     <>
       <AnalyticsHeader
-        title={`${metricOption.label} over time`}
-        description={metricOption.description ?? ""}
+        title={selected ? `${selected.label} over time` : "Usage over time"}
+        description={
+          selected?.description ??
+          "Compare installation dates, first reports and net changes in reported sensors across the same complete UTC days."
+        }
         breadcrumbItems={[
           { label: "Home", to: "/" },
           { label: "Analytics", to: "/analytics" },
@@ -226,20 +243,21 @@ export const TimeSeries = ({ dates }: { dates: ReturnType<typeof analyticsDates>
       />
       {filterControls}
 
-      <Box sx={{ mt: 2, mb: 2 }}>
-        {chartData.length > 0 ? (
-          <TimeSeriesChart
-            series={chartData}
-            label={metricOption.label}
-            chartType={chartType}
-            grouping={selectedGrouping}
-          />
-        ) : (
-          <Box sx={{ textAlign: "center", p: 4 }}>
-            No data for this period. Try a different date range.
-          </Box>
-        )}
-      </Box>
+      {(selected ? [selected] : trendMetrics).map((metric) => (
+        <TrendPanel
+          key={metric.value}
+          metric={metric}
+          start={startDate}
+          end={endDate}
+          grouping={selectedGrouping}
+          chartType={chartType}
+          compact={!selected}
+        />
+      ))}
+      <Typography variant="body2" color="text.secondary">
+        Gaps indicate periods without data. Totals include only reported days in the selected range.
+        Recent figures may change as installations qualify after reporting on two separate days.
+      </Typography>
     </>
   );
 };

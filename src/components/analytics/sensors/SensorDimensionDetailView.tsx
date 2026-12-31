@@ -1,17 +1,16 @@
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { Button, Typography, Box, Paper, useMediaQuery, useTheme } from "@mui/material";
-import { blue } from "@mui/material/colors";
-import { BarChart } from "@mui/x-charts/BarChart";
-import React from "react";
+import { Button, Typography, Stack, Paper } from "@mui/material";
 
 import type { SensorStats } from "../../../api/analytics.api";
 import { getSensorDimension, sensorDimensionTitle } from "../../../config/sensorDimensions.mjs";
+import { numberFormat } from "../../../utils/formatters";
 import { RankingTable } from "../../shared/RankingTable";
 import { AnalyticsHeader } from "../AnalyticsHeader";
+import { DistributionBar } from "../DistributionBars";
 
-import { MetricsSelect } from "./MetricsSelect";
+import { DEFAULT_METRIC_OPTIONS, MetricsSelect } from "./MetricsSelect";
 import { sensorCategoryLabel } from "./sensorCategoryLabel";
-import type { MetricKey } from "./sensorMetric";
+import { rankedSensors, type MetricKey } from "./sensorMetric";
 import { SensorMetricContext } from "./SensorMetricContext";
 
 interface DimensionDetailViewProps {
@@ -22,9 +21,6 @@ interface DimensionDetailViewProps {
   onMetricChange: (metric: MetricKey) => void;
 }
 
-const BAR_HEIGHT = 36; // px per bar (tweak to taste)
-const CHART_PADDING = 40; // top + bottom breathing room
-
 export const SensorDimensionDetailView = ({
   dimension,
   data,
@@ -32,36 +28,16 @@ export const SensorDimensionDetailView = ({
   onBack,
   onMetricChange,
 }: DimensionDetailViewProps) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-
-  const sortedData = React.useMemo(() => {
-    return [...data].sort((a, b) => {
-      const av = (a[metric] as number | undefined) ?? 0;
-      const bv = (b[metric] as number | undefined) ?? 0;
-      if (bv !== av) return bv - av;
-      return String(a.key_name).localeCompare(String(b.key_name));
-    });
-  }, [data, metric]);
-
-  const chartData = React.useMemo(
-    () =>
-      sortedData.map((item) => ({
-        key: sensorCategoryLabel(item.key_name),
-        value: (item[metric] as number | undefined) ?? 0,
-      })),
-    [sortedData, metric],
-  );
-
-  const formattedDimension = React.useMemo(() => sensorDimensionTitle(dimension), [dimension]);
-
-  const chartHeight = chartData.length * BAR_HEIGHT + CHART_PADDING;
+  const { rows, max } = rankedSensors(data, metric);
+  const formattedDimension = sensorDimensionTitle(dimension);
+  const info = getSensorDimension(dimension);
+  const countLabel = info?.countLabel ?? "Sensors";
 
   return (
     <>
       <AnalyticsHeader
         title={formattedDimension}
-        description={getSensorDimension(dimension)?.description ?? "Sensor usage by category"}
+        description={info?.description ?? "Sensor usage by category"}
         breadcrumbItems={[
           { label: "Home", to: "/" },
           { label: "Analytics", to: "/analytics" },
@@ -78,71 +54,54 @@ export const SensorDimensionDetailView = ({
             >
               Back to overview
             </Button>
-            <MetricsSelect value={metric} onChange={onMetricChange} />
+            <MetricsSelect
+              value={metric}
+              onChange={onMetricChange}
+              options={DEFAULT_METRIC_OPTIONS.map((option) =>
+                option.value === "count" ? { ...option, label: countLabel } : option,
+              )}
+            />
           </>
         }
       />
-      <SensorMetricContext metric={metric} />
-      <Paper variant="outlined" sx={{ borderRadius: 2, p: { xs: 1, sm: 2 }, mb: 2 }}>
-        {chartData.length === 0 ? (
-          <Box
-            sx={{
-              height: "100%",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Typography variant="body1" color="text.secondary">
-              No data available for {formattedDimension.toLowerCase()}
+      {rows.length > 0 && (
+        <>
+          <SensorMetricContext metric={metric} countDescription={info?.countDescription} />
+          {info?.sampleNote && (
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+              {info.sampleNote}
             </Typography>
-          </Box>
-        ) : (
-          <BarChart
-            dataset={chartData}
-            height={chartHeight}
-            margin={{ left: 0, right: 22, top: 20, bottom: 0 }}
-            yAxis={[
-              {
-                scaleType: "band",
-                dataKey: "key",
-                width: isMobile ? 96 : 140,
-              },
-            ]}
-            xAxis={[
-              {
-                valueFormatter: (v: number) =>
-                  metric === "percentage" ? `${v}%` : v.toLocaleString(),
-                ...(metric === "percentage" && { min: 0, max: 100 }),
-              },
-            ]}
-            series={[
-              {
-                dataKey: "value",
-                valueFormatter: (v: number | null) =>
-                  metric === "percentage" ? `${v?.toFixed(2)}%` : (v ?? 0).toLocaleString(),
-              },
-            ]}
-            layout="horizontal"
-            colors={[blue[600]]}
-            grid={{ vertical: true }}
-          />
-        )}
-      </Paper>
-      {chartData.length > 0 && (
+          )}
+        </>
+      )}
+      {rows.length === 0 ? (
+        <Paper variant="outlined" sx={{ borderRadius: 2, p: 2 }}>
+          <Typography align="center">
+            {info?.emptyMessage ?? `No data available for ${formattedDimension.toLowerCase()}`}
+          </Typography>
+        </Paper>
+      ) : (
         <RankingTable
           title={`${formattedDimension} sensor usage`}
           showRank={false}
           nameLabel="Type"
           countLabel="Installations"
           shareLabel="Share of sample"
-          secondaryCountLabel="Sensors"
-          rows={sortedData.map((item) => ({
+          secondaryCountLabel={countLabel}
+          emphasis={
+            metric === "count" ? "secondaryCount" : metric === "percentage" ? "share" : "count"
+          }
+          rows={rows.map((item) => ({
             id: item.key_name,
-            name: sensorCategoryLabel(item.key_name),
-            count: item.installation_count.toLocaleString(),
-            share: `${item.percentage}%`,
-            secondaryCount: item.count.toLocaleString(),
+            name: (
+              <Stack sx={{ gap: 0.5 }}>
+                {sensorCategoryLabel(item.key_name, dimension)}
+                <DistributionBar value={item[metric]} max={max} />
+              </Stack>
+            ),
+            count: numberFormat.format(item.installation_count),
+            share: `${item.percentage.toFixed(2)}%`,
+            secondaryCount: numberFormat.format(item.count),
           }))}
         />
       )}
