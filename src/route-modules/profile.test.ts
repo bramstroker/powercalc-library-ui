@@ -97,6 +97,16 @@ describe("profileStructuredData", () => {
     );
   });
 
+  it("does not treat a measurement update as a separate dataset", () => {
+    const [, dataset] = profileStructuredData({
+      ...profile,
+      measurementUpdatedAt: new Date("2025-01-21T18:00:00Z"),
+    });
+
+    expect(dataset.hasPart).toBeUndefined();
+    expect(dataset.dateModified).toBe("2025-02-03T00:00:00.000Z");
+  });
+
   it("emits one complete downloadable Dataset and references its parent by URL", () => {
     const graph = profileStructuredData(profile);
     const datasets = graph.filter((item) => item["@type"] === "Dataset");
@@ -146,7 +156,6 @@ it("keeps GTINs, aliases and source measurements associated with the right entit
       aliases: ["LCA001", "0123456789012", "Hue A60"],
       legacyIds: ["Hue A60", "Old ID"],
       linkedProfile: "signify/LCA006",
-      measurementUpdatedAt: new Date("2025-01-21T18:00:00Z"),
     },
     [
       { name: "GitHub", href: "https://github.com/example/library", description: "Source" },
@@ -172,8 +181,6 @@ it("keeps GTINs, aliases and source measurements associated with the right entit
         },
       ],
     },
-    dateModified: "2025-02-03T00:00:00.000Z",
-    hasPart: { name: "Power measurements", dateModified: "2025-01-21T18:00:00.000Z" },
     isBasedOn: ["https://github.com/example/library", SITE_URL + "/profiles/signify/lca006"],
     measurementTechnique: ["manual", "Power meter: Shelly Plug S"],
   });

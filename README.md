@@ -100,6 +100,7 @@ npm run test:e2e
 npm run format:check
 npm run bundle:check # run after a production build
 npm run performance:build
+npm run datasets:check
 npm run performance:check
 ```
 
@@ -110,6 +111,12 @@ test runs separately against the production build so it cannot affect regular E2
 
 `performance:build` creates a deterministic production build against a separate, representative
 749-profile snapshot (see `e2e/performance/fixtures`).
+`datasets:check` reads the generated HTML in `build/client` and checks the homepage, device
+profiles and research articles against selected [Google Dataset requirements](https://developers.google.com/search/docs/appearance/structured-data/dataset).
+It checks the dataset name, description, download URLs and `hasPart` and `isPartOf` relationships.
+Pull requests run this check on the fixture build. The Docker build runs it on production data
+before publishing. Both checks run locally without calling Google.
+
 `performance:check` then enforces the limits in `performance-budgets.json`: individual and
 aggregate homepage JavaScript, JavaScript added by any other route, prerendered HTML and loader
 data, initial homepage requests, plus mobile and desktop LCP, observed interaction latency, and

@@ -27,6 +27,7 @@
     "build": "npm run avatars:download && node scripts/build.mjs && node scripts/content-refresh.mjs snapshot build/client",
     "prerender": "node scripts/prerender.mjs",
     "bundle:check": "node scripts/check-bundle-size.mjs",
+    "datasets:check": "node scripts/check-datasets.mjs",
     "performance:build": "node scripts/build-performance-fixture.mjs",
     "performance:check": "npm run bundle:check && playwright test --config playwright.performance.config.ts",
     "cache:warm": "node scripts/warm-cloudflare-cache.mjs",

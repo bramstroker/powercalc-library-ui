@@ -125,6 +125,9 @@ jobs:
       - name: Build performance fixture
         run: npm run performance:build
 
+      - name: Validate prerendered Dataset JSON-LD
+        run: npm run datasets:check
+
       - name: Enforce performance budgets
         run: npm run performance:check
 

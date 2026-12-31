@@ -14,6 +14,7 @@ COPY package-lock.json ./
 RUN npm ci --silent
 COPY . ./
 RUN npm run build
+RUN npm run datasets:check
 
 # Renders the documents again without rebuilding the app. Run against the same build the serving
 # container was made from, it rewrites HTML, `.data` and the sitemap while every hashed asset — and
