@@ -118,7 +118,7 @@ describe("author meta", () => {
         sameAs: "https://github.com/alice",
         knowsAbout: ["Linkind", "Light", "Smart Switch"],
       },
-      hasPart: { numberOfItems: 3 },
+      mentions: { "@type": "ItemList", numberOfItems: 3 },
     });
   });
 

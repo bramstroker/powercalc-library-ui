@@ -35,6 +35,7 @@ it.each([
   expect(article).toMatchObject({
     "@type": "Article",
     "@id": url + "#article",
+    isPartOf: { "@type": "CollectionPage", "@id": SITE_URL + "/research" },
     datePublished: study.published,
     dateModified: study.modified,
     headline: element.querySelector("h1")!.textContent,

@@ -106,7 +106,6 @@ export const profileStructuredData = (
   const profileUrl = `${SITE_URL}${canonicalPath}`;
   const title = `${manufacturerName} ${profile.modelId}`;
   const description = pageDescription(profile);
-  const measurementDate = isoDate(profile.measurementUpdatedAt);
   const barcodes = new Set(profile.gtin);
   const aliases = new Set([
     profileHeading(profile).product,
@@ -150,9 +149,6 @@ export const profileStructuredData = (
       isAccessibleForFree: true,
       publisher: POWERCALC_PUBLISHER,
       isBasedOn: sources.length ? sources : undefined,
-      hasPart: measurementDate
-        ? { "@type": "CreativeWork", name: "Power measurements", dateModified: measurementDate }
-        : undefined,
       measurementTechnique: [
         profile.measureMethod,
         profile.measureDevice && `Power meter: ${profile.measureDevice}`,
