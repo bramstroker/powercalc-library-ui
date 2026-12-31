@@ -11,7 +11,7 @@ Traced entries were vectorised from a bitmap. Those marked `single ink` carry on
 any second colour in the original is lost; the rest were traced once per ink and keep both.
 
 The following manufacturers ship a `<slug>.wide.svg` with the full lockup, because their square file is either
-cropped to the mark or a different file entirely: `antela`, `apc`, `apollo-automation`, `bang-olufsen`, `belkin`, `blaupunkt`, `everspring`, `ewelink`, `fibaro`, `forever-light`, `ggmm`, `gledopto`, `hornbach`, `kobi`, `laundrify`, `ledvance`, `lg`, `lumiman`, `mercator-ikuu`, `mueller-licht`, `nanoleaf`, `netatmo`, `philips`, `reolink`, `roborock`, `sagemcom`, `signify`, `switchbot`, `sylvania`, `third-reality`, `tp-link`, `zengge`.
+cropped to the mark or a different file entirely: `antela`, `apc`, `apollo-automation`, `bang-olufsen`, `belkin`, `blaupunkt`, `everspring`, `ewelink`, `fibaro`, `forever-light`, `ggmm`, `gledopto`, `hornbach`, `kobi`, `laundrify`, `ledvance`, `lg`, `lumiman`, `mercator-ikuu`, `mueller-licht`, `nabu-casa`, `nanoleaf`, `netatmo`, `philips`, `reolink`, `roborock`, `sagemcom`, `signify`, `switchbot`, `sylvania`, `third-reality`, `tp-link`, `zengge`.
 
 ## Traced from a raster
 
@@ -203,6 +203,9 @@ ELRO source: <https://www.elro.eu/static/version1787833378/frontend/Elro/b2c/en_
 
 Ledisons source: [site header wordmark](https://www.ledisons.nl/media/4d/42/e1/1701077547/logo_%281%29.svg?ts=1768565322).
 
+Nabu Casa source: [manufacturer header logo](https://www.nabucasa.com/_astro/logo.8FOD5m0w.svg).
+Both versions retain the original house colours. The wide version adapts the lettering to the theme.
+
 WiiM source: [manufacturer wordmark](https://www.wiimhome.com/assets/wiimLogo-CafusUd-.svg).
 
 | File            | Manufacturer | Rendering                             | Shapes                                     | Licence                       |
@@ -218,6 +221,7 @@ WiiM source: [manufacturer wordmark](https://www.wiimhome.com/assets/wiimLogo-Ca
 | `ledisons.svg`  | ledisons     | monochrome                            | square                                     | trademark of the manufacturer |
 | `linkind.svg`   | linkind      | monochrome                            | square                                     | trademark of the manufacturer |
 | `malmbergs.svg` | malmbergs    | monochrome                            | square                                     | trademark of the manufacturer |
+| `nabu-casa.svg` | nabu casa    | full colour (square), two-tone (wide) | square + wide                              | trademark of the manufacturer |
 | `nanoleaf.svg`  | nanoleaf     | two-tone                              | square + wide                              | trademark of the manufacturer |
 | `netatmo.svg`   | netatmo      | two-tone                              | square + wide                              | trademark of the manufacturer |
 | `nodon.svg`     | nodon        | two-tone                              | square                                     | trademark of the manufacturer |
