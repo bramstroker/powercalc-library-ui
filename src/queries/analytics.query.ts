@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import {
   fetchCountries,
+  fetchMissingProfiles,
   fetchProfiles,
   fetchSensors,
   fetchSummary,
@@ -17,6 +18,7 @@ const dateKey = (date: Date) => date.toISOString().slice(0, 10);
 export const analyticsQueryKeys = {
   summary: [...ANALYTICS_QUERY_ROOT, "summary"] as const,
   sensorDimensions: [...ANALYTICS_QUERY_ROOT, "sensor-dimensions"] as const,
+  missingProfiles: [...ANALYTICS_QUERY_ROOT, "missing-profiles"] as const,
   profiles: [...ANALYTICS_QUERY_ROOT, "profiles"] as const,
   versions: [...ANALYTICS_QUERY_ROOT, "versions"] as const,
   countries: [...ANALYTICS_QUERY_ROOT, "countries"] as const,
@@ -49,6 +51,12 @@ export const analyticsProfilesQuery = () =>
   queryOptions({
     queryKey: analyticsQueryKeys.profiles,
     queryFn: fetchProfiles,
+  });
+
+export const missingProfilesQuery = () =>
+  queryOptions({
+    queryKey: analyticsQueryKeys.missingProfiles,
+    queryFn: fetchMissingProfiles,
   });
 
 export const analyticsVersionsQuery = () =>

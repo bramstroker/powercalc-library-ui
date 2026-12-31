@@ -73,6 +73,16 @@ export const fetchProfiles = async (): Promise<ProfileStats[]> => {
   return res.json();
 };
 
+export type MissingProfile = Omit<ProfileStats, "percentage">;
+
+export const fetchMissingProfiles = async (): Promise<MissingProfile[]> => {
+  const res = await fetch(API_ENDPOINTS.ANALYTICS_MISSING_PROFILES, {
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error("Failed to fetch missing profiles");
+  return res.json();
+};
+
 export const fetchVersions = async (): Promise<VersionStats> => {
   const res = await fetch(API_ENDPOINTS.ANALYTICS_VERSIONS);
   if (!res.ok) throw new Error("Failed to fetch versions data");
