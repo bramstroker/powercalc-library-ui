@@ -73,6 +73,7 @@ test(
       await writeFile(join(root, canonical, "index.html"), "<h1>Shelly Plus Plug S</h1>");
       const llms = await readFile(new URL("../public/llms.txt", import.meta.url), "utf8");
       await writeFile(join(root, "llms.txt"), llms);
+      await copyFile(new URL("../public/robots.txt", import.meta.url), join(root, "robots.txt"));
       await writeFile(join(root, "index.html"), "Home");
       await mkdir(join(root, ".well-known"));
       const catalogPath = "/.well-known/api-catalog";
@@ -168,6 +169,18 @@ test(
         assert.equal(page.status, 200, target);
         assert.equal(await page.text(), id);
       }
+      const robots = await fetch(`${base}/robots.txt`, { redirect: "manual" });
+      assert.equal(robots.status, 200);
+      assert.match(robots.headers.get("content-type"), /^text\/plain/);
+      const rules = await robots.text();
+      const signal = "Content-Signal: search=yes, ai-input=yes";
+      const groups = rules.split(/\n\n/);
+      for (const agent of ["*", "ClaudeBot", "Claude-SearchBot", "GPTBot", "OAI-SearchBot"]) {
+        const group = groups.find((block) => block.includes("User-agent: " + agent));
+        assert.ok(group?.split("\n").includes(signal), agent);
+      }
+      assert.ok(rules.includes("Disallow: /assets/\n"));
+      assert.ok(rules.includes("Sitemap: https://library.powercalc.nl/sitemap.xml"));
       const guide = await fetch(`${base}/llms.txt`, { redirect: "manual" });
       assert.equal(guide.status, 200);
       assert.match(guide.headers.get("content-type"), /^text\/plain/);
