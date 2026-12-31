@@ -82,7 +82,7 @@ export const authorStructuredData = (data: AuthorData): StructuredData[] => {
         sameAs: `https://github.com/${encodeURIComponent(githubUsername)}`,
         knowsAbout,
       },
-      hasPart: {
+      mentions: {
         "@type": "ItemList",
         numberOfItems: authorProfiles.length,
         itemListElement: authorProfiles.slice(0, MAX_ITEM_LIST_ENTRIES).map((profile, index) => ({

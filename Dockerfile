@@ -1,4 +1,12 @@
-# Dockerfile
+# Build the validator separately so the application and renderer never ship its dependencies.
+FROM node:26-alpine AS schema-validator
+WORKDIR /validator
+ADD https://github.com/codetot-web/schema-test.git#f395034cc26010e57e04afa97b47d8fddea8b969 .
+RUN npm ci --ignore-scripts --no-audit --no-fund && npm run build && cp -R src/vocab/data dist/
+COPY scripts/schema/ ./
+RUN --network=none node --test check-schema.test.mjs
+ENTRYPOINT ["node", "/validator/check-schema.mjs"]
+
 FROM node:26-alpine AS node-with-fonts
 
 # Sharp delegates SVG text rendering to librsvg/Pango. Alpine does not include a font by default,
@@ -14,6 +22,8 @@ COPY package-lock.json ./
 RUN npm ci --silent
 COPY . ./
 RUN npm run build
+RUN --network=none --mount=type=bind,from=schema-validator,source=/validator,target=/validator \
+    node /validator/check-schema.mjs build/client
 RUN npm run datasets:check
 
 # Renders the documents again without rebuilding the app. Run against the same build the serving

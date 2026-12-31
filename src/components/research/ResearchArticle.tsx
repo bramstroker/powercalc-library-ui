@@ -54,7 +54,7 @@ export const ResearchArticle = ({ study, dataset, intro, children }: Props) => {
             url,
             inLanguage: "en",
             publisher: POWERCALC_PUBLISHER,
-            isPartOf: { "@id": SITE_URL + "/research" },
+            isPartOf: { "@type": "CollectionPage", "@id": SITE_URL + "/research" },
             description,
             datePublished: published,
             dateModified: modified,

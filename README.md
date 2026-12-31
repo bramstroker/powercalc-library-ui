@@ -100,7 +100,6 @@ npm run test:e2e
 npm run format:check
 npm run bundle:check # run after a production build
 npm run performance:build
-npm run datasets:check
 npm run performance:check
 ```
 
@@ -111,11 +110,6 @@ test runs separately against the production build so it cannot affect regular E2
 
 `performance:build` creates a deterministic production build against a separate, representative
 749-profile snapshot (see `e2e/performance/fixtures`).
-`datasets:check` reads the generated HTML in `build/client` and checks the homepage, device
-profiles and research articles against selected [Google Dataset requirements](https://developers.google.com/search/docs/appearance/structured-data/dataset).
-It checks the dataset name, description, download URLs and `hasPart` and `isPartOf` relationships.
-Pull requests run this check on the fixture build. The Docker build runs it on production data
-before publishing. Both checks run locally without calling Google.
 
 `performance:check` then enforces the limits in `performance-budgets.json`: individual and
 aggregate homepage JavaScript, JavaScript added by any other route, prerendered HTML and loader
@@ -143,6 +137,27 @@ inspect behavior, not to establish performance timings.
 The [September 2026 performance investigation](docs/performance-investigation.md) documents the
 PageSpeed findings, rendering fixes and remaining sources of delay. Set `PERFORMANCE_DEBUG=1`
 when running `performance:check` to print all observed layout-shift sources.
+
+### Structured data
+
+Pull requests validate the prerendered fixture. The production Docker build runs the same
+checks on the full library before publishing. To check a local build in `build/client`, run
+
+```sh
+docker build --target schema-validator -t powercalc-schema-validator .
+docker run --rm --network=none -v "$PWD/build/client:/site:ro" powercalc-schema-validator
+npm run datasets:check
+```
+
+The validator image uses a pinned [schema-test](https://github.com/codetot-web/schema-test)
+revision and its bundled Schema.org vocabulary. It checks every generated `index.html` for
+JSON-LD and validates types, properties and nested entities. Errors fail the build.
+
+`datasets:check` also checks the homepage, device profiles and research articles against selected
+[Google Dataset requirements](https://developers.google.com/search/docs/appearance/structured-data/dataset).
+These include names, descriptions, download URLs and dataset relationships. For example, Schema.org
+allows a `CreativeWork` in `hasPart`, while Google expects a URL or a complete `Dataset` there
+for datasets. Both checks run offline once the image and dependencies are available.
 
 ## Production build
 

@@ -125,6 +125,11 @@ jobs:
       - name: Build performance fixture
         run: npm run performance:build
 
+      - name: Validate Schema.org JSON-LD on all prerendered pages
+        run: |
+          docker build --target schema-validator -t powercalc-schema-validator .
+          docker run --rm --network=none -v "$PWD/build/client:/site:ro" powercalc-schema-validator
+
       - name: Validate prerendered Dataset JSON-LD
         run: npm run datasets:check
 
