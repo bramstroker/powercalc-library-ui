@@ -3,7 +3,7 @@ import type { MetaFunction } from "react-router";
 
 import { AnalyticsInsights } from "../components/analytics/AnalyticsInsights";
 import { trendEvents } from "../components/analytics/time-series/trends";
-import { DirectoryHeader } from "../components/shared/directory/DirectoryHeader";
+import { ReportHeader } from "../components/shared/directory/ReportHeader";
 import { ResourceLink } from "../components/shared/ResourceLink";
 import { monthRange, recentRange, seriesValues } from "../components/statistics/history/history";
 import { HistoryChart, gridSx, useHistory } from "../components/statistics/history/HistoryChart";
@@ -132,7 +132,8 @@ const ProjectReview = () => {
   const ready = useHydrated();
   return (
     <>
-      <DirectoryHeader
+      <ReportHeader
+        section="statistics"
         title="Maintainer overview"
         summary="Release uptake, reporting changes and project activity from public aggregate data."
       />

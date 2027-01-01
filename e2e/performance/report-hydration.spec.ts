@@ -193,6 +193,7 @@ test("project history hydrates across years and keeps maintainer data out of pub
   const response = await page.goto("/statistics/review-34008375ce2a4689");
   const html = await response!.text();
   expect(html).toContain("noindex");
+  expect(html).toContain('"@type":"BreadcrumbList"');
   expect(html).not.toContain("supporter_donations");
   await expect(page.getByRole("heading", { name: "Release adoption" })).toBeVisible();
   expect(errors).toEqual([]);
