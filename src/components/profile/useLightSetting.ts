@@ -18,10 +18,9 @@ export const useLightSetting = (
   const files = useQuery({ ...graphFilesQuery(profile), initialData, enabled, retry: false });
   const modes = lightModes(variantFiles(files.data ?? [], variant));
   const white = modes.find((m) => m.mode === "color_temp");
-  // For color-only bulbs show the actual hue and saturation at the measured brightness.
+  // A listed white table can be empty or contain no usable curves.
   const brightness =
-    modes.find((m) => m.mode === "brightness") ??
-    (!white ? modes.find((m) => m.mode === "hs") : undefined);
+    modes.find((m) => m.mode === "brightness") ?? modes.find((m) => m.mode === "hs");
   const temperature = useCurves(enabled ? white?.file : undefined);
   const plain = useCurves(
     enabled && (!white || (!temperature.isLoading && !temperature.data?.length))

@@ -3,7 +3,52 @@ import { describe, expect, it } from "vitest";
 import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
 
-import { calibration, fanCurves, operatingStates } from "./powerStates";
+import { calibration, fanCurves, fixedModePair, operatingStates } from "./powerStates";
+
+describe("composite profiles with two fixed modes", () => {
+  const day = {
+    condition: { condition: "state", entity_id: "sensor.camera_mode", state: "day" },
+    fixed: { power: 1.9, states_power: { off: 1.9 } },
+  };
+  const night = { condition: { ...day.condition, state: "night" }, fixed: { power: 4.5 } };
+
+  it("uses the same slider for either order and both configuration formats", () => {
+    const readings = [
+      { label: "Night mode", watts: 4.5 },
+      { label: "Day mode", watts: 1.9 },
+    ];
+    expect(fixedModePair({ composite_config: [night, day] })).toEqual(readings);
+    expect(
+      fixedModePair({
+        composite_config: { mode: "stop_at_first", strategies: [day, night] },
+      }),
+    ).toEqual(readings);
+  });
+
+  it("supports other state names and zero power", () => {
+    const off = { condition: { ...day.condition, state: "off" }, fixed: { power: 0 } };
+    const on = { condition: { ...day.condition, state: "on" }, fixed: { power: 5 } };
+    expect(fixedModePair({ composite_config: [off, on] })).toEqual([
+      { label: "On", watts: 5 },
+      { label: "Off", watts: 0 },
+    ]);
+  });
+
+  it("skips additive, ambiguous and variable readings", () => {
+    for (const composite_config of [
+      { mode: "sum_all", strategies: [day, night] },
+      [day],
+      [day, night, { fixed: { power: 1 } }],
+      [day, day],
+      [day, { ...night, condition: { ...night.condition, entity_id: "sensor.other" } }],
+      [day, { ...night, condition: { ...night.condition, attribute: "mode" } }],
+      [day, { ...night, fixed: { power: "{{ load }}" } }],
+      [day, { ...night, fixed: { power: 4.5, states_power: { off: 1 } } }],
+      [day, { ...night, fixed: { power: -1 } }],
+    ])
+      expect(fixedModePair({ composite_config })).toBeUndefined();
+  });
+});
 
 describe("power measurements", () => {
   const vacuum = { deviceType: DeviceType.VACUUM_ROBOT, standbyPower: 2 } as PowerProfile;

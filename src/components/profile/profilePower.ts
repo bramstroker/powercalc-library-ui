@@ -1,9 +1,12 @@
 import { type DownloadLink, subProfileLinks } from "../../api/profileDetails.api";
 import { CalculationStrategy } from "../../types/CalculationStrategy";
+import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
 import { hasSwitchStates } from "../../utils/energy";
+import { typicalPowerFields } from "../../utils/profileMappers";
 
-import { record } from "./powerStates";
+import type { ModePair } from "./calculatorModel";
+import { constantWatts, power, record } from "./powerStates";
 
 type Config = Record<string, unknown>;
 export type Variant = { name: string; url?: string };
@@ -12,6 +15,65 @@ export type ProfilePower = {
   graphFiles?: DownloadLink[];
   variants: Variant[];
   initial?: { name: string; config: Config };
+  alternate?: { name: string; config: Config };
+};
+
+// Only combine known complementary modes. Two sizes or hardware revisions
+// must never become a daily schedule just because there are two files.
+export const cameraVariants = (profile: PowerProfile, variants: Variant[]) => {
+  if (
+    profile.deviceType !== DeviceType.CAMERA ||
+    profile.calculationStrategy !== CalculationStrategy.FIXED ||
+    profile.typicalPower != null ||
+    profile.standbyPower != null ||
+    variants.length !== 2
+  )
+    return;
+  const day = variants.find((v) => ["default", "day"].includes(v.name));
+  const night = variants.find((v) => ["infrared", "night", "night_vision"].includes(v.name));
+  return day?.url && night?.url ? { day, night } : undefined;
+};
+
+export const cameraReadings = (day?: Config, night?: Config): ModePair | undefined => {
+  const watts = (cfg?: Config) =>
+    cfg &&
+    cfg.standby_power == null &&
+    cfg.typical_power == null &&
+    (cfg.calculation_strategy == null || cfg.calculation_strategy === CalculationStrategy.FIXED)
+      ? constantWatts(cfg.fixed_config)
+      : undefined;
+  const dayPower = watts(day),
+    nightPower = watts(night);
+  if (dayPower == null || nightPower == null) return;
+  return [
+    { label: "Night mode", watts: nightPower },
+    { label: "Day mode", watts: dayPower },
+  ];
+};
+
+export const effectiveProfile = (
+  profile: PowerProfile,
+  base?: Config,
+  variant?: Config,
+): PowerProfile => {
+  const config = { ...base, ...variant };
+  const typical = variant?.typical_power != null ? variant : base;
+  const strategy =
+    Object.values(CalculationStrategy).find((s) => s === variant?.calculation_strategy) ??
+    profile.calculationStrategy;
+  // A measured dimmer assembly has a complete LUT. Its zero switch offset
+  // is not the consumption of the lights while on.
+  const assembly =
+    strategy === CalculationStrategy.LUT && profile.deviceType === DeviceType.SMART_DIMMER;
+  return {
+    ...profile,
+    calculationStrategy: strategy,
+    ...typicalPowerFields(typical?.typical_power, typical?.typical_power_description),
+    standbyPower: power(config.standby_power) ?? power(profile.standbyPower) ?? null,
+    standbyPowerOn: assembly
+      ? undefined
+      : (power(config.standby_power_on) ?? power(profile.standbyPowerOn)),
+  };
 };
 
 export const needsProfileConfig = (profile: PowerProfile) =>

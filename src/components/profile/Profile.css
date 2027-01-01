@@ -194,7 +194,8 @@
 .pc-variant select {
   width: 15rem;
 }
-.pc-profile select {
+.pc-profile select,
+.pc-mode input[type="number"] {
   font: inherit;
   color: inherit;
   background: var(--mui-palette-background-paper);

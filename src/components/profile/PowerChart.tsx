@@ -170,7 +170,7 @@ export const LightChart = ({
 }) => {
   const modes = lightModes(files);
   const [selected, setSelected] = useState("");
-  const current = modes.find((m) => m.mode === selected) ?? modes[0];
+  const current = modes.find((m) => m.mode === (selected || controls?.mode)) ?? modes[0];
   const { data, isLoading } = useCurves(current?.file);
   if (!current) return null;
   const picker = modes.length > 1 && (

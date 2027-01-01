@@ -17,10 +17,55 @@ export const power = (value: unknown): number | undefined => {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
 };
 
-const strategies = (config: Config): Config[] => {
+export const strategies = (config: Config): Config[] => {
   const composite = config.composite_config;
   const list = Array.isArray(composite) ? composite : record(composite).strategies;
   return Array.isArray(list) ? list.map(record) : [];
+};
+
+export const constantWatts = (value: unknown) => {
+  const fixed = record(value);
+  const watts = power(fixed.power);
+  if (watts == null || Object.values(record(fixed.states_power)).some((v) => v !== watts)) return;
+  return watts;
+};
+
+// Two distinct states of the same sensor can share a day. Each branch must
+// describe the whole device, including any overrides such as a camera's "off".
+export const fixedModePair = (config: Config): [Reading, Reading] | undefined => {
+  const { mode } = record(config.composite_config);
+  if (mode !== undefined && mode !== "stop_at_first") return;
+  const branches = strategies(config);
+  if (branches.length !== 2) return;
+
+  const single = (value: unknown) =>
+    Array.isArray(value) && value.length === 1 ? value[0] : value;
+  const [first, second] = branches.map((branch) => {
+    const condition = record(branch.condition);
+    const entity = single(condition.entity_id ?? branch.entity_id ?? "[[entity]]");
+    const state = single(condition.state);
+    const watts = constantWatts(branch.fixed);
+    if (
+      condition.condition !== "state" ||
+      typeof entity !== "string" ||
+      !entity.trim() ||
+      typeof state !== "string" ||
+      !/^[\w -]+$/u.test(state) ||
+      !state.trim() ||
+      watts == null
+    )
+      return;
+    const name = humanizeIdentifier(state);
+    const label = name === "Day" || name === "Night" ? name + " mode" : name;
+    return { entity, attribute: condition.attribute, state, reading: { label, watts } };
+  });
+  if (!first || !second || first.entity !== second.entity || first.attribute !== second.attribute)
+    return;
+  const { reading: a } = first;
+  const { reading: b } = second;
+  if (!a.label || !b.label || a.label === b.label) return;
+  // Keep the slider on night mode regardless of the order in model.json.
+  return first.state === "day" || first.state === "off" ? [b, a] : [a, b];
 };
 
 export const calibration = (config: Config): Sample[] => {
@@ -109,8 +154,17 @@ const dockStates = (config: Config): Reading[] => {
     const matches = (key: string) => active.some((id) => id.includes(":" + key + "]]"));
     const states = conditions.flatMap((c) => (Array.isArray(c.state) ? c.state : [c.state]));
     let label: string | undefined;
-    if (matches("dust_emptying")) label = "Emptying";
-    else if (matches("mop_washing")) label = "Mop washing";
+    const single = states.length === 1 ? states[0] : undefined;
+    if (
+      matches("dust_emptying") ||
+      single === "auto_emptying" ||
+      (single === "active" && String(condition.entity_id).includes(":auto_empty_status]]"))
+    )
+      label = "Emptying";
+    else if (single === "station_cleaning") label = "Station cleaning";
+    else if (matches("mop_washing") || single === "washing") label = "Mop washing";
+    else if (states.includes("drying") && conditions.every((c) => c.condition === "state"))
+      label = matches("charging_state") ? "Drying + charging" : "Drying";
     else if (matches("mop_drying"))
       label = states.includes("charging") ? "Drying + charging" : "Drying";
     else if (

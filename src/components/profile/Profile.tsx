@@ -11,12 +11,10 @@ import { useScenarioParams } from "../../hooks/useScenarioParams";
 import { profileJsonQuery, profileFilesQuery } from "../../queries/profileDetails.query";
 import { DATASET_TERMS_PATH } from "../../seo/dataset";
 import { CalculationStrategy } from "../../types/CalculationStrategy";
-import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
 import { comparisonGroup, hasSwitchStates, type DeviceLink } from "../../utils/energy";
 import { dailyHours, withPlugHours } from "../../utils/energyScenario";
 import { mainsVoltageBand } from "../../utils/libraryFiltering";
-import { typicalPowerFields } from "../../utils/profileMappers";
 import {
   profileHeading,
   humanizeIdentifier,
@@ -28,15 +26,19 @@ import { ManufacturerLogo } from "../manufacturer/logo/ManufacturerLogo";
 
 import { FilterLink } from "./attributes/ProfileAttributeGrid";
 import attributeStyles from "./attributes/ProfileAttributeGrid.css?inline";
+import { resolveCalculator } from "./calculatorModel";
 import { EnergyEstimate } from "./EnergyEstimate";
 import { ExternalResources } from "./ExternalResources";
-import { calibration, fanCurves, operatingStates, power } from "./powerStates";
 import profileStyles from "./Profile.css?inline";
 import { DeviceDetails, ProfileAttributesTab } from "./ProfileAttributesTab";
 import { ProfileFeedback } from "./ProfileFeedback";
 import { Contributors, ModelId } from "./ProfileIdentity";
 import { ProfileMetrics } from "./ProfileMetrics";
 import {
+  cameraReadings,
+  cameraVariants,
+  effectiveProfile,
+  type Variant,
   needsProfileConfig,
   profileVariants,
   selectVariant,
@@ -62,6 +64,27 @@ export const Profile = (props: Props) => (
   <ProfilePage key={props.profile.manufacturer.dirName + "/" + props.profile.modelId} {...props} />
 );
 
+const useVariant = (choice?: Variant, snapshot?: ProfilePower) => {
+  const cached = [snapshot?.initial, snapshot?.alternate].find(
+    (entry) => entry?.name === choice?.name,
+  )?.config;
+  const url = choice?.url;
+  const sub = useQuery({
+    queryKey: ["profile-variant", url],
+    enabled: !!url && !cached,
+    retry: false,
+    queryFn: ({ signal }) => {
+      if (!url) throw new Error("Missing subprofile");
+      return fetchModelFile(url, signal);
+    },
+  });
+  return {
+    data: cached ?? sub.data,
+    loading: !cached && sub.isLoading,
+    error: !cached && sub.isError,
+  };
+};
+
 const useProfileData = (
   profile: PowerProfile,
   requested: string | null,
@@ -84,35 +107,29 @@ const useProfileData = (
     !snapshot && base.isLoading && !variants.some((v) => v.name === requested)
       ? undefined
       : selectVariant(variants, config, requested);
-  const initial = snapshot?.initial;
-  const cached = initial && initial.name === choice?.name ? initial.config : undefined;
-  const url = choice?.url;
-  const sub = useQuery({
-    queryKey: ["profile-variant", url],
-    enabled: !!url && !cached,
-    retry: false,
-    queryFn: ({ signal }) => {
-      if (!url) throw new Error("Missing subprofile");
-      return fetchModelFile(url, signal);
-    },
-  });
-  const variant = cached ?? sub.data;
-  const merged = { ...config, ...variant };
-  const typicalSource = variant?.typical_power != null ? variant : config;
-  const effective = {
-    ...profile,
-    ...typicalPowerFields(typicalSource?.typical_power, typicalSource?.typical_power_description),
-    standbyPower: power(merged.standby_power) ?? profile.standbyPower,
-    standbyPowerOn: power(merged.standby_power_on) ?? profile.standbyPowerOn,
-  };
+  const pair = cameraVariants(profile, variants);
+  const other = pair && (choice === pair.day ? pair.night : pair.day);
+  const sub = useVariant(choice, snapshot);
+  const alternate = useVariant(other, snapshot);
+  const variant = sub.data;
+  const readings =
+    pair &&
+    (choice === pair.day
+      ? cameraReadings(variant, alternate.data)
+      : cameraReadings(alternate.data, variant));
+  const effective = effectiveProfile(profile, config, variant);
   return {
     names: variants.map((v) => v.name),
     selected: choice?.name,
-    config: merged,
+    config: { ...config, ...variant },
+    readings,
     variant,
     effective,
-    loading: (!snapshot && (base.isLoading || files.isLoading)) || sub.isLoading,
-    error: (!snapshot && (base.isError || files.isError)) || (!cached && sub.isError),
+    loading:
+      (!snapshot && (base.isLoading || files.isLoading)) ||
+      sub.loading ||
+      (!requested && alternate.loading),
+    error: (!snapshot && (base.isError || files.isError)) || sub.error,
   };
 };
 
@@ -124,22 +141,17 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
   const back = location.state?.libraryPath;
   const results =
     typeof back === "string" && back.startsWith("/") && !back.startsWith("//") && back !== "/";
-  const { names, selected, config, variant, effective, error, loading } = useProfileData(
+  const { names, selected, config, variant, effective, readings, error, loading } = useProfileData(
     profile,
     searchParams.get("variant"),
     powerData,
   );
-  const { manufacturer, modelId, calculationStrategy: strategy } = profile;
-  const fans =
-    profile.deviceType === DeviceType.FAN && strategy === CalculationStrategy.COMPOSITE
-      ? fanCurves(config)
-      : [];
-  const fan = fans.find((row) => row.label === searchParams.get("fan")) ?? fans[0];
-  const points = fan?.points ?? calibration(config);
+  const { manufacturer, modelId } = profile;
+  const strategy = effective.calculationStrategy;
   const light = strategy === CalculationStrategy.LUT;
   const graphs =
     light ||
-    (!hasSwitchStates(profile) &&
+    (!hasSwitchStates(effective) &&
       (strategy === CalculationStrategy.LINEAR || strategy === CalculationStrategy.COMPOSITE));
   const tabs = [
     ...(graphs ? [{ key: "graphs", label: "Graphs" }] : []),
@@ -156,14 +168,10 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
     hasSwitchStates(profile) &&
     searchParams.get("basis") === "catalogue";
   const estimateProfile = catalogue ? profile : effective;
-  const states = operatingStates(estimateProfile, catalogue ? {} : config);
-  const scenario = profileScenario(
-    estimateProfile,
-    states,
-    points,
-    searchParams,
-    fans.map((row) => row.label),
-  );
+  const combined = readings && !searchParams.has("variant") ? readings : undefined;
+  const calculator = resolveCalculator(estimateProfile, catalogue ? {} : config, combined);
+  const scenario = profileScenario(calculator, searchParams);
+  const { points } = scenario;
   const comparisonLink = results && back.startsWith(comparisonPath + "?") ? back : comparisonPath;
   const hours = dailyHours(searchParams);
   const backToPlugs =
@@ -174,11 +182,13 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
   const open = (tab: string) => updateSearchParams({ tab: tab === tabs[0].key ? null : tab });
   const needsVariant = profile.subProfileCount > 0 && !catalogue;
   const unavailable = needsVariant && (error || (!loading && !selected));
-  const pendingVariant = needsVariant && loading;
+  // Avoid briefly presenting the catalogue standby value as a complete year
+  // while the measured modes are still loading.
+  const pendingPower = loading && !catalogue && (needsVariant || profile.typicalPower == null);
   const setting = useLightSetting(
     estimateProfile,
     selected,
-    scenario.light && !pendingVariant && !unavailable,
+    scenario.lookup && !pendingPower && !unavailable,
     searchParams,
     powerData?.graphFiles,
   );
@@ -256,7 +266,7 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
         </div>
         <ProfileSetup
           profile={profile}
-          selected={selected}
+          selected={combined ? undefined : selected}
           names={names}
           loading={loading && !names.length}
           error={error && !names.length}
@@ -268,11 +278,18 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
           Subprofile{" "}
           <select
             disabled={!selected}
-            value={selected ?? ""}
+            value={combined ? "" : (selected ?? "")}
             onChange={(e) =>
-              updateSearchParams({ variant: e.target.value, basis: null, mode: null })
+              updateSearchParams({
+                variant: e.target.value || null,
+                basis: null,
+                mode: null,
+                features: null,
+                relays: null,
+              })
             }
           >
+            {readings && <option value="">Day and night</option>}
             {!selected && <option value="">{loading ? "Loading…" : "Unavailable"}</option>}
             {names.map((name) => (
               <option key={name} value={name}>
@@ -287,13 +304,11 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
         <div className="pc-panels">
           <EnergyEstimate
             profile={estimateProfile}
-            states={states}
             scenario={scenario}
-            points={points}
             tariff={tariff}
             params={params}
             catalogue={catalogue}
-            pending={pendingVariant}
+            pending={pendingPower}
             unavailable={unavailable}
             setting={setting}
             controls={controls}
@@ -334,7 +349,11 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
                 selectedTab === key && (
                   <Suspense fallback={pending}>
                     {key === "json" ? (
-                      <Json profile={profile} variant={variant} name={selected} />
+                      <Json
+                        profile={profile}
+                        variant={combined ? undefined : variant}
+                        name={selected}
+                      />
                     ) : loading ? (
                       pending
                     ) : (
@@ -356,7 +375,7 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
         <aside className="pc-sidebar">
           <ProfileMetrics profile={profile} summary={summary} />
           <DeviceDetails profile={profile} />
-          <ProfileFeedback profile={effective} variant={selected} />
+          <ProfileFeedback profile={effective} variant={combined ? undefined : selected} />
           <Contributors authors={profile.authors} />
           <Link to={DATASET_TERMS_PATH}>Profile data · CC BY 4.0 and attribution</Link>
           <ExternalResources links={resources} />

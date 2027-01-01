@@ -5,21 +5,19 @@ import type { useScenarioParams } from "../../hooks/useScenarioParams";
 import { ColorMode } from "../../types/ColorMode";
 import type { PowerProfile } from "../../types/PowerProfile";
 import { annualKwh } from "../../utils/energy";
-import { dailySchedule, formatEnergy } from "../../utils/energyScenario";
+import { formatEnergy } from "../../utils/energyScenario";
 import { PriceField, type Tariff } from "../shared/PriceField";
 
+import { shortActivity } from "./calculatorModel";
 import { EnergySlider } from "./EnergySlider";
 import { PowerFacts } from "./PowerFacts";
-import type { Reading, Sample } from "./powerStates";
-import { type ChartControls, type profileScenario, shortActivity } from "./profileScenario";
+import { type ChartControls, type profileScenario, scenarioEnergy } from "./profileScenario";
 import type { useLightSetting } from "./useLightSetting";
 
 type Props = {
   profile: PowerProfile;
   scenario: ReturnType<typeof profileScenario>;
   tariff: Tariff;
-  states: Reading[];
-  points: Sample[];
   params: ReturnType<typeof useScenarioParams>;
   catalogue: boolean;
   pending: boolean;
@@ -57,6 +55,7 @@ const MeasuredSlider = ({
 
 const Settings = ({ scenario, params, controls, setting, tariff, profile, catalogue }: Props) => {
   const {
+    model,
     activeLabel,
     light,
     toggle,
@@ -85,11 +84,45 @@ const Settings = ({ scenario, params, controls, setting, tariff, profile, catalo
     !profile.colorModes.includes(ColorMode.BRIGHTNESS);
   return (
     <div
-      className={light ? "pc-inputs pc-light-inputs" : "pc-inputs"}
+      className={scenario.multiple ? "pc-inputs pc-light-inputs" : "pc-inputs"}
       data-hs={colorOnly || undefined}
     >
       {interactive ? (
         <>
+          {model.kind === "multiSwitch" && (
+            <label className="pc-mode">
+              Relays switched on together
+              <input
+                type="number"
+                min={1}
+                max={model.limit ?? 99}
+                value={params.searchParams.get("relays") === "" ? "" : scenario.relays}
+                onChange={(e) => {
+                  if (e.target.value === "") params.updateSearchParams({ relays: "" });
+                  else if (e.target.validity.valid)
+                    change("relays", String(e.target.valueAsNumber), "1");
+                }}
+                onBlur={(e) => {
+                  if (!e.target.value) change("relays", "");
+                }}
+              />
+              <small>Count only relays on this device. Standby is included all day.</small>
+            </label>
+          )}
+          {model.kind === "light" && model.effects.length > 0 && (
+            <label className="pc-mode">
+              Lighting mode
+              <select
+                value={scenario.lookup ? "" : activeLabel}
+                onChange={(e) => change("mode", e.target.value)}
+              >
+                <option value="">Normal</option>
+                {model.effects.map((effect) => (
+                  <option key={effect.label}>{effect.label}</option>
+                ))}
+              </select>
+            </label>
+          )}
           {minutes ? (
             <EnergySlider
               label={activeLabel + " per day"}
@@ -108,6 +141,11 @@ const Settings = ({ scenario, params, controls, setting, tariff, profile, catalo
               change={setHours}
             />
           )}
+          {model.kind === "dual" && (
+            <small>
+              {model.idle.label} · {24 - hours} h per day
+            </small>
+          )}
           {toggle && (
             <div className="pc-modes pc-presets">
               {[0, 8, 24].map((h) => (
@@ -122,7 +160,7 @@ const Settings = ({ scenario, params, controls, setting, tariff, profile, catalo
               ))}
             </div>
           )}
-          {light &&
+          {scenario.lookup &&
             (setting.loading ? (
               <p className="pc-loading" role="status">
                 Loading measurements…
@@ -181,7 +219,32 @@ const Settings = ({ scenario, params, controls, setting, tariff, profile, catalo
               change={controls.setPosition}
             />
           )}
-          {scenario.fanModes.length === 1 && (
+          {scenario.features.length > 0 && (
+            <div className="pc-mode">
+              <small>Extra power during the selected hours only</small>
+              {scenario.features.map((feature) => (
+                <label key={feature.key}>
+                  <input
+                    type="checkbox"
+                    checked={scenario.enabled.includes(feature)}
+                    onChange={(event) =>
+                      change(
+                        "features",
+                        scenario.features
+                          .filter((f) =>
+                            f === feature ? event.target.checked : scenario.enabled.includes(f),
+                          )
+                          .map((f) => f.key)
+                          .join(","),
+                      )
+                    }
+                  />{" "}
+                  {feature.label} (+{feature.watts} W)
+                </label>
+              ))}
+            </div>
+          )}
+          {scenario.fanModes.length === 1 && !scenario.features.length && (
             <small>
               {scenario.fanModes[0] === "Fan only"
                 ? "Fan only, with optional features off."
@@ -207,7 +270,7 @@ const Settings = ({ scenario, params, controls, setting, tariff, profile, catalo
           {modes.length > 1 && (
             <label className="pc-mode">
               Operating mode
-              <select value={mode.label} onChange={(e) => change("mode", e.target.value)}>
+              <select value={mode?.label} onChange={(e) => change("mode", e.target.value)}>
                 {modes.map((m) => (
                   <option key={m.label}>{m.label}</option>
                 ))}
@@ -246,7 +309,7 @@ const Settings = ({ scenario, params, controls, setting, tariff, profile, catalo
         </div>
       )}
       <div className="pc-fields">
-        {light && (
+        {scenario.multiple && (
           <label>
             Number of lights
             <select value={count} onChange={(e) => change("count", e.target.value, "1")}>
@@ -263,10 +326,8 @@ const Settings = ({ scenario, params, controls, setting, tariff, profile, catalo
 };
 
 const Estimate = ({ scenario, profile, setting, tariff }: Props) => {
-  const { idle, hours, minutes, activeWatts, light, activeLabel, count, interactive, toggle } =
-    scenario;
-  const active = light ? setting.watts : activeWatts;
-  const energy = dailySchedule(idle?.watts, active, hours, count);
+  const { idle, hours, minutes, activeLabel, count, interactive, toggle, model } = scenario;
+  const { active, energy } = scenarioEnergy(scenario, setting.watts);
   const ownTime = minutes ? Math.round(hours * 60) + " min" : hours + " h";
   const rest = 1440 - Math.round(hours * 60);
   const remaining =
@@ -310,7 +371,13 @@ const Estimate = ({ scenario, profile, setting, tariff }: Props) => {
                     <span>{idle?.label}</span>
                     <b>{formatEnergy(energy.idle)}</b>
                   </div>
-                  <small>{breakdown(remaining, energy.idle)}</small>
+                  <small>
+                    {breakdown(
+                      remaining,
+                      energy.idle,
+                      model.kind === "dual" ? " at " + model.idle.watts + " W" : "",
+                    )}
+                  </small>
                 </>
               )}
             </>
@@ -341,8 +408,8 @@ const Estimate = ({ scenario, profile, setting, tariff }: Props) => {
 };
 
 export const EnergyEstimate = (props: Props) => {
-  const { profile, scenario, states, tariff, params, pending, unavailable } = props;
-  const { interactive, idle, constant, toggle, dock } = scenario;
+  const { profile, scenario, tariff, params, pending, unavailable } = props;
+  const { states, interactive, idle, constant, toggle, dock } = scenario;
   const annual = interactive || !!idle;
   const modes =
     states.length > 0 &&
@@ -393,6 +460,8 @@ export const EnergyEstimate = (props: Props) => {
                       fan: null,
                       mode: null,
                       minutes: null,
+                      relays: null,
+                      features: null,
                     })
                   }
                 >
