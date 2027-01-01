@@ -5,6 +5,7 @@ import {
   type DownloadLink,
 } from "../api/profileDetails.api";
 import {
+  cameraVariants,
   needsProfileConfig,
   profileVariants,
   selectVariant,
@@ -52,6 +53,11 @@ export const loadProfilePower = async (
   const initial = selected?.url
     ? { name: selected.name, config: await fetchModelFile(selected.url, signal) }
     : undefined;
+  const pair = cameraVariants(profile, variants);
+  const other = pair && (selected === pair.day ? pair.night : pair.day);
+  const alternate = other?.url
+    ? { name: other.name, config: await fetchModelFile(other.url, signal) }
+    : undefined;
   // Only power inputs belong in the static route. The JSON tab fetches the original document.
   const base = Object.fromEntries(
     Object.entries(config).filter(([key]) =>
@@ -59,6 +65,7 @@ export const loadProfilePower = async (
         "fixed_config",
         "linear_config",
         "composite_config",
+        "multi_switch_config",
         "standby_power",
         "standby_power_on",
         "typical_power",
@@ -70,7 +77,7 @@ export const loadProfilePower = async (
   const graphFiles = includeGraphs
     ? files.filter((f) => /\.(?:csv(?:\.gz)?|svg|png)$/u.test(f.path))
     : undefined;
-  return { base, variants, initial, graphFiles };
+  return { base, variants, initial, alternate, graphFiles };
 };
 
 // The build and refresh render routes serially. Reserve one of the six slots

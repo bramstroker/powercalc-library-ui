@@ -7,7 +7,6 @@ import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
 import { hasSwitchStates, isPlug } from "../../utils/energy";
 
-import type { Reading, Sample } from "./powerStates";
 import type { profileScenario } from "./profileScenario";
 
 type Fact = { label: string; value: string; help: string; estimated?: boolean };
@@ -43,12 +42,10 @@ const FactLabel = ({ label, help }: Pick<Fact, "label" | "help">) => {
 type Props = {
   profile: PowerProfile;
   scenario: ReturnType<typeof profileScenario>;
-  states: Reading[];
-  points: Sample[];
 };
 
-export const PowerFacts = ({ profile, scenario, states, points }: Props) => {
-  const { idle, constant, dock, plug, light } = scenario;
+export const PowerFacts = ({ profile, scenario }: Props) => {
+  const { states, points, idle, constant, dock, plug, light, model } = scenario;
   const { deviceSpecs: specs, typicalPower, standbyPower, standbyPowerEstimated } = profile;
   const facts: Fact[] = [];
   const watts = (label: string, value: number, help: string, estimated = false) =>
@@ -59,13 +56,16 @@ export const PowerFacts = ({ profile, scenario, states, points }: Props) => {
       typicalPower,
       "Estimated average power over a representative 24-hour day, including inactive periods.",
     );
-  else if (constant)
+  else if (model.kind === "constant")
     watts(
       "Average power",
-      constant.watts,
+      model.idle.watts,
       "Power used while this device runs continuously. The estimate assumes 24 hours a day.",
     );
-  if (standbyPower != null && !constant) {
+  if (model.kind === "dual") {
+    for (const reading of [model.active, model.idle])
+      watts(reading.label, reading.watts, "Power used while the device is in this mode.");
+  } else if (standbyPower != null && !constant) {
     if (plug)
       watts(
         "Switch off",
@@ -99,6 +99,12 @@ export const PowerFacts = ({ profile, scenario, states, points }: Props) => {
       profile.standbyPowerOn!,
       "Power used by the switch itself with the output on. Connected appliances are excluded.",
     );
+  if (model.kind === "multiSwitch")
+    watts(
+      "Per active relay",
+      model.perRelay,
+      "Extra power for each relay that is switched on, in addition to standby.",
+    );
   const away = states.find((r) => r.label === "Robot away");
   if (away)
     watts("Empty dock", away.watts, "Power drawn by the charging station while the robot is away.");
@@ -109,6 +115,7 @@ export const PowerFacts = ({ profile, scenario, states, points }: Props) => {
     !plug &&
     !constant &&
     peak !== idle?.watts &&
+    (model.kind !== "dual" || peak !== model.active.watts) &&
     (!dock || points.length)
   ) {
     if (dock)
@@ -207,6 +214,9 @@ export const PowerFacts = ({ profile, scenario, states, points }: Props) => {
           )}
         </div>
       )}
+      {model.kind === "light" && model.assembly && (
+        <p>Includes the driver and the lights in the selected setup.</p>
+      )}
       {dock && (
         <p>
           Standby covers the fully charged robot resting on its idle dock. Charging is excluded from
@@ -216,7 +226,10 @@ export const PowerFacts = ({ profile, scenario, states, points }: Props) => {
       {profile.deviceType === DeviceType.COVER ? (
         <p>Excludes the connected motor.</p>
       ) : (
-        (plug || profile.onlySelfUsage) && (
+        (plug ||
+          profile.onlySelfUsage ||
+          model.kind === "multiSwitch" ||
+          (model.kind === "light" && model.features.length > 0)) && (
           <p>
             Excludes connected appliances.
             {isPlug(profile) && specs?.maxLoadWatts == null && " This profile has no load rating."}

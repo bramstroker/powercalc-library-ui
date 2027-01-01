@@ -91,6 +91,19 @@ test.beforeEach(async ({ page }) => {
             ],
           },
           {
+            dir_name: "reolink",
+            full_name: "Reolink",
+            models: [
+              {
+                ...model,
+                id: "E340",
+                name: "E1 Zoom",
+                device_type: "camera",
+                calculation_strategy: "composite",
+              },
+            ],
+          },
+          {
             dir_name: "roborock",
             full_name: "Roborock",
             models: [
@@ -135,6 +148,54 @@ test.beforeEach(async ({ page }) => {
       json: { composite_config: { mode: "sum_all", strategies: [{ fixed: { power: 510 } }] } },
     }),
   );
+});
+
+test("splits a camera's daily use between night and day modes", async ({ page }) => {
+  const branch = (state: string, power: number) => ({
+    condition: {
+      condition: "state",
+      entity_id: "[[entity_by_translation_key:day_night_state]]",
+      state,
+    },
+    fixed: { power, states_power: { off: power } },
+  });
+  await page.route("**/profile/reolink/E340", (route) =>
+    route.fulfill({
+      json: {
+        composite_config: {
+          mode: "stop_at_first",
+          strategies: [branch("day", 1.9), branch("night", 4.5)],
+        },
+      },
+    }),
+  );
+  await page.goto("/profiles/reolink/e340");
+  const facts = page.getByRole("region", { name: "Power consumption" });
+  await expect(facts.locator("dl > div").filter({ hasText: "Day mode" })).toContainText("1.9 W");
+  await expect(facts.locator("dl > div").filter({ hasText: "Night mode" })).toContainText("4.5 W");
+  const calculator = page.getByRole("region", { name: "Energy & costs" });
+  const night = calculator.getByRole("slider", { name: "Night mode per day" });
+  const total = calculator.locator(".pc-year");
+  await expect(night).toHaveValue("12");
+  await expect(total).toContainText("28.03 kWh");
+  await calculator.getByLabel(/Electricity price/).fill("0.30");
+  await expect(total).toContainText("€8.41");
+  await night.press("ArrowRight");
+  await expect(page).toHaveURL("/profiles/reolink/e340?hours=12.5");
+  await page.reload();
+  await expect(calculator).toContainText("12.5 h/day at 4.5 W");
+  await expect(calculator).toContainText("11.5 h/day at 1.9 W");
+  await expect(total).toContainText("28.51 kWh");
+  await expect(total).toContainText("€8.55");
+  await page.setViewportSize({ width: 320, height: 780 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await night.press("Home");
+  await expect(total).toContainText("16.64 kWh");
+  await night.press("End");
+  await expect(total).toContainText("39.42 kWh");
+  await calculator.getByRole("button", { name: "Reset scenario" }).click();
+  await expect(night).toHaveValue("12");
+  await expect(total).toContainText("€8.41");
 });
 
 test("estimates white light from the selected sample, shares count and reuses the curve", async ({
@@ -476,4 +537,170 @@ test("shows only the measured idle draw for a mower with identical non-charging 
   await expect(calculator).toContainText("17.52 kWh");
   await expect(calculator.getByRole("slider")).toHaveCount(0);
   await expect(calculator.getByRole("table")).toHaveCount(0);
+});
+
+test("uses the selected relay increment, shares the schedule and resets it", async ({ page }) => {
+  const paths = ["eco/model.json", "normal/model.json"];
+  const links = paths.map((path) => ({ path, url: files + "relay/dual/" + path }));
+  await page.route("**/library/full", (route) =>
+    route.fulfill({
+      json: {
+        manufacturers: [
+          {
+            dir_name: "relay",
+            full_name: "Relay",
+            models: [
+              {
+                ...model,
+                id: "dual",
+                name: "Dual",
+                device_type: "smart_switch",
+                calculation_strategy: "multi_switch",
+                standby_power: 0.6,
+                sub_profile_count: 2,
+                only_self_usage: true,
+              },
+            ],
+          },
+        ],
+      },
+    }),
+  );
+  await page.route("**/download/relay/**", (route) => route.fulfill({ json: links }));
+  await page.route("**/profile/relay/**", (route) =>
+    route.fulfill({ json: { multi_switch_config: { power: 0.4 } } }),
+  );
+  await page.route(links[0].url, (route) =>
+    route.fulfill({ json: { multi_switch_config: { power: 0.3 } } }),
+  );
+  await page.route(links[1].url, (route) => route.fulfill({ json: {} }));
+  await page.goto("/profiles/relay/dual?hours=8");
+  const count = page.getByRole("spinbutton", { name: /Relays switched on together/ });
+  await count.fill("2");
+  await expect(page.locator(".pc-year")).toContainText("7.01 kWh");
+  await expect(page).toHaveURL(/relays=2/);
+  await page.reload();
+  await expect(count).toHaveValue("2");
+  await expect(page.locator(".pc-year")).toContainText("7.01 kWh");
+  await page.getByLabel("Subprofile").selectOption("normal");
+  await expect(count).toHaveValue("1");
+  await expect(page.locator(".pc-result")).toContainText("8 h/day at 1 W");
+  await page.getByRole("button", { name: "Reset scenario" }).click();
+  await expect(page.locator(".pc-year")).toContainText("8.76 kWh");
+});
+
+test("combines measured camera subprofiles and preserves explicit single-mode links", async ({
+  page,
+}) => {
+  const links = ["default", "infrared"].map((name) => ({
+    path: name + "/model.json",
+    url: files + "camera/indoor/" + name + "/model.json",
+  }));
+  await page.route("**/library/full", (route) =>
+    route.fulfill({
+      json: {
+        manufacturers: [
+          {
+            dir_name: "camera",
+            full_name: "Camera",
+            models: [
+              {
+                ...model,
+                id: "indoor",
+                name: "Indoor",
+                device_type: "camera",
+                sub_profile_count: 2,
+              },
+            ],
+          },
+        ],
+      },
+    }),
+  );
+  await page.route("**/download/camera/**", (route) => route.fulfill({ json: links }));
+  await page.route("**/profile/camera/**", (route) => route.fulfill({ json: {} }));
+  await page.route(links[0].url, (route) =>
+    route.fulfill({ json: { fixed_config: { power: 2 } } }),
+  );
+  await page.route(links[1].url, (route) =>
+    route.fulfill({ json: { fixed_config: { power: 4 } } }),
+  );
+  await page.goto("/profiles/camera/indoor");
+  const sub = page.getByLabel("Subprofile");
+  await expect(page.locator(".pc-year")).toContainText("26.28 kWh");
+  await sub.selectOption("infrared");
+  await expect(page.locator(".pc-year")).toContainText("35.04 kWh");
+  await page.reload();
+  await expect(page.locator(".pc-year")).toContainText("35.04 kWh");
+  await sub.selectOption({ label: "Day and night" });
+  await page.getByLabel("Night mode per day").press("Home");
+  await expect(page.locator(".pc-year")).toContainText("17.52 kWh");
+});
+
+test("uses color measurements when the white table has no curves", async ({ page }) => {
+  const links = ["color_temp.csv", "hs.csv"].map((path) => ({
+    path,
+    url: files + "signify/LCA001/" + path,
+  }));
+  await page.route("**/download/signify/**", (route) => route.fulfill({ json: links }));
+  await page.route(links[0].url, (route) =>
+    route.fulfill({ body: "bri,mired,watt\n1,1,1\n100,2,2\n255,3,3" }),
+  );
+  await page.route(links[1].url, (route) =>
+    route.fulfill({ body: "bri,hue,sat,watt\n1,0,0,1\n255,0,0,6" }),
+  );
+  await page.goto("/profiles/signify/lca001");
+  await expect(page.locator(".pc-result")).toContainText("at 6 W");
+  await expect(page.getByRole("img", { name: /Brightness 100%, 6 W/ })).toBeVisible();
+});
+
+test("keeps optional fan loads in the active hours and resets them", async ({ page }) => {
+  await page.route("**/library/full", (route) =>
+    route.fulfill({
+      json: {
+        manufacturers: [
+          {
+            dir_name: "dreo",
+            full_name: "Dreo",
+            models: [
+              {
+                ...model,
+                id: "fan",
+                name: "Fan",
+                device_type: "fan",
+                calculation_strategy: "composite",
+                standby_power: 1,
+              },
+            ],
+          },
+        ],
+      },
+    }),
+  );
+  await page.route("**/profile/dreo/fan", (route) =>
+    route.fulfill({
+      json: {
+        composite_config: {
+          mode: "sum_all",
+          strategies: [
+            { linear: { calibrate: ["50 -> 5", "100 -> 10"] } },
+            {
+              condition: { condition: "state", attribute: "oscillating", state: true },
+              fixed: { power: 2 },
+            },
+          ],
+        },
+      },
+    }),
+  );
+  await page.goto("/profiles/dreo/fan");
+  const extra = page.getByRole("checkbox", { name: /Oscillation/ });
+  await expect(page.locator(".pc-year")).toContainText("14.60 kWh");
+  await extra.check();
+  await expect(page.locator(".pc-year")).toContainText("17.52 kWh");
+  await page.reload();
+  await expect(extra).toBeChecked();
+  await page.getByRole("button", { name: "Reset scenario" }).click();
+  await expect(extra).not.toBeChecked();
+  await expect(page.locator(".pc-year")).toContainText("14.60 kWh");
 });

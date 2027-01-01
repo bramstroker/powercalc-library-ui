@@ -26,6 +26,26 @@ afterEach(() => {
 });
 
 describe("prerendered power data", () => {
+  it("preserves per-relay power in the static route", async () => {
+    const multi_switch_config = { power: 0.31 };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ multi_switch_config })));
+    const snapshot = await loadProfilePower({ ...profile, subProfileCount: 0 });
+    expect(snapshot?.base).toEqual({ multi_switch_config });
+  });
+
+  it("includes the second fixed camera reading in the prerendered route", async () => {
+    const fetch = vi.fn(async (url: string) => {
+      if (url.includes("/download/")) return Response.json(files);
+      if (url === source + "model.json")
+        return Response.json({ sub_profile_select: { default: "default" } });
+      return Response.json({ fixed_config: { power: url.includes("/night/") ? 4 : 2 } });
+    });
+    vi.stubGlobal("fetch", fetch);
+    const data = await loadProfilePower({ ...profile, deviceType: "camera" } as PowerProfile);
+    expect(data?.alternate).toEqual({ name: "night", config: { fixed_config: { power: 4 } } });
+    expect(fetch).toHaveBeenCalledTimes(4);
+  });
+
   it.each([false, true])(
     "loads just the preferred variant, including flattened file listings (%s)",
     async (flattened) => {
