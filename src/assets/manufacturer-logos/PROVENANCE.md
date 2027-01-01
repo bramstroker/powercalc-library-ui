@@ -90,36 +90,36 @@ Zooz source: [manufacturer header wordmark](https://www.getzooz.com/wp-content/u
 
 Source: <https://commons.wikimedia.org> — per file, below
 
-| File                | Manufacturer  | Rendering                               | Shapes                                     | Licence       |
-| ------------------- | ------------- | --------------------------------------- | ------------------------------------------ | ------------- |
-| `apc.svg`           | apc           | two-tone                                | square + wide                              | Public domain |
-| `bang-olufsen.svg`  | bang olufsen  | monochrome                              | square + wide                              | Public domain |
-| `blaupunkt.svg`     | blaupunkt     | monochrome (square), two-tone (wide)    | square + wide                              | Public domain |
+| File                | Manufacturer  | Rendering                               | Shapes                                     | Licence                       |
+| ------------------- | ------------- | --------------------------------------- | ------------------------------------------ | ----------------------------- |
+| `apc.svg`           | apc           | two-tone                                | square + wide                              | Public domain                 |
+| `bang-olufsen.svg`  | bang olufsen  | monochrome                              | square + wide                              | Public domain                 |
+| `blaupunkt.svg`     | blaupunkt     | monochrome (square), two-tone (wide)    | square + wide                              | Public domain                 |
 | `canon.svg`         | canon         | monochrome                              | square                                     | Public domain (`PD-textlogo`) |
-| `cree.svg`          | cree          | monochrome                              | square                                     | Public domain |
-| `dyson.svg`         | dyson         | monochrome                              | square                                     | Public domain |
-| `eglo.svg`          | eglo          | full colour                             | square                                     | Public domain |
-| `eq-3.svg`          | eq-3          | monochrome                              | square                                     | Public domain |
-| `eve.svg`           | eve           | monochrome                              | square                                     | Public domain |
-| `google.svg`        | google        | full colour                             | square                                     | Public domain |
-| `harman-kardon.svg` | harman kardon | monochrome                              | square                                     | Public domain |
-| `hornbach.svg`      | hornbach      | full colour                             | square + wide                              | Public domain |
-| `ikea.svg`          | ikea          | full colour                             | square                                     | Public domain |
-| `intelbras.svg`     | intelbras     | monochrome                              | square                                     | Public domain |
-| `ledvance.svg`      | ledvance      | full colour                             | square + wide                              | Public domain |
+| `cree.svg`          | cree          | monochrome                              | square                                     | Public domain                 |
+| `dyson.svg`         | dyson         | monochrome                              | square                                     | Public domain                 |
+| `eglo.svg`          | eglo          | full colour                             | square                                     | Public domain                 |
+| `eq-3.svg`          | eq-3          | monochrome                              | square                                     | Public domain                 |
+| `eve.svg`           | eve           | monochrome                              | square                                     | Public domain                 |
+| `google.svg`        | google        | full colour                             | square                                     | Public domain                 |
+| `harman-kardon.svg` | harman kardon | monochrome                              | square                                     | Public domain                 |
+| `hornbach.svg`      | hornbach      | full colour                             | square + wide                              | Public domain                 |
+| `ikea.svg`          | ikea          | full colour                             | square                                     | Public domain                 |
+| `intelbras.svg`     | intelbras     | monochrome                              | square                                     | Public domain                 |
+| `ledvance.svg`      | ledvance      | full colour                             | square + wide                              | Public domain                 |
 | `lg.svg`            | lg            | full colour (square), two-tone (wide)   | square + wide                              | Public domain (`PD-textlogo`) |
-| `lidl.svg`          | lidl          | full colour                             | square                                     | Public domain |
-| `moes.svg`          | moes          | monochrome                              | square                                     | CC BY-SA 4.0  |
-| `osram.svg`         | osram         | monochrome                              | square                                     | Public domain |
-| `philips.svg`       | philips       | full colour (square), monochrome (wide) | square + wide (square from `philips-mark`) | Public domain |
-| `roborock.svg`      | roborock      | full colour                             | square + wide                              | Public domain |
-| `signify.svg`       | signify       | full colour                             | square + wide                              | Public domain |
-| `telefunken.svg`    | telefunken    | full colour                             | square                                     | Public domain |
-| `tp-link.svg`       | tp-link       | monochrome                              | square + wide                              | Public domain |
-| `tripp-lite.svg`    | tripp lite    | monochrome                              | square                                     | Public domain |
-| `trust.svg`         | trust         | two-tone                                | square                                     | Public domain |
+| `lidl.svg`          | lidl          | full colour                             | square                                     | Public domain                 |
+| `moes.svg`          | moes          | monochrome                              | square                                     | CC BY-SA 4.0                  |
+| `osram.svg`         | osram         | monochrome                              | square                                     | Public domain                 |
+| `philips.svg`       | philips       | full colour (square), monochrome (wide) | square + wide (square from `philips-mark`) | Public domain                 |
+| `roborock.svg`      | roborock      | full colour                             | square + wide                              | Public domain                 |
+| `signify.svg`       | signify       | full colour                             | square + wide                              | Public domain                 |
+| `telefunken.svg`    | telefunken    | full colour                             | square                                     | Public domain                 |
+| `tp-link.svg`       | tp-link       | monochrome                              | square + wide                              | Public domain                 |
+| `tripp-lite.svg`    | tripp lite    | monochrome                              | square                                     | Public domain                 |
+| `trust.svg`         | trust         | two-tone                                | square                                     | Public domain                 |
 | `ubiquiti.svg`      | ubiquiti      | monochrome                              | square                                     | Public domain (`PD-textlogo`) |
-| `velux.svg`         | velux         | full colour                             | square                                     | Public domain |
+| `velux.svg`         | velux         | full colour                             | square                                     | Public domain                 |
 
 Blaupunkt source: [Blaupunkt-brand.svg by Robert Bosch](https://commons.wikimedia.org/wiki/File:Blaupunkt-brand.svg).
 The square uses the blue dot. The wide version keeps the dot blue and adapts the lettering to the theme.
@@ -127,7 +127,7 @@ The square uses the blue dot. The wide version keeps the dot blue and adapts the
 Source artwork: [Canon wordmark](https://commons.wikimedia.org/wiki/File:Canon_wordmark.svg)
 and [Ubiquiti U mark](https://commons.wikimedia.org/wiki/File:Ubiquiti_Logo_2023.svg).
 
-LG source: [LG logo (2014)](https://commons.wikimedia.org/wiki/File:LG_logo_(2014).svg). The square uses the emblem and the wide version themes the grey lettering.
+LG source: [LG logo (2014)](<https://commons.wikimedia.org/wiki/File:LG_logo_(2014).svg>). The square uses the emblem and the wide version themes the grey lettering.
 
 ## Supplied by the maintainer
 
