@@ -16,6 +16,10 @@ export const FACET_KEYS = [
   "socket",
   "formFactor",
   "connectivity",
+  "discovery",
+  "integration",
+  "powerMonitoring",
+  "standbySource",
   "mainsVoltage",
 ] as const;
 
@@ -50,6 +54,10 @@ export const FACET_LABELS: Record<FacetKey, string> = {
   socket: "Socket",
   formFactor: "Form factor",
   connectivity: "Connectivity",
+  discovery: "Discovery",
+  integration: "Listed integration",
+  powerMonitoring: "Built-in power monitoring",
+  standbySource: "Standby power source",
   mainsVoltage: "Mains voltage",
 };
 
@@ -80,6 +88,10 @@ export const createEmptyFilters = (): LibraryFilters => ({
     socket: [],
     formFactor: [],
     connectivity: [],
+    discovery: [],
+    integration: [],
+    powerMonitoring: [],
+    standbySource: [],
     mainsVoltage: [],
   },
   ranges: {},

@@ -74,6 +74,10 @@ describe("serializeFilters", () => {
     filters.facets.deviceType = ["light", "smart_switch"];
     filters.facets.author = ["Bram"];
     filters.facets.qualityBand = ["Not applicable"];
+    filters.facets.discovery = ["automatic"];
+    filters.facets.powerMonitoring = ["no"];
+    filters.facets.standbySource = ["estimated"];
+    filters.facets.integration = ["hue", "esphome"];
     filters.ranges.maxPower = [0, 50];
     filters.createdAfter = "2025-01-01";
 

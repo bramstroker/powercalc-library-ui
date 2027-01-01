@@ -3,6 +3,7 @@ import Link from "@mui/material/Link";
 import { Link as RouterLink } from "react-router";
 
 import type { PowerProfile } from "../../../types/PowerProfile";
+import { getFacetValues } from "../../../utils/libraryFiltering";
 import { humanizeIdentifier } from "../../../utils/profilePresentation";
 import { manufacturerPath, profilePath } from "../../../utils/urlSlugs.mjs";
 import { ValueChips } from "../AliasChips";
@@ -31,10 +32,12 @@ export const createDeviceAttributes = (profile: PowerProfile): ProfileAttribute[
   },
   {
     label: "Discovery",
-    value:
-      profile.discoveryBy === "manual"
+    value: getFacetValues(profile, "discovery")[0],
+    filterKey: "discovery",
+    display: (value) =>
+      value === "manual"
         ? "Not available (manual setup only)"
-        : `Automatic, by ${profile.discoveryBy ?? "entity"}`,
+        : `Automatic, by ${profile.discoveryBy?.replace("_", " ") ?? "entity"}`,
     group: "device",
   },
   {
@@ -60,9 +63,10 @@ export const createDeviceAttributes = (profile: PowerProfile): ProfileAttribute[
   },
   {
     label: "Power monitoring",
-    value: profile.deviceSpecs?.powerMonitoring,
+    value: getFacetValues(profile, "powerMonitoring")[0],
     group: "device",
-    render: (value) => (value ? "Yes" : "No"),
+    filterKey: "powerMonitoring",
+    display: humanizeIdentifier,
   },
   {
     label: "Linked profile",

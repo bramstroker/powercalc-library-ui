@@ -653,3 +653,47 @@ for (const width of [320, 1024]) {
     await expect(browse).toBeHidden();
   });
 }
+
+test("combines discovery, integration and standby filters in shareable URLs", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .getByTestId("facet-discovery")
+    .getByRole("checkbox", { name: /Automatic 3/ })
+    .click();
+  await page.getByRole("button", { name: "Advanced filters", exact: true }).click();
+  await page.getByTestId("facet-integration").getByRole("checkbox", { name: /hue/ }).click();
+  await page
+    .getByTestId("facet-standbySource")
+    .getByRole("checkbox", { name: /^Estimated/ })
+    .click();
+  await expect(page).toHaveURL("/?discovery=automatic&integration=hue&standbySource=estimated");
+  await page.reload();
+  await expect(page.getByRole("gridcell", { name: "LCA001" })).toBeVisible();
+  await expect(page.getByRole("gridcell", { name: "LCT010" })).toHaveCount(0);
+  await expect(
+    page.getByTestId("facet-integration").getByRole("checkbox", { name: /hue/ }),
+  ).toBeChecked();
+});
+
+test("keeps unknown built-in monitoring out of both yes and no", async ({ page }) => {
+  const manufacturer = library.manufacturers[2];
+  const base = manufacturer.models[0];
+  const models = [
+    base,
+    { ...base, id: "S32", device_specs: { power_monitoring: true } },
+    { ...base, id: "S33", device_specs: { power_monitoring: false } },
+  ];
+  await page.route("**/library/full", (route) =>
+    route.fulfill({ json: { manufacturers: [{ ...manufacturer, models }] } }),
+  );
+  await page.goto("/about");
+  await page.getByRole("banner").getByRole("link", { name: "Powercalc Profile Library" }).click();
+  const monitoring = page.getByTestId("facet-powerMonitoring");
+  await monitoring.getByRole("checkbox", { name: "No 1" }).click();
+  await expect(page).toHaveURL("/?powerMonitoring=no");
+  await expect(page.getByRole("gridcell", { name: "S33" })).toBeVisible();
+  await expect(page.getByRole("gridcell", { name: "S32" })).toHaveCount(0);
+  await monitoring.getByRole("checkbox", { name: "Yes 1" }).click();
+  await expect(page.getByRole("gridcell", { name: "S32" })).toBeVisible();
+  await expect(page.getByRole("gridcell", { name: "S31" })).toHaveCount(0);
+});
