@@ -126,9 +126,9 @@ describe("Contributors", () => {
       "href",
       "/contribute",
     );
-    expect(screen.getByRole("link", { name: "View top contributors" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "View profile contributions" })).toHaveAttribute(
       "href",
-      "/statistics/top-contributors",
+      "/statistics/contributions?period=90d",
     );
     expect(within(screen.getByTestId("recent-contributor-list")).getAllByRole("link")).toHaveLength(
       2,

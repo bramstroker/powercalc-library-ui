@@ -46,8 +46,3 @@ export const matchStats = (counts: Counts) => {
   const assessed = matched + (counts.no_profile_match ?? 0);
   return { matched, assessed, rate: assessed ? matched / assessed : null };
 };
-
-export const percent = new Intl.NumberFormat("en-US", {
-  style: "percent",
-  maximumFractionDigits: 2,
-});

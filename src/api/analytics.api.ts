@@ -172,7 +172,7 @@ export const fetchTimeseries = async (
   url.searchParams.append("from", from.toISOString().split("T")[0]);
   url.searchParams.append("to", to.toISOString().split("T")[0]);
 
-  const res = await fetch(url.toString());
+  const res = await fetch(url.toString(), { signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error("Failed to fetch timeseries data");
   return res.json();
 };

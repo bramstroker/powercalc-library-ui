@@ -132,7 +132,7 @@ test("links from the profile logo back to its manufacturer", async ({ page }) =>
 test("links the top manufacturers table to the manufacturer pages", async ({ page }) => {
   await page.goto("/statistics/top-manufacturers");
 
-  await page.getByRole("link", { name: "Signify" }).click();
+  await page.getByRole("link", { name: "Signify", exact: true }).click();
 
   await expect(page).toHaveURL("/manufacturers/signify");
 });

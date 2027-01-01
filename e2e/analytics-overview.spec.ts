@@ -20,13 +20,10 @@ test("exposes every usage dashboard from the analytics overview", async ({ page 
     "https://docs.powercalc.nl/misc/analytics/",
   );
   const dashboards = [
-    ["Discovery", "/analytics/discovery"],
     ["Sensor health", "/analytics/sensor-health"],
-    ["Group sizes", "/analytics/group-sizes"],
     ["Sensor usage", "/analytics/sensor-dimensions"],
-    ["Installation statistics", "/analytics/installations"],
-    ["Profile usage", "/analytics/profiles"],
-    ["Usage over time", "/analytics/time-series"],
+    ["Installations", "/analytics/installations"],
+    ["Profiles & discovery", "/analytics/profiles"],
   ];
   for (const [name, href] of dashboards) {
     const link = page
@@ -36,7 +33,9 @@ test("exposes every usage dashboard from the analytics overview", async ({ page 
     await expect(link).toHaveAttribute("href", href);
   }
 
-  await page.getByRole("link", { name: /Usage over time/ }).click();
+  await expect(page.getByRole("region", { name: "Highlights" })).toHaveCount(0);
+  await page.getByRole("heading", { name: "Installations", level: 2, exact: true }).click();
+  await page.getByRole("link", { name: "Trends", exact: true }).click();
 
   await expect(page).toHaveURL("/analytics/time-series");
   await expect(page.getByRole("heading", { name: "Usage over time" })).toBeVisible();
@@ -92,11 +91,23 @@ test("uses 30 complete UTC days for both installation trends and the opt-in tota
     });
   });
   await page.goto("/analytics");
-  await page.getByRole("link", { name: /Installation statistics/ }).click();
+  await page.getByRole("link", { name: /Installations/ }).click();
   await expect(page.getByText("7 new opt-ins in 30 days", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "View opt-in trend" })).toHaveAttribute(
+    "href",
+    "/analytics/time-series?metric=optin_date",
+  );
   for (const metric of ["optin_date", "sensors"]) {
     expect(ranges.get(metric)).toEqual(["2026-01-30", "2026-02-28"]);
   }
+  const sensor = page.getByRole("link", { name: "View sensor trend" });
+  await expect(sensor.getByRole("img", { name: "30-day trend" })).toBeVisible();
+  await sensor.click();
+  await expect(page.getByRole("combobox", { name: "Metric" })).toHaveText("Net sensor change");
+  await expect(page.getByRole("link", { name: "Trends", exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
 });
 
 test("keeps the chart and its controls in view on a narrow phone", async ({ page }) => {
@@ -114,7 +125,14 @@ test("keeps the chart and its controls in view on a narrow phone", async ({ page
   await bar.click();
   await expect(bar).toHaveAttribute("aria-pressed", "true");
   await expect(line).toHaveAttribute("aria-pressed", "false");
-  await expect(page.locator(".MuiBarChart-element").first()).toBeInViewport({ ratio: 1 });
+  const barElement = page.locator(".MuiBarChart-element").first();
+  await expect(barElement).toBeInViewport();
+  // Subpixel SVG bars can return intersection ratios just below 1 even when fully visible.
+  const bounds = await barElement.boundingBox();
+  expect(bounds!.x).toBeGreaterThanOrEqual(0);
+  expect(bounds!.y).toBeGreaterThanOrEqual(0);
+  expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
+  expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(844);
   await page.getByRole("combobox", { name: "Grouping" }).click();
   await page.getByRole("option", { name: "Month" }).click();
   await expect(page.getByRole("combobox", { name: "Grouping" })).toHaveText("Month");
@@ -189,7 +207,7 @@ test("keeps country totals and shares visible on narrow phones", async ({ page }
   );
   // The client has a different country sample from the prerender fixture.
   await page.goto("/analytics");
-  await page.getByRole("link", { name: "Installation statistics" }).click();
+  await page.getByRole("link", { name: "Installations" }).click();
   await page
     .getByRole("region", { name: "Installations by country" })
     .getByRole("button", { name: "View all" })
@@ -309,3 +327,41 @@ for (const width of [320, 1280]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
+
+test("connects profile reports and group size details on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/analytics/profiles");
+  const profileNav = page.getByRole("navigation", { name: "Profiles & discovery" });
+  await profileNav.getByRole("link", { name: "Discovery", exact: true }).click();
+  await expect(page).toHaveURL("/analytics/discovery");
+  await profileNav.getByRole("link", { name: "Missing profiles" }).click();
+  await expect(page).toHaveURL("/analytics/profiles?view=missing");
+  await expect(profileNav.getByRole("link", { name: "Missing profiles" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.goto("/analytics/sensor-dimensions");
+  const sensorNav = page.getByRole("navigation", { name: "Sensor usage" });
+  await sensorNav.getByRole("link", { name: "Group sizes" }).click();
+  await expect(page).toHaveURL("/analytics/group-sizes");
+  await sensorNav.getByRole("link", { name: "Categories" }).click();
+  await expect(page).toHaveURL("/analytics/sensor-dimensions");
+});
+
+test("keeps the installation reports usable when the opt-in trend fails", async ({ page }) => {
+  await page.route("**/analytics/timeseries?*", (route) =>
+    new URL(route.request().url()).searchParams.get("metric") === "optin_date"
+      ? route.fulfill({ status: 503 })
+      : route.continue(),
+  );
+  await page.goto("/analytics");
+  await page.getByRole("heading", { level: 2, name: "Installations", exact: true }).click();
+  await expect(page.getByRole("link", { name: "View opt-in trend" })).toHaveText(
+    "Trend unavailable",
+  );
+  await expect(
+    page.getByRole("link", { name: "View sensor trend" }).getByRole("img"),
+  ).toBeVisible();
+  await expect(page.getByRole("region", { name: "Installations by country" })).toBeVisible();
+});

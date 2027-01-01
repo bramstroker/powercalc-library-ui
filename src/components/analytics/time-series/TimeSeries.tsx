@@ -15,13 +15,19 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import React, { useState } from "react";
 
+import { useUrlSearchParams } from "../../../hooks/useUrlSearchParams";
 import { analyticsTimeSeriesQuery } from "../../../queries/analytics.query";
 import type { analyticsDates } from "../../../queries/analyticsDates";
 import { numberFormat } from "../../../utils/formatters";
-import type { ChartType } from "../../shared/charts/TimeSeriesChart";
-import { Grouping, TimeSeriesChart } from "../../shared/charts/TimeSeriesChart";
+import {
+  type ChartType,
+  Grouping,
+  TimeSeriesChart,
+  usageLabel,
+} from "../../shared/charts/TimeSeriesChart";
+import { ReportError } from "../../shared/ReportError";
+import { ReportPanel } from "../../shared/ReportPanel";
 import { AnalyticsHeader } from "../AnalyticsHeader";
-import { ReportError } from "../ReportError";
 
 import { firstTrendDate, groupTrend, trendMetrics } from "./trends";
 
@@ -43,23 +49,27 @@ const TrendPanel = ({
   const { data, isError, refetch } = useQuery(
     analyticsTimeSeriesQuery(metric.value, "day", "UTC", start, end),
   );
-  const trend = React.useMemo(() => {
-    const points = data?.series.find((s) => s.name === metric.value)?.points;
-    return groupTrend(points ?? [], start, end, grouping);
-  }, [data, metric, start, end, grouping]);
+  const trend = React.useMemo(
+    () => groupTrend(data ?? [], start, end, grouping),
+    [data, start, end, grouping],
+  );
+  const event =
+    new Date(metric.event.date) >= start && new Date(metric.event.date) <= end
+      ? metric.event
+      : undefined;
   return (
-    <Box component="section" aria-label={metric.label} sx={{ mt: 2, mb: 2 }}>
-      <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", alignItems: "baseline", mb: 0.5 }}>
-        <Typography component="h2" variant="h6" sx={{ mr: "auto" }}>
-          {metric.label}
-        </Typography>
-        {data && trend.reported > 0 && (
+    <ReportPanel
+      title={metric.label}
+      sx={{ my: 2 }}
+      actions={
+        data && trend.reported > 0 ? (
           <Typography variant="body2" color="text.secondary">
             {numberFormat.format(trend.total)} total · {trend.reported} of {trend.days} days
             reported
           </Typography>
-        )}
-      </Box>
+        ) : null
+      }
+    >
       {!data ? (
         isError ? (
           <ReportError report={metric.label.toLowerCase()} retry={() => void refetch()} />
@@ -68,19 +78,25 @@ const TrendPanel = ({
         )
       ) : trend.reported ? (
         <TimeSeriesChart
-          series={trend.series}
-          label={metric.label}
-          chartType={chartType}
-          grouping={grouping}
+          title={metric.label}
+          axis={trend.series.map((point) => point.date)}
+          formatTick={(date) => usageLabel(date, grouping)}
+          lines={[{ data: trend.series.map((point) => point.count), label: metric.label }]}
+          bars={chartType === "bar"}
           height={compact ? 200 : 320}
-          hideLegend
+          marker={grouping === Grouping.Day ? event?.date : undefined}
         />
       ) : (
         <Typography color="text.secondary">
           No data for this period. Try a different date range.
         </Typography>
       )}
-    </Box>
+      {event && (
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+          {event.date} · {event.text}
+        </Typography>
+      )}
+    </ReportPanel>
   );
 };
 
@@ -94,7 +110,9 @@ const dateFieldSx = {
 
 export const TimeSeries = ({ dates }: { dates: ReturnType<typeof analyticsDates> }) => {
   const [selectedGrouping, setSelectedGrouping] = useState<Grouping>(Grouping.Day);
-  const [selectedMetric, setSelectedMetric] = useState("all");
+  const { searchParams, updateSearchParams } = useUrlSearchParams();
+  const selectedMetric =
+    trendMetrics.find((m) => m.value === searchParams.get("metric"))?.value ?? "all";
   const [chartType, setChartType] = useState<ChartType>("line");
 
   const [startDate = dates.start, setStartDate] = useState<Date>();
@@ -105,7 +123,7 @@ export const TimeSeries = ({ dates }: { dates: ReturnType<typeof analyticsDates>
   };
 
   const handleMetricChange = (event: SelectChangeEvent) => {
-    setSelectedMetric(event.target.value);
+    updateSearchParams({ metric: event.target.value === "all" ? null : event.target.value });
   };
 
   const handleStartDateChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -235,11 +253,7 @@ export const TimeSeries = ({ dates }: { dates: ReturnType<typeof analyticsDates>
           selected?.description ??
           "Compare installation dates, first reports and net changes in reported sensors across the same complete UTC days."
         }
-        breadcrumbItems={[
-          { label: "Home", to: "/" },
-          { label: "Analytics", to: "/analytics" },
-          { label: "Usage over time" },
-        ]}
+        breadcrumb="Usage over time"
       />
       {filterControls}
 

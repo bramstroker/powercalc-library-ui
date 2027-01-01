@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { languagesQuery } from "../../../queries/analytics.query";
-import { ReportError } from "../ReportError";
+import { ReportError } from "../../shared/ReportError";
 
 import { rankedLanguages } from "./breakdowns";
 import { InstallationDistribution } from "./InstallationDistribution";

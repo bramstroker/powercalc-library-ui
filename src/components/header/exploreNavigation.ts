@@ -41,7 +41,7 @@ export const EXPLORE_NAVIGATION: ExploreNavigationSection[] = [
     label: "Data & research",
     items: [
       { label: "Research", path: "/research", icon: ScienceOutlinedIcon },
-      { label: "Library statistics", path: "/statistics", icon: BarChartIcon },
+      { label: "Project statistics", path: "/statistics", icon: BarChartIcon },
       { label: "Usage analytics", path: "/analytics", icon: AnalyticsOutlinedIcon },
     ],
   },

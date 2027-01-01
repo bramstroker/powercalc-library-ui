@@ -1,18 +1,18 @@
 import { FormControlLabel, Grid, Switch } from "@mui/material";
-import { useSuspenseQueries } from "@tanstack/react-query";
+import { useQueries, useSuspenseQueries } from "@tanstack/react-query";
 import React from "react";
 
-import type { TimeseriesResponse } from "../../../api/analytics.api";
 import { useSummary } from "../../../hooks/useSummary";
 import {
   analyticsCountriesQuery,
   analyticsTimeSeriesQuery,
   analyticsVersionsQuery,
 } from "../../../queries/analytics.query";
-import { addUTCDays, type analyticsDates } from "../../../queries/analyticsDates";
+import type { analyticsDates } from "../../../queries/analyticsDates";
 import { numberFormat } from "../../../utils/formatters";
 import { AnalyticsHeader } from "../AnalyticsHeader";
 import { InstallationMetrics } from "../InstallationMetrics";
+import { groupTrend } from "../time-series/trends";
 
 import { rankedVersions } from "./breakdowns";
 import { ConfigurationStats } from "./ConfigurationStats";
@@ -22,54 +22,16 @@ import { MetricTrend } from "./MetricTrend";
 import { TopCountriesList } from "./TopCountriesList";
 import { VersionChart } from "./VersionChart";
 
-type SparkPoint = { label: string; value: number };
-
-const formatUTCDateKey = (d: Date) => {
-  const y = d.getUTCFullYear();
-  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(d.getUTCDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-};
-
-const buildSparklineData = (
-  response: TimeseriesResponse,
-  metric: string,
-  fromUTC: Date,
-  toUTC: Date,
-  locale = "en-US",
-): SparkPoint[] => {
-  const points = response.series.find((s) => s.name === metric)?.points ?? [];
-
-  if (!points.length) return [];
-  const map = new Map<string, number>();
-  for (const p of points) {
-    map.set(p.ts, p.value);
-  }
-
-  const result: SparkPoint[] = [];
-  for (let d = new Date(fromUTC); d <= toUTC; d = addUTCDays(d, 1)) {
-    const key = formatUTCDateKey(d);
-    const label = d.toLocaleDateString(locale, { month: "short", day: "numeric", timeZone: "UTC" });
-    result.push({ label, value: map.get(key) ?? 0 });
-  }
-
-  return result;
-};
-
 export const Installations = ({ dates }: { dates: ReturnType<typeof analyticsDates> }) => {
   const { data: summaryData } = useSummary();
 
   const { fromUTC, toUTC } = dates;
 
-  const [
-    { data: versionsData },
-    { data: countriesData },
-    { data: optinsData },
-    { data: sensorsData },
-  ] = useSuspenseQueries({
+  const [{ data: versionsData }, { data: countriesData }] = useSuspenseQueries({
+    queries: [analyticsVersionsQuery(), analyticsCountriesQuery()],
+  });
+  const [optinsData, sensorsData] = useQueries({
     queries: [
-      analyticsVersionsQuery(),
-      analyticsCountriesQuery(),
       analyticsTimeSeriesQuery("optin_date", "day", "UTC", fromUTC, toUTC),
       analyticsTimeSeriesQuery("sensors", "day", "UTC", fromUTC, toUTC),
     ],
@@ -87,26 +49,11 @@ export const Installations = ({ dates }: { dates: ReturnType<typeof analyticsDat
     summaryData.sampled_installations,
   );
 
-  const optinsSeries = React.useMemo(
-    () => buildSparklineData(optinsData, "optin_date", fromUTC, toUTC),
-    [optinsData, fromUTC, toUTC],
-  );
-
-  const sensorsSeries = React.useMemo(
-    () => buildSparklineData(sensorsData, "sensors", fromUTC, toUTC),
-    [sensorsData, fromUTC, toUTC],
-  );
-
-  const avgSensorsPerInstallation = React.useMemo(() => {
-    if (!summaryData.sampled_installations) {
-      return 0;
-    }
-    return summaryData.total_sensors / summaryData.sampled_installations;
-  }, [summaryData]);
-
-  const optinsLastMonth = React.useMemo(() => {
-    return optinsSeries.reduce((sum, point) => sum + point.value, 0);
-  }, [optinsSeries]);
+  const optins = groupTrend(optinsData.data ?? [], fromUTC, toUTC, "day");
+  const sensors = groupTrend(sensorsData.data ?? [], fromUTC, toUTC, "day");
+  const avgSensorsPerInstallation = summaryData.sampled_installations
+    ? summaryData.total_sensors / summaryData.sampled_installations
+    : null;
 
   return (
     <>
@@ -122,11 +69,7 @@ export const Installations = ({ dates }: { dates: ReturnType<typeof analyticsDat
           />
         }
         showSampleSize={false}
-        breadcrumbItems={[
-          { label: "Home", to: "/" },
-          { label: "Analytics", to: "/analytics" },
-          { label: "Installations" },
-        ]}
+        breadcrumb="Installations"
       />
 
       <InstallationMetrics
@@ -134,17 +77,27 @@ export const Installations = ({ dates }: { dates: ReturnType<typeof analyticsDat
         optInTrend={
           <MetricTrend
             detail={
-              optinsSeries.length
-                ? `${numberFormat.format(optinsLastMonth)} new opt-ins in 30 days`
+              optins.reported
+                ? `${numberFormat.format(optins.total)} new opt-ins in ${optins.days} days`
                 : "No opt-in data"
             }
-            data={optinsSeries}
+            metric="optin_date"
+            data={optins.series}
+            pending={optinsData.isPending}
+            failed={optinsData.isError && !optinsData.data}
           />
         }
         sensorTrend={
           <MetricTrend
-            detail={`${avgSensorsPerInstallation.toFixed(0)} per installation on average`}
-            data={sensorsSeries}
+            detail={
+              avgSensorsPerInstallation === null
+                ? "No sensor average"
+                : `${avgSensorsPerInstallation.toFixed(0)} per installation on average`
+            }
+            metric="sensors"
+            data={sensors.series}
+            pending={sensorsData.isPending}
+            failed={sensorsData.isError && !sensorsData.data}
           />
         }
       />

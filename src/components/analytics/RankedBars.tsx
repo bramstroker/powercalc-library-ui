@@ -1,6 +1,8 @@
 import { Box, Typography } from "@mui/material";
 import type { ReactNode } from "react";
 
+import { DistributionBar } from "./DistributionBars";
+
 type Props = {
   title: string;
   rows: { id: string; label: ReactNode; value: number; formatted: string }[];
@@ -42,20 +44,9 @@ export const RankedBars = ({ title, rows }: Props) => {
             sx={{
               gridColumn: { xs: "2 / -1", sm: "auto" },
               gridRow: { xs: 2, sm: "auto" },
-              height: 10,
-              borderRadius: 1,
-              bgcolor: "action.hover",
-              overflow: "hidden",
             }}
           >
-            <Box
-              sx={{
-                width: `${(100 * value) / scale}%`,
-                height: "100%",
-                bgcolor: "primary.main",
-                borderRadius: 1,
-              }}
-            />
+            <DistributionBar value={value} max={scale} />
           </Box>
           <Typography variant="body2" align="right" sx={{ fontWeight: 600 }}>
             {formatted}

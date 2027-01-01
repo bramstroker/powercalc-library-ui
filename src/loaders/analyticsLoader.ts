@@ -1,6 +1,8 @@
 import { dehydrate, hashKey, type FetchQueryOptions, type QueryKey } from "@tanstack/react-query";
 
 import { trendMetrics } from "../components/analytics/time-series/trends";
+import { historyStart, projectMetrics } from "../components/statistics/history/history";
+import { overviewQueries } from "../components/statistics/history/overviewQueries";
 import {
   analyticsCountriesQuery,
   analyticsTimeSeriesQuery,
@@ -12,7 +14,14 @@ import { analyticsDates } from "../queries/analyticsDates";
 import { browseLibraryQuery } from "../queries/library.query";
 import { queryClient } from "../queryClient";
 
-type Report = "overview" | "sensors" | "installations" | "time-series" | "profiles";
+type Report =
+  | "statistics"
+  | "overview"
+  | "sensors"
+  | "installations"
+  | "time-series"
+  | "profiles"
+  | keyof typeof projectMetrics;
 
 // The prerenderer shares its query client across routes. Only serialize the queries
 // that supplied this report's HTML, never the entire build cache.
@@ -20,26 +29,38 @@ export const analyticsLoader = (report: Report) => async () => {
   const dates = analyticsDates();
   const { start, fromUTC, toUTC } = dates;
   const keys = new Set<string>();
-  const load = async <T, K extends QueryKey>(query: FetchQueryOptions<T, Error, T, K>) => {
+  const requests: Promise<unknown>[] = [];
+  const load = <T, K extends QueryKey>(
+    query: FetchQueryOptions<T, Error, T, K>,
+    mode: "required" | "optional" = "required",
+  ) => {
     keys.add(hashKey(query.queryKey));
-    await queryClient.ensureQueryData(query);
+    // A missing trend must not prevent the rest of the report from rendering.
+    if (mode === "optional") requests.push(queryClient.prefetchQuery(query));
+    else requests.push(queryClient.ensureQueryData(query));
   };
-  const requests = [load(dailySummaryQuery())];
-  if (report === "sensors") requests.push(load(sensorDimensionsQuery()));
-  if (report === "installations")
-    requests.push(
-      load(analyticsVersionsQuery()),
-      load(analyticsCountriesQuery()),
-      load(analyticsTimeSeriesQuery("optin_date", "day", "UTC", fromUTC, toUTC)),
-      load(analyticsTimeSeriesQuery("sensors", "day", "UTC", fromUTC, toUTC)),
-    );
+  if (report === "statistics") {
+    load(dailySummaryQuery(), "optional");
+    for (const query of overviewQueries(dates.today)) load(query, "optional");
+  } else if (
+    report === "growth" ||
+    report === "activity" ||
+    report === "contributions" ||
+    report === "coverage"
+  ) {
+    for (const metric of projectMetrics[report])
+      load(analyticsTimeSeriesQuery(metric, "month", "UTC", historyStart, dates.today), "optional");
+  } else load(dailySummaryQuery());
+  if (report === "sensors") load(sensorDimensionsQuery());
+  if (report === "installations") {
+    load(analyticsVersionsQuery());
+    load(analyticsCountriesQuery());
+    for (const metric of ["optin_date", "sensors"])
+      load(analyticsTimeSeriesQuery(metric, "day", "UTC", fromUTC, toUTC), "optional");
+  }
   if (report === "time-series")
-    for (const { value } of trendMetrics) {
-      const query = analyticsTimeSeriesQuery(value, "day", "UTC", start, toUTC);
-      keys.add(hashKey(query.queryKey));
-      // A single unavailable trend should not prevent the others from rendering.
-      requests.push(queryClient.prefetchQuery(query));
-    }
+    for (const { value } of trendMetrics)
+      load(analyticsTimeSeriesQuery(value, "day", "UTC", start, toUTC), "optional");
   const names: Record<string, string> = {};
   if (report === "profiles") {
     const { manufacturers } = await queryClient.ensureQueryData(browseLibraryQuery());

@@ -1,4 +1,4 @@
-import { Box, Button, Paper, Stack, TextField, Typography, useTheme } from "@mui/material";
+import { Box, Button, Stack, TextField, Typography, useTheme } from "@mui/material";
 import { ScatterChart } from "@mui/x-charts/ScatterChart";
 import { useMemo } from "react";
 
@@ -6,6 +6,7 @@ import type { ProfileStats } from "../../api/analytics.api";
 import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
 import { numberFormat } from "../../utils/formatters";
 import { humanizeIdentifier } from "../../utils/profilePresentation";
+import { ReportPanel } from "../shared/ReportPanel";
 
 import { formatAverage, profileSelection, sensorsPerInstallation } from "./profileRanks";
 
@@ -47,51 +48,48 @@ export const ProfileScatter = ({ rows, selected, device, onSelect, onDevice }: P
   ].filter((n) => n >= minimum && n <= cap);
   const selectedIndex = selected ? points.indexOf(selected) : -1;
   return (
-    <Paper
-      component="section"
-      aria-label="Profile reach and intensity"
-      variant="outlined"
-      sx={{ p: { xs: 1.5, sm: 2.5 }, mb: 3, borderRadius: 2 }}
+    <ReportPanel
+      title="Profile reach and intensity"
+      sx={{ mb: 3 }}
+      actions={
+        <>
+          <TextField
+            select
+            size="small"
+            label="Device type"
+            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+            value={device}
+            onChange={(event) => onDevice(event.target.value)}
+            sx={{ width: { xs: "100%", sm: 200 } }}
+          >
+            <option value="">All device types</option>
+            {types.map((type) => (
+              <option key={type} value={type}>
+                {humanizeIdentifier(type)}
+              </option>
+            ))}
+          </TextField>
+          <TextField
+            select
+            size="small"
+            label="Select profile"
+            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+            value={selectedIndex < 0 ? "" : String(selectedIndex)}
+            onChange={(event) =>
+              onSelect(event.target.value === "" ? undefined : points[Number(event.target.value)])
+            }
+            sx={{ width: { xs: "100%", sm: 260 } }}
+          >
+            <option value="">All plotted profiles</option>
+            {points.map((row, index) => (
+              <option key={key(row)} value={index}>
+                {label(row)}
+              </option>
+            ))}
+          </TextField>
+        </>
+      }
     >
-      <Stack direction="row" sx={{ alignItems: "center", flexWrap: "wrap", gap: 1.5, mb: 1 }}>
-        <Typography variant="h6" component="h2" sx={{ mr: "auto" }}>
-          Profile reach and intensity
-        </Typography>
-        <TextField
-          select
-          size="small"
-          label="Device type"
-          slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
-          value={device}
-          onChange={(event) => onDevice(event.target.value)}
-          sx={{ width: { xs: "100%", sm: 200 } }}
-        >
-          <option value="">All device types</option>
-          {types.map((type) => (
-            <option key={type} value={type}>
-              {humanizeIdentifier(type)}
-            </option>
-          ))}
-        </TextField>
-        <TextField
-          select
-          size="small"
-          label="Select profile"
-          slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
-          value={selectedIndex < 0 ? "" : String(selectedIndex)}
-          onChange={(event) =>
-            onSelect(event.target.value === "" ? undefined : points[Number(event.target.value)])
-          }
-          sx={{ width: { xs: "100%", sm: 260 } }}
-        >
-          <option value="">All plotted profiles</option>
-          {points.map((row, index) => (
-            <option key={key(row)} value={index}>
-              {label(row)}
-            </option>
-          ))}
-        </TextField>
-      </Stack>
       <Typography variant="body2" color="text.secondary">
         {points.length} profiles with at least {numberFormat.format(minimum)}{" "}
         {minimum === 1 ? "installation" : "installations"}. Select a point to filter the table. The
@@ -221,6 +219,6 @@ export const ProfileScatter = ({ rows, selected, device, onSelect, onDevice }: P
           </Button>
         </Stack>
       )}
-    </Paper>
+    </ReportPanel>
   );
 };

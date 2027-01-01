@@ -1,7 +1,6 @@
-import { Box, Button, Stack, TextField, Typography } from "@mui/material";
+import { Box, Button, TextField, Typography } from "@mui/material";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useMemo, useState } from "react";
-import { Link } from "react-router";
 
 import { useHydratedSearchParams } from "../../hooks/useHydratedSearchParams";
 import { useViewport } from "../../hooks/useIsDesktop";
@@ -145,33 +144,18 @@ export const Profiles = ({ names }: Props) => {
             : "Compare the share of installations using each profile. One installation can use several profiles."
         }
         showSampleSize={!missing}
-        breadcrumbItems={[
-          { label: "Home", to: "/" },
-          { label: "Analytics", to: "/analytics" },
-          { label: "Profiles" },
-        ]}
         filterSection={
-          <Stack direction="row" sx={{ gap: 1, flexWrap: "wrap" }}>
+          !missing &&
+          viewport === "mobile" && (
             <Button
               size="small"
               variant="outlined"
-              component={Link}
-              to={missing ? "/analytics/profiles" : "?view=missing"}
               sx={{ textTransform: "none" }}
+              onClick={() => setShowTable((current) => !current)}
             >
-              {missing ? "Profile usage" : "Missing profiles"}
+              {showTable ? "Show compact list" : "Show sortable table"}
             </Button>
-            {!missing && viewport === "mobile" && (
-              <Button
-                size="small"
-                variant="outlined"
-                sx={{ textTransform: "none" }}
-                onClick={() => setShowTable((current) => !current)}
-              >
-                {showTable ? "Show compact list" : "Show sortable table"}
-              </Button>
-            )}
-          </Stack>
+          )
         }
       />
       <Box sx={{ minHeight: "100dvh" }}>

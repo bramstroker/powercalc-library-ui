@@ -1,9 +1,10 @@
-import { Button, Grid, Paper, Typography } from "@mui/material";
+import { Button, Grid, Typography } from "@mui/material";
 import { Link } from "react-router";
 
-import { numberFormat } from "../../../utils/formatters";
+import { numberFormat, percentFormat } from "../../../utils/formatters";
+import { ReportPanel } from "../../shared/ReportPanel";
 
-import { type Counts, discoveryDimensions, discoveryPhases, matchStats, percent } from "./counts";
+import { type Counts, discoveryDimensions, discoveryPhases, matchStats } from "./counts";
 import { OutcomeCard } from "./OutcomeCard";
 import { OutcomeReport } from "./OutcomeReport";
 
@@ -21,7 +22,7 @@ const MatchRate = ({ counts }: { counts: Counts }) => {
   return (
     <Typography variant="body2" sx={{ mt: 2 }}>
       <Typography component="span" variant="h5" sx={{ fontWeight: 700, display: "block" }}>
-        {rate === null ? "—" : `${percent.format(rate)} match rate`}
+        {rate === null ? "—" : `${percentFormat.format(rate)} match rate`}
       </Typography>
       {rate === null
         ? "No candidates assessed"
@@ -100,10 +101,7 @@ export const Discovery = () => (
             />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>
-            <Paper variant="outlined" sx={{ p: 2, borderRadius: 2, height: "100%" }}>
-              <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>
-                Models without a match
-              </Typography>
+            <ReportPanel title="Models without a match" sx={{ height: "100%" }}>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 1, mb: 1 }}>
                 The missing profiles report checks models against the current library and lists
                 those reported by at least five installations.
@@ -115,7 +113,7 @@ export const Discovery = () => (
               >
                 View missing profiles
               </Button>
-            </Paper>
+            </ReportPanel>
           </Grid>
         </Grid>
       </>

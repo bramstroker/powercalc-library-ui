@@ -1,10 +1,9 @@
-import { Box, Card, CardContent } from "@mui/material";
+import { Box, useColorScheme } from "@mui/material";
 import { BarChart } from "@mui/x-charts/BarChart";
 import { ChartsReferenceLine } from "@mui/x-charts/ChartsReferenceLine";
 import { LineChart } from "@mui/x-charts/LineChart";
-import * as React from "react";
 
-import { visuallyHiddenSx } from "../../../utils/accessibility";
+import { numberFormat } from "../../../utils/formatters";
 
 export enum Grouping {
   Day = "day",
@@ -13,17 +12,6 @@ export enum Grouping {
 }
 
 export type ChartType = "line" | "bar";
-
-type Props = {
-  series: Point[];
-  label: string;
-  chartType?: ChartType;
-  grouping?: Grouping;
-  height?: number;
-  hideLegend?: boolean;
-};
-
-type Point = { date: string; count: number | null };
 
 const getISOWeekYear = (date: Date): { week: number; year: number } => {
   const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
@@ -42,93 +30,180 @@ const getISOWeekYear = (date: Date): { week: number; year: number } => {
   };
 };
 
+const monthName = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const dayName = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+export const periodLabel = (s: string, bucket: "day" | "week" | "month") =>
+  (bucket === "month" ? monthName : dayName).format(new Date(s));
+
+export const usageLabel = (key: string, grouping: Grouping) => {
+  if (grouping === Grouping.Week) {
+    const { week, year } = getISOWeekYear(new Date(key));
+    return "W" + week + " " + year;
+  }
+  return periodLabel(key, grouping);
+};
+type Line = { label: string; data: (number | null)[] };
+export const percent = (n: number | null) => (n === null ? "—" : n.toFixed(1) + "%");
+
 export const TimeSeriesChart = ({
-  series,
-  label,
-  chartType = "line",
-  grouping = Grouping.Day,
-  height = 300,
-  hideLegend = false,
-}: Props) => {
-  const x = React.useMemo(() => series.map((p) => new Date(p.date)), [series]);
-  const y = React.useMemo(() => series.map((p) => p.count), [series]);
-  const min = y.reduce<number>((low, n) => Math.min(low, n ?? 0), 0);
-  const max = y.reduce<number>((high, n) => Math.max(high, n ?? 0), 0);
-  const zero = min < 0 && (
-    <ChartsReferenceLine y={0} lineStyle={{ stroke: "currentColor", strokeWidth: 1.5 }} />
+  title,
+  axis,
+  height = 230,
+  formatTick,
+  lines,
+  bars = false,
+  percentages = false,
+  labels = axis,
+  marker,
+  onSelect,
+  selectedIndex,
+}: {
+  title: string;
+  axis: string[];
+  height?: number;
+  formatTick?: (value: string) => string;
+  lines: Line[];
+  bars?: boolean;
+  percentages?: boolean;
+  labels?: string[];
+  marker?: string;
+  onSelect?: (index: number) => void;
+  selectedIndex?: number;
+}) => {
+  const { mode, systemMode } = useColorScheme();
+  const dark = (mode === "system" ? systemMode : mode) === "dark";
+  const colors = dark ? ["#9daaff", "#61d5b9"] : ["#3f51b5", "#007866"];
+  const format = (n: number | null) =>
+    n === null ? "No data" : percentages ? percent(n) : numberFormat.format(n);
+  const min = lines.reduce(
+    (lowest, line) => line.data.reduce<number>((low, v) => Math.min(low, v ?? 0), lowest),
+    0,
   );
-  const chartProps = {
-    hideLegend,
+  const referenceLines = (
+    <>
+      {min < 0 && (
+        <ChartsReferenceLine y={0} lineStyle={{ stroke: "currentColor", strokeWidth: 1.5 }} />
+      )}
+      {marker && (
+        <ChartsReferenceLine
+          x={marker}
+          lineStyle={{ stroke: "currentColor", strokeDasharray: "4 3", strokeWidth: 1.75 }}
+        />
+      )}
+    </>
+  );
+  const props = {
     height,
-    margin: { left: 0, right: 24, top: 14, bottom: 4 },
-    grid: { vertical: series.length <= 16, horizontal: true },
-    yAxis: [{ width: 64, tickNumber: 5, min, max: max || (min < 0 ? 0 : 1) }],
     skipAnimation: true,
+    hideLegend: lines.length === 1,
+    colors,
+    grid: { horizontal: true },
+    margin: { top: 10, left: 0, right: 28, bottom: 0 },
+    yAxis: [
+      {
+        min,
+        tickMinStep: percentages ? undefined : 1,
+        max: percentages
+          ? 100
+          : lines.every((line) => line.data.every((v) => (v ?? 0) <= 0))
+            ? min < 0
+              ? 0
+              : 1
+            : undefined,
+        width: 59,
+        tickNumber: 5,
+        valueFormatter: (n: number) => (percentages ? n + "%" : numberFormat.format(n)),
+      },
+    ],
   };
-
-  const xLabelFormatter = (d: Date) => {
-    if (grouping === Grouping.Week) {
-      const { week, year } = getISOWeekYear(d);
-      return `W${week} ${year}`;
-    }
-    if (grouping === Grouping.Month) {
-      return d.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", year: "numeric" });
-    }
-    return d.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "2-digit" });
-  };
-
-  const axis = {
-    data: x,
-    tickLabelMinGap: 18,
-    disableTicks: series.length > 30,
-    valueFormatter: xLabelFormatter,
-  };
-
+  const x = { data: axis, valueFormatter: formatTick, tickLabelMinGap: 14, disableTicks: true };
+  const series = lines.map((line) => ({ ...line, valueFormatter: format }));
   return (
-    <Card variant="outlined" sx={{ borderRadius: 2 }}>
-      <CardContent sx={{ p: { xs: 1, sm: 2 }, "&:last-child": { pb: { xs: 1, sm: 2 } } }}>
-        {chartType === "line" ? (
-          <LineChart
-            {...chartProps}
-            xAxis={[{ ...axis, scaleType: "point" }]}
-            series={[
-              {
-                data: y,
-                label,
-                curve: "linear",
-                showMark: ({ index }) => y[index - 1] == null && y[index + 1] == null,
-              },
-            ]}
-          >
-            {zero}
-          </LineChart>
-        ) : (
-          <BarChart
-            {...chartProps}
-            xAxis={[{ ...axis, scaleType: "band" }]}
-            series={[{ data: y, label }]}
-          >
-            {zero}
-          </BarChart>
-        )}
-        <Box component="table" sx={visuallyHiddenSx}>
-          <caption>{label} over time</caption>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>{label}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {series.map((point) => (
-              <tr key={point.date}>
-                <th scope="row">{point.date}</th>
-                <td>{point.count ?? "No data"}</td>
+    <>
+      {bars ? (
+        <BarChart
+          {...props}
+          xAxis={[
+            {
+              ...x,
+              scaleType: "band",
+              colorMap: onSelect
+                ? {
+                    type: "ordinal",
+                    values: axis,
+                    colors: axis.map((_, i) => colors[i === selectedIndex ? 1 : 0]),
+                  }
+                : undefined,
+            },
+          ]}
+          series={series}
+          onItemClick={onSelect ? (_, item) => onSelect(item.dataIndex) : undefined}
+          sx={onSelect ? { "& .MuiBarChart-element": { cursor: "pointer" } } : undefined}
+        >
+          {referenceLines}
+        </BarChart>
+      ) : (
+        <LineChart
+          {...props}
+          xAxis={[{ ...x, scaleType: "point" }]}
+          series={series.map((line) => ({
+            ...line,
+            curve: "linear",
+            showMark: ({ index }) => line.data[index - 1] == null && line.data[index + 1] == null,
+          }))}
+        >
+          {referenceLines}
+        </LineChart>
+      )}
+      <Box
+        component="details"
+        sx={{
+          mt: 1,
+          fontSize: "0.875rem",
+          "& summary": { cursor: "pointer", color: "primary.main", fontWeight: 600, py: 0.5 },
+          "& table": {
+            width: "100%",
+            borderCollapse: "collapse",
+            fontVariantNumeric: "tabular-nums",
+          },
+          "& td, & th": { py: 0.75, textAlign: "right", borderBottom: 1, borderColor: "divider" },
+          "& th:first-of-type": { textAlign: "left" },
+        }}
+      >
+        <summary aria-label={"View data for " + title}>View data</summary>
+        <Box tabIndex={0} sx={{ maxHeight: 280, overflow: "auto" }}>
+          <table aria-label={title}>
+            <thead>
+              <tr>
+                <th scope="col">{percentages ? "Day" : "Period"}</th>
+                {lines.map((l) => (
+                  <th key={l.label} scope="col">
+                    {l.label}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
+            </thead>
+            <tbody>
+              {labels.map((t, i) => (
+                <tr key={t}>
+                  <th scope="row">{t}</th>
+                  {lines.map((l) => (
+                    <td key={l.label}>{format(l.data[i])}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </Box>
-      </CardContent>
-    </Card>
+      </Box>
+    </>
   );
 };

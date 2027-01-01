@@ -8,6 +8,7 @@ import {
   Switch,
   TextField,
   Typography,
+  useTheme,
 } from "@mui/material";
 import { BarChart } from "@mui/x-charts/BarChart";
 import { useQuery } from "@tanstack/react-query";
@@ -16,17 +17,17 @@ import { useState } from "react";
 import type { GroupSize } from "../../../api/analytics.api";
 import { useUrlSearchParams } from "../../../hooks/useUrlSearchParams";
 import { groupSizesQuery } from "../../../queries/analytics.query";
-import { compactNumberFormat, numberFormat } from "../../../utils/formatters";
+import { compactNumberFormat, numberFormat, percentFormat } from "../../../utils/formatters";
 import { RankingTable } from "../../shared/RankingTable";
+import { ReportError } from "../../shared/ReportError";
 import { AnalyticsHeader } from "../AnalyticsHeader";
-import { ReportError } from "../ReportError";
+import { reportGroups } from "../reportGroups";
 
 import { binWidths, groupDistribution, parseBinWidth } from "./distribution";
 
-const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 2 });
-
 const Histogram = ({ data }: { data: GroupSize[] }) => {
   const { searchParams, updateSearchParams } = useUrlSearchParams();
+  const theme = useTheme();
   const width = parseBinWidth(searchParams.get("width"));
   const [exact, setExact] = useState(false);
   const distribution = groupDistribution(data, width);
@@ -122,11 +123,11 @@ const Histogram = ({ data }: { data: GroupSize[] }) => {
             {
               data: bins.map((bin) => bin.count),
               label: "Groups",
-              color: "#1976d2",
+              color: (theme.vars ?? theme).palette.primary.main,
               valueFormatter: (value) =>
                 value == null
                   ? ""
-                  : `${numberFormat.format(value)} (${percent.format(value / total)})`,
+                  : `${numberFormat.format(value)} (${percentFormat.format(value / total)})`,
             },
           ]}
         />
@@ -159,7 +160,7 @@ const Histogram = ({ data }: { data: GroupSize[] }) => {
           id: label,
           name: label,
           count: numberFormat.format(count),
-          share: percent.format(count / total),
+          share: percentFormat.format(count / total),
         }))}
       />
     </>
@@ -181,12 +182,7 @@ export const GroupSizes = () => {
         title="Group sizes"
         description="Group size counts power and energy sensors separately. One device can contribute both. Each reported group counts once."
         showSampleSize={false}
-        breadcrumbItems={[
-          { label: "Home", to: "/" },
-          { label: "Analytics", to: "/analytics" },
-          { label: "Sensor usage", to: "/analytics/sensor-dimensions" },
-          { label: "Group sizes" },
-        ]}
+        parent={{ label: reportGroups.sensors.title, to: reportGroups.sensors.path }}
       />
       {import.meta.env.DEV && searchParams.get("example") === "1" ? (
         <>
