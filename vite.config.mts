@@ -80,6 +80,10 @@ const selfHostedFlags = (): Plugin => ({
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  // Playwright starts a second Vite server with a different API URL. Keep the
+  // developer's optimized modules separate so a test run cannot replace React
+  // chunks still referenced by an open browser tab.
+  cacheDir: isTestRun ? undefined : "node_modules/.vite-dev",
   define: {
     __BUILD_YEAR__: new Date().getUTCFullYear(),
     __AVATAR_PATHS__: JSON.stringify(loadAvatarManifest()),
