@@ -127,6 +127,16 @@ const server = createServer((request, response) => {
   }
   if (pathname === "/profile/yeelight/YLDD04YL")
     return sendJson(response, { sub_profile_select: { default: "standard" } });
+  if (pathname.startsWith("/profile/") && pathname.endsWith("/changes")) {
+    const [, , manufacturer, model] = pathname.split("/").map(decodeURIComponent);
+    const items = libraryChanges.items.flatMap((item) => {
+      const changes = item.changes.filter(
+        ({ profile }) => profile.manufacturer.dir_name === manufacturer && profile.id === model,
+      );
+      return changes.length ? [{ ...item, changes }] : [];
+    });
+    return sendJson(response, { items, next_cursor: null });
+  }
   if (pathname.startsWith("/profile/")) return sendJson(response, modelJson);
   if (pathname.startsWith("/download/")) return sendJson(response, []);
 

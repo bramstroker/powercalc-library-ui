@@ -1,5 +1,6 @@
 import {
   Box,
+  Link,
   Table,
   TableBody,
   TableCell,
@@ -10,12 +11,16 @@ import {
   Typography,
 } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
+import { Link as RouterLink } from "react-router";
 
 import { useLibraryPagination } from "../../hooks/useLibraryPagination";
 import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
 import { missingProfilesQuery } from "../../queries/analytics.query";
+import { contributionPath } from "../../utils/reportedModels";
+import { ResourceLink } from "../shared/ResourceLink";
 
 import { RankedBars } from "./RankedBars";
+import { RecentMatches } from "./RecentMatches";
 import { ReportError } from "./ReportError";
 
 export const MissingProfiles = ({ names }: { names: Record<string, string> }) => {
@@ -25,7 +30,9 @@ export const MissingProfiles = ({ names }: { names: Record<string, string> }) =>
   const term = search.trim().toLowerCase();
   const brand = (name: string) => (Object.hasOwn(names, name) ? names[name] : name);
   const rows = (data ?? []).filter(({ manufacturer, model }) =>
-    [manufacturer, brand(manufacturer), model].some((value) => value.toLowerCase().includes(term)),
+    [manufacturer, brand(manufacturer)].some((name) =>
+      (name + " " + model).toLowerCase().includes(term),
+    ),
   );
   const { page, pageSize, setPagination } = useLibraryPagination(rows.length);
   const start = page * pageSize;
@@ -36,13 +43,28 @@ export const MissingProfiles = ({ names }: { names: Record<string, string> }) =>
     ) : (
       <Typography role="status">Loading missing profiles…</Typography>
     );
+  const actions = (
+    <>
+      <Box sx={{ display: "flex", gap: 2, flexWrap: "wrap", mb: 2 }}>
+        <ResourceLink to="/contribute">Contribute a device profile</ResourceLink>
+        <ResourceLink to="/whats-new?type=profile_added">Recently added profiles</ResourceLink>
+      </Box>
+      {!isError && <RecentMatches rows={data} />}
+    </>
+  );
   if (!data.length)
     return (
-      <Typography>No unmatched model has reached five reporting installations yet.</Typography>
+      <>
+        <Typography>
+          No unmatched model currently has five or more reporting installations.
+        </Typography>
+        {actions}
+      </>
     );
 
   return (
     <>
+      {actions}
       <Box sx={{ mb: 1 }}>
         <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>
           Most reported missing models
@@ -92,6 +114,16 @@ export const MissingProfiles = ({ names }: { names: Record<string, string> }) =>
                   {brand(row.manufacturer)}
                 </Typography>
                 {row.model}
+                <Box>
+                  <Link
+                    component={RouterLink}
+                    to={contributionPath(row)}
+                    aria-label={`Contribute for ${brand(row.manufacturer)} ${row.model}`}
+                    sx={{ display: "inline-block", py: 0.5 }}
+                  >
+                    Contribute
+                  </Link>
+                </Box>
               </TableCell>
               <TableCell align="right">{row.installation_count.toLocaleString()}</TableCell>
               <TableCell align="right">{row.count.toLocaleString()}</TableCell>

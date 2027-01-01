@@ -48,6 +48,7 @@ import { profileScenario, chartControls } from "./profileScenario";
 import { ProfileSetup } from "./ProfileSetup";
 import { useLightSetting } from "./useLightSetting";
 
+const History = lazy(() => import("./ProfileHistory").then((m) => ({ default: m.ProfileHistory })));
 const Json = lazy(() => import("./ProfileDetailTabs").then((m) => ({ default: m.ProfileJsonTab })));
 const Graphs = lazy(() =>
   import("./ProfileDetailTabs").then((m) => ({ default: m.ProfilePlotsTab })),
@@ -157,6 +158,7 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
     ...(graphs ? [{ key: "graphs", label: "Graphs" }] : []),
     { key: "attributes", label: "Measurement details" },
     { key: "json", label: "JSON" },
+    { key: "history", label: "History" },
   ];
   const tab = searchParams.get("tab");
   const selectedTab =
@@ -348,7 +350,9 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
               ) : (
                 selectedTab === key && (
                   <Suspense fallback={pending}>
-                    {key === "json" ? (
+                    {key === "history" ? (
+                      <History profile={profile} />
+                    ) : key === "json" ? (
                       <Json
                         profile={profile}
                         variant={combined ? undefined : variant}

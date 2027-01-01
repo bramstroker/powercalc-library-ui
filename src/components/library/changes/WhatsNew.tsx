@@ -30,11 +30,14 @@ import { loadChanges } from "../../../loaders/changes";
 import { formatDateUtc } from "../../../utils/dateFormat";
 import { safeGithubPullRequestUrl } from "../../../utils/externalUrls";
 import { humanizeIdentifier } from "../../../utils/profilePresentation";
-import { authorPath, profilePath } from "../../../utils/urlSlugs.mjs";
+import { profilePath } from "../../../utils/urlSlugs.mjs";
 import { DeviceTypeIcon } from "../../profile/DeviceTypeIcon";
 import { DirectoryHeader } from "../../shared/directory/DirectoryHeader";
 import { PageBreadcrumbs } from "../../shared/PageBreadcrumbs";
 import { PendingResults } from "../../shared/PendingResults";
+
+import { measurementChanges } from "./changeFields";
+import { ContributorLinks } from "./ContributorLinks";
 
 interface WhatsNewProps {
   initialPage: LibraryChangesPage;
@@ -91,59 +94,6 @@ const changePresentation = (type: SupportedLibraryChangeType) =>
     ? { label: "New profile", color: "success" as const, icon: <AddCircleIcon /> }
     : { label: "Measurements updated", color: "primary" as const, icon: <UpdateIcon /> };
 
-const ContributorLinks = ({ change }: { change: VisibleLibraryChange }) => {
-  if (change.authors.length === 0) {
-    return <Box component="span">a Powercalc contributor</Box>;
-  }
-
-  return change.authors.map((author, index) => (
-    <Box component="span" key={author.github ?? `${author.name}-${index}`}>
-      {index > 0 && ", "}
-      {author.github ? (
-        <Link
-          component={RouterLink}
-          to={authorPath(author.github)}
-          prefetch="intent"
-          underline="hover"
-          sx={{ fontWeight: 700 }}
-        >
-          {author.name || author.github}
-        </Link>
-      ) : (
-        <Box component="span" sx={{ color: "text.primary", fontWeight: 700 }}>
-          {author.name}
-        </Box>
-      )}
-    </Box>
-  ));
-};
-
-const measurementLabels = new Map([
-  ["standby_power", "Standby power"],
-  ["standby_power_on", "Standby power on"],
-  ["mains_voltage", "Mains voltage"],
-  ["measure_device", "Power meter"],
-  ["measure_device_firmware", "Meter firmware"],
-  ["measure_method", "Measurement method"],
-  ["measure_description", "Measurement notes"],
-  ["measure_settings", "Measurement settings"],
-  ["calculation_strategy", "Calculation strategy"],
-  ["fixed_config", "Fixed power settings"],
-  ["linear_config", "Linear power settings"],
-  ["measurements.color_temp", "Color temperature readings"],
-  ["measurements.hs", "Hue and saturation readings"],
-  ["measurements.brightness", "Brightness readings"],
-]);
-
-const measurementChanges = (fields: string[]) => {
-  const labels = fields.map(
-    (field) =>
-      measurementLabels.get(field) ??
-      (field.startsWith("measurements.") || field === "lut.csv" ? "Measurement data" : undefined),
-  );
-  return [...new Set(labels)].filter(Boolean).join(" · ");
-};
-
 const ProfileChange = ({ change }: { change: VisibleProfileChange }) => {
   const presentation = changePresentation(change.type);
   const { profile } = change;
@@ -185,6 +135,14 @@ const ProfileChange = ({ change }: { change: VisibleProfileChange }) => {
             icon={presentation.icon}
             label={presentation.label}
           />
+          <Link
+            component={RouterLink}
+            to={profilePath(manufacturerDirName, modelId) + "?tab=history"}
+            variant="body2"
+            title={`History for ${manufacturerFullName} ${modelId}`}
+          >
+            History
+          </Link>
         </Stack>
         {updates && (
           <Typography variant="body2" sx={{ mt: 0.25 }}>

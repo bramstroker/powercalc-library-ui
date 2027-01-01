@@ -221,7 +221,11 @@ test("shows missing models separately and filters by manufacturer", async ({ pag
   await expect(missingRank.getByRole("listitem").first()).toContainText("Signify lamp-1");
   await expect(table.getByRole("row").nth(1)).toContainText("Signify");
   await expect(table.getByRole("row").nth(1).getByRole("cell")).toHaveText(["9", "15"]);
-  await expect(table.getByRole("link")).toHaveCount(0);
+  await expect(table.locator('a[href^="/profiles/"]')).toHaveCount(0);
+  await expect(table.getByRole("link", { name: "Contribute for Signify lamp-1" })).toHaveAttribute(
+    "href",
+    "/contribute?manufacturer=signify&model=lamp-1",
+  );
   await page.setViewportSize({ width: 360, height: 740 });
   const search = page.getByRole("searchbox");
   await search.fill("ACME");
@@ -236,7 +240,7 @@ test("shows missing models separately and filters by manufacturer", async ({ pag
 test("shows the reporting threshold on an empty missing profile report", async ({ page }) => {
   await page.route("**/analytics/missing-profiles", (route) => route.fulfill({ json: [] }));
   await page.goto("/analytics/profiles?view=missing");
-  await expect(page.getByText(/No unmatched model has reached five/)).toBeVisible();
+  await expect(page.getByText(/No unmatched model currently has five/)).toBeVisible();
 });
 
 test("keeps the missing profile view when paging and resets the page when searching", async ({

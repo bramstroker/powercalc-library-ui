@@ -117,6 +117,7 @@ export interface LibraryProfileChange {
   /** New API types may be returned in a PR that also contains a supported change. */
   type: string;
   profile: LibraryChangeProfile;
+  previous_profile?: Pick<LibraryChangeProfile, "manufacturer" | "id">;
   changed_fields: string[];
 }
 
