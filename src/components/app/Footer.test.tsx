@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { Footer } from "./Footer";
 
 describe("Footer", () => {
-  it("exposes the main site sections as crawlable internal links", () => {
+  it("exposes the main site sections as crawlable links", () => {
     render(
       <MemoryRouter>
         <Footer />
@@ -31,6 +31,7 @@ describe("Footer", () => {
       ["Library statistics", "/statistics"],
       ["Usage analytics", "/analytics"],
       ["Contributors", "/contributors"],
+      ["Quick Start", "https://docs.powercalc.nl/quick-start/"],
       ["Measurement quality", "/measurement-quality"],
       ["Developers", "/developers"],
     ]);

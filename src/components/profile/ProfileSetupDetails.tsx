@@ -23,6 +23,7 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 
+import { INSTALL_POWERCALC_URL } from "../../config/site";
 import { getFacetValues } from "../../utils/libraryFiltering";
 import { HomeAssistantIcon } from "../shared/HomeAssistantIcon";
 
@@ -52,7 +53,7 @@ export const ProfileSetupDialog = ({
         sx={{ mt: 2 }}
         variant="outlined"
         startIcon={<DownloadIcon />}
-        href="https://my.home-assistant.io/redirect/marketplace_repository/?owner=bramstroker&repository=homeassistant-powercalc&category=integration"
+        href={INSTALL_POWERCALC_URL}
         target="_blank"
         rel="noopener noreferrer"
       >

@@ -148,7 +148,7 @@ export const LibraryGrid = () => {
             borderColor: "divider",
           }}
         >
-          <LibraryIntroduction />
+          <LibraryIntroduction rows={sorted} />
           <Badge
             badgeContent={activeCount}
             color="primary"

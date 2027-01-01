@@ -36,6 +36,7 @@ describe("Header", () => {
       "Contributors",
       "Contribute",
       "What's new",
+      "Quick Start",
       "Measurement quality",
       "Developers",
       "About",

@@ -56,6 +56,7 @@ describe("collectPrerenderPaths", () => {
     assert.ok(paths.includes("/manufacturers"));
     assert.ok(paths.includes("/device-types/light"));
     assert.ok(paths.includes("/contribute"));
+    assert.ok(paths.includes("/whats-new/rss.xml"));
     assert.ok(paths.includes("/about"));
     assert.ok(paths.includes("/style-guide"));
     assert.ok(paths.includes("/measurement-quality"));
@@ -75,7 +76,9 @@ describe("collectPrerenderPaths", () => {
     assert.ok(routeLocation, "Nginx React Router location was not found");
 
     const routePattern = new RegExp(routeLocation, "u");
-    for (const path of collectPrerenderPaths(library).filter((path) => path !== "/")) {
+    for (const path of collectPrerenderPaths(library).filter(
+      (path) => path !== "/" && !path.endsWith(".xml"),
+    )) {
       assert.match(path, routePattern, `${path} must resolve without a redirect`);
       assert.match(`${path}/`, routePattern, `${path}/ must remain a supported route variant`);
     }
@@ -131,6 +134,19 @@ describe("dataPath", () => {
 });
 
 describe("renderPath", () => {
+  it("writes the feed as XML at the resource path", async () => {
+    const path = "/whats-new/rss.xml";
+    const { handler, requests } = recordingHandler(
+      (request) => new Response(request.url.endsWith(".data") ? "loader" : "<rss/>"),
+    );
+    const files = await renderPath(handler, path, { withData: true });
+    assert.equal(requests.at(-1).url, "http://localhost" + path);
+    assert.deepEqual(files, [
+      { path: path + ".data", contents: "loader" },
+      { path, contents: "<rss/>" },
+    ]);
+  });
+
   it("fetches the loader data first and hands it to the document render", async () => {
     const { handler, requests } = recordingHandler((request) =>
       request.url.endsWith(".data") ? new Response('{"loaded":true}') : html(),

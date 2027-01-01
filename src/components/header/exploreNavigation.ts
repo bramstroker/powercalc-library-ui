@@ -8,10 +8,13 @@ import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import LibraryAddOutlinedIcon from "@mui/icons-material/LibraryAddOutlined";
 import LibraryBooksOutlinedIcon from "@mui/icons-material/LibraryBooksOutlined";
 import NewReleasesOutlinedIcon from "@mui/icons-material/NewReleasesOutlined";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import ScienceOutlinedIcon from "@mui/icons-material/ScienceOutlined";
 import TableChartIcon from "@mui/icons-material/TableChart";
 import VerifiedOutlinedIcon from "@mui/icons-material/VerifiedOutlined";
 import type { ElementType } from "react";
+
+import { QUICK_START_URL } from "../../config/site";
 
 export type ExploreNavigationItem = {
   label: string;
@@ -53,6 +56,7 @@ export const EXPLORE_NAVIGATION: ExploreNavigationSection[] = [
   {
     label: "Help",
     items: [
+      { label: "Quick Start", path: QUICK_START_URL, icon: OpenInNewIcon },
       { label: "Measurement quality", path: "/measurement-quality", icon: VerifiedOutlinedIcon },
       { label: "Developers", path: "/developers", icon: CodeOutlinedIcon },
       { label: "About", path: "/about", icon: InfoOutlinedIcon },

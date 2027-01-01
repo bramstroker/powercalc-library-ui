@@ -88,3 +88,30 @@ test("collapses large batches and keeps every profile reachable by keyboard on m
   await expect(summary).toBeVisible();
   await expect(lastProfile).toBeHidden();
 });
+
+test("publishes the same additions and measurement updates as an RSS feed", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/whats-new");
+  const path = "/whats-new/rss.xml";
+  await expect(page.getByRole("link", { name: "RSS feed" })).toHaveAttribute("href", path);
+  await expect(
+    page.locator('head link[rel="alternate"][type="application/rss+xml"]'),
+  ).toHaveAttribute("href", path);
+  const response = await request.get(path);
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("application/rss+xml");
+  const xml = await response.text();
+  const guids = await page.evaluate((text) => {
+    const doc = new DOMParser().parseFromString(text, "application/xml");
+    if (doc.querySelector("parsererror")) throw new Error("Invalid XML");
+    return Array.from(
+      doc.querySelectorAll('rss[version="2.0"] > channel > item > guid'),
+      (node) => node.textContent,
+    );
+  }, xml);
+  expect(guids).toEqual(["github-pr:5002", "github-pr:5001", "github-pr:5000", "github-pr:4999"]);
+  expect(xml).toContain("https://library.powercalc.nl/profiles/signify/lca001");
+  expect(xml).not.toContain("S31");
+});

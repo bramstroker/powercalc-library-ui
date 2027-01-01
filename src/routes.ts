@@ -1,6 +1,7 @@
 import { index, layout, route, type RouteConfig } from "@react-router/dev/routes";
 
 export default [
+  route("whats-new/rss.xml", "./route-modules/whats-new-feed.ts"),
   layout("./route-modules/layouts/library-grid.tsx", [index("./route-modules/home.tsx")]),
   layout("./route-modules/layouts/default.tsx", [
     route("profiles/:manufacturer/:model", "./route-modules/profile.tsx"),

@@ -30,7 +30,10 @@ createServer(async (request, response) => {
       cache.set(path, body);
     }
     response.writeHead(200, {
-      "content-type": types[extname(path)] ?? "application/octet-stream",
+      "content-type":
+        path === resolve(root, "whats-new/rss.xml")
+          ? "application/rss+xml"
+          : (types[extname(path)] ?? "application/octet-stream"),
       "content-encoding": "gzip",
       "content-length": body.length,
       "cache-control": "no-cache",

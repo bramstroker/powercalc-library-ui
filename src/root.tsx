@@ -15,7 +15,7 @@ import {
 } from "react-router";
 
 import { SkipLink } from "./components/app/SkipLink";
-import { SITE_NAME } from "./config/site";
+import { SITE_NAME, WHATS_NEW_FEED } from "./config/site";
 import { CurrencyProvider } from "./context/CurrencyContext";
 import { useHydratedSearchParams } from "./hooks/useHydratedSearchParams";
 import { queryClient } from "./queryClient";
@@ -23,6 +23,12 @@ import { DEFAULT_DESCRIPTION } from "./seo/meta";
 import { theme } from "./theme";
 
 export const links: LinksFunction = () => [
+  {
+    rel: "alternate",
+    type: "application/rss+xml",
+    title: "Powercalc profile updates",
+    href: WHATS_NEW_FEED,
+  },
   { rel: "icon", href: "/favicon.svg" },
   { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
   { rel: "manifest", href: "/manifest.json" },

@@ -15,6 +15,7 @@ const pages = [
   "compare",
   "research",
   "developers",
+  "whats-new",
   ...Object.values(studies).map(({ path }) => path.slice(1)),
   ...Object.keys(comparisons).map((group) => "compare/" + group),
 ];
@@ -86,6 +87,7 @@ test(
         await mkdir(join(root, name), { recursive: true });
         await writeFile(join(root, name, "index.html"), name);
       }
+      await writeFile(join(root, "whats-new/rss.xml"), "<rss/>");
       await writeFile(join(root, "__spa-fallback.html"), "Loading Powercalc library…");
       await writeFile(
         join(root, "404.html"),
@@ -215,6 +217,9 @@ test(
       assert.ok(head.headers.get("link").includes(catalogLink));
       await rm(join(root, catalogPath));
       assert.equal((await fetch(base + catalogPath)).status, 404);
+      const feed = await fetch(base + "/whats-new/rss.xml");
+      assert.match(feed.headers.get("content-type"), /^application\/rss\+xml/);
+      assert.equal(await feed.text(), "<rss/>");
       const csv = await fetch(`${base}/datasets/example.csv`);
       assert.equal(csv.status, 200);
       assert.match(csv.headers.get("content-type"), /^text\/csv/);
