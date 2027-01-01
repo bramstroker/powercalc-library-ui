@@ -51,49 +51,29 @@ test("renders the library grid with all profiles", async ({ page }) => {
 });
 
 for (const width of [320, 600, 900, 1280]) {
-  test(`links directly from the homepage to the research directory and articles at ${width}px`, async ({
+  test(`offers export in the toolbar and keeps Research in Explore at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });
-    const response = await page.goto("/");
-    const html = await response!.text();
-    const trigger = page.getByRole("button", { name: "Research", exact: true });
-    const navigation = page.getByRole("navigation", { name: "Powercalc research" });
-    await expect(navigation).toBeHidden();
-    await expect(
-      page.getByRole("heading", { name: "Find a power profile", level: 1 }),
-    ).toBeVisible();
-
+    await page.goto("/");
     await expect(page.getByText("LCA001", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Research", exact: true })).toHaveCount(0);
+    const trigger = page.getByRole("button", { name: "Export", exact: true });
+    const options = page.getByRole("group", { name: "Export search results" });
     await trigger.press("Enter");
-    if (width === 320 || width === 1280) {
-      await page.screenshot({ path: test.info().outputPath("research.png") });
-    }
-    await expect(navigation.getByRole("link")).toHaveCount(5);
-    const buttonBox = (await trigger.boundingBox())!;
-    const panelBox = (await navigation.boundingBox())!;
-    expect(panelBox.y).toBeGreaterThanOrEqual(buttonBox.y + buttonBox.height);
-    expect(panelBox.x + panelBox.width).toBeCloseTo(buttonBox.x + buttonBox.width, 0);
-    for (const path of [
-      "/research",
-      "/research/smart-bulb-standby-power",
-      "/research/smart-plug-standby-power",
-      "/research/smart-bulb-rated-vs-measured-power",
-      "/research/smart-speaker-standby-power",
-    ]) {
-      expect(html).toContain(`href="${path}"`);
-      await expect(navigation.locator(`a[href="${path}"]`)).toBeInViewport();
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await expect(options).toBeInViewport({ ratio: 1 });
+    await expect(options).toContainText("Export results (4)");
     await page.keyboard.press("Tab");
-    await expect(navigation.getByRole("link").first()).toBeFocused();
+    await expect(options.getByRole("button", { name: "Download CSV" })).toBeFocused();
     await page.keyboard.press("Escape");
-    await expect(navigation).toBeHidden();
+    await expect(options).toBeHidden();
     await expect(trigger).toBeFocused();
-    await trigger.click();
-    await navigation.getByRole("link", { name: /Powercalc research/ }).click();
-    await expect(page).toHaveURL("/research");
-    await expect(page.getByRole("article")).toHaveCount(4);
+    await page.getByRole("button", { name: "Explore" }).click();
+    await expect(page.getByRole("menuitem", { name: "Research" })).toHaveAttribute(
+      "href",
+      "/research",
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
 
@@ -407,15 +387,15 @@ test("keeps the filter panel header still when a filter is picked", async ({ pag
   expect((await title.boundingBox())?.y).toBe(before?.y);
 });
 
-test("keeps the title and Research in place as desktop filter chips appear and disappear", async ({
+test("keeps the title and Export in place as desktop filter chips appear and disappear", async ({
   page,
 }) => {
   await page.goto("/");
   const brands = page.getByTestId("facet-manufacturer");
   await expect(brands).toBeVisible();
   const title = page.getByRole("heading", { name: "Find a power profile", level: 1 });
-  const research = page.getByRole("button", { name: "Research", exact: true });
-  const positions = () => Promise.all([title.boundingBox(), research.boundingBox()]);
+  const exportButton = page.getByRole("button", { name: "Export", exact: true });
+  const positions = () => Promise.all([title.boundingBox(), exportButton.boundingBox()]);
   const initial = await positions();
   for (const brand of ["Signify", "IKEA"]) {
     const checkbox = brands.getByRole("checkbox", { name: new RegExp("^" + brand) });
@@ -533,6 +513,13 @@ test("explains profile search and provides model identification help", async ({ 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Find a power profile", level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "Search tips and model number help" }).click();
+  await expect(
+    page.getByText(/Powercalc automatically discovers most supported devices/),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Powercalc Quick Start" })).toHaveAttribute(
+    "href",
+    "https://docs.powercalc.nl/quick-start/",
+  );
   await expect(page.getByText(/Search by brand, model, product name or barcode/)).toBeVisible();
   await expect(page.getByText("Where can I find the model number?", { exact: true })).toBeVisible();
   await expect(page.getByText(/Check the label on your device/)).toBeVisible();
@@ -641,7 +628,7 @@ for (const width of [320, 1024]) {
     const browse = footer.getByRole("link", { name: "Browse profiles" });
     await expect(footer.getByRole("link")).toHaveCount(5);
     await more.press("Enter");
-    await expect(footer.getByRole("link")).toHaveCount(13);
+    await expect(footer.getByRole("link")).toHaveCount(14);
     await expect(browse).toBeInViewport({ ratio: 1 });
     await page.keyboard.press("Tab");
     await expect(browse).toBeFocused();

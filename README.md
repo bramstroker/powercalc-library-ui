@@ -4,6 +4,18 @@ The public browser and analytics site for the [Powercalc profile library](https:
 It is a React Router application built with React, TypeScript, Material UI, TanStack Query, and MUI
 X charts. Library and usage data come from the [Powercalc API](https://api.powercalc.nl).
 
+## Using the library
+
+Follow the [Quick Start](https://docs.powercalc.nl/quick-start/) to install Powercalc and let it
+discover supported devices in Home Assistant. Use the library to check support or troubleshoot a
+missing match. The library's **Export** menu downloads all filtered
+results in their current sort order, across pages. JSON preserves arrays and null values. UTF-8 CSV
+uses a comma between fields and `|` within lists. Both include profile URLs and contributor names.
+
+[What's new](https://library.powercalc.nl/whats-new) offers an [RSS feed](https://library.powercalc.nl/whats-new/rss.xml)
+of new profiles and measurement updates. The static build and the hourly content refresh generate
+the feed from the first page of the changes API.
+
 ## Profile data license
 
 The profile dataset, including measurements, profile data from the API and research CSVs

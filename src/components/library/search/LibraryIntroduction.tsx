@@ -1,22 +1,11 @@
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import BoltIcon from "@mui/icons-material/Bolt";
+import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import HelpOutlinedIcon from "@mui/icons-material/HelpOutlined";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import LightbulbIcon from "@mui/icons-material/Lightbulb";
-import PowerIcon from "@mui/icons-material/Power";
-import ScienceOutlinedIcon from "@mui/icons-material/ScienceOutlined";
-import SpeakerIcon from "@mui/icons-material/Speaker";
 import { Box, Button, IconButton, Link, Paper, Typography } from "@mui/material";
-import { Link as RouterLink } from "react-router";
 
-import { studies } from "../../../config/research.mjs";
-
-const studyIcons: Record<string, typeof LightbulbIcon> = {
-  bulbs: LightbulbIcon,
-  plugs: PowerIcon,
-  ratings: BoltIcon,
-  speakers: SpeakerIcon,
-};
+import { QUICK_START_URL } from "../../../config/site";
+import type { PowerProfile } from "../../../types/PowerProfile";
+import { downloadProfiles } from "../profileExport";
 
 // Native popovers keep the links in the initial HTML and handle dismissal without JavaScript.
 const panel = {
@@ -34,19 +23,7 @@ const panel = {
   "@supports (top: anchor(bottom))": { top: "calc(anchor(bottom) + 6px)" },
 };
 
-const link = {
-  display: "flex",
-  alignItems: "center",
-  gap: 1.5,
-  textWrap: "balance",
-  minHeight: 44,
-  py: 1.25,
-  px: 1.5,
-  borderRadius: 1,
-  "&:hover, &:focus-visible": { bgcolor: "action.hover" },
-};
-
-export const LibraryIntroduction = () => (
+export const LibraryIntroduction = ({ rows }: { rows: PowerProfile[] }) => (
   <Box
     sx={{
       display: "flex",
@@ -93,8 +70,8 @@ export const LibraryIntroduction = () => (
         Search tips
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-        Search by brand, model, product name or barcode. Choose the exact model and variant to
-        estimate energy use in Home Assistant.
+        Powercalc automatically discovers most supported devices. Search by brand, model, product
+        name or barcode to check support or find a profile for manual setup.
       </Typography>
       <Typography variant="subtitle2" component="p" sx={{ fontWeight: 700, mt: 2 }}>
         Where can I find the model number?
@@ -103,14 +80,22 @@ export const LibraryIntroduction = () => (
         Check the label on your device or its packaging. In Home Assistant, go to Settings → Devices
         &amp; services → Devices and open your device.
       </Typography>
+      <Link
+        href={QUICK_START_URL}
+        variant="body2"
+        sx={{ display: "inline-block", mt: 1.5, fontWeight: 600 }}
+      >
+        Powercalc Quick Start
+      </Link>
     </Paper>
     <Button
       size="small"
-      popoverTarget="library-research"
-      startIcon={<ScienceOutlinedIcon />}
+      popoverTarget="library-export"
+      startIcon={<DownloadOutlinedIcon />}
       endIcon={<KeyboardArrowDownIcon />}
+      disabled={!rows.length}
       sx={{
-        anchorName: "--library-research",
+        anchorName: "--library-export",
         ml: "auto",
         textTransform: "none",
         color: "text.secondary",
@@ -119,51 +104,44 @@ export const LibraryIntroduction = () => (
         "& .MuiButton-endIcon": { ml: 0.25 },
       }}
     >
-      Research
+      Export
     </Button>
     <Paper
       elevation={6}
-      component="nav"
-      aria-label="Powercalc research"
-      id="library-research"
+      role="group"
+      aria-label="Export search results"
+      id="library-export"
       popover="auto"
       sx={{
         ...panel,
-        positionAnchor: "--library-research",
+        width: 260,
+        positionAnchor: "--library-export",
         right: 12,
-        p: 0.75,
+        p: 1,
         "@supports (right: anchor(right))": { right: "anchor(right)" },
       }}
     >
-      {Object.entries(studies).map(([key, { path, title }]) => {
-        const Icon = studyIcons[key] ?? ScienceOutlinedIcon;
-        return (
-          <Link
-            key={path}
-            component={RouterLink}
-            to={path}
-            color="inherit"
-            variant="body2"
-            underline="none"
-            sx={link}
-          >
-            <Icon fontSize="small" color="primary" />
-            {title}
-          </Link>
-        );
-      })}
-      <Box sx={{ mt: 0.5, pt: 0.5, borderTop: 1, borderColor: "divider" }}>
-        <Link
-          component={RouterLink}
-          to="/research"
-          color="inherit"
-          variant="body2"
-          underline="none"
-          sx={{ ...link, justifyContent: "space-between", fontWeight: 600 }}
+      <Typography variant="subtitle2" sx={{ px: 1, pt: 0.5, fontWeight: 700 }}>
+        Export results ({rows.length})
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ px: 1, mb: 0.75 }}>
+        Includes all pages in the current sort order.
+      </Typography>
+      {(["csv", "json"] as const).map((format) => (
+        <Button
+          key={format}
+          fullWidth
+          startIcon={<DownloadOutlinedIcon />}
+          disabled={!rows.length}
+          sx={{ justifyContent: "flex-start", minHeight: 44, textTransform: "none" }}
+          onClick={(event) => {
+            downloadProfiles(rows, format);
+            event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
+          }}
         >
-          All Powercalc research <ArrowForwardIcon fontSize="small" color="primary" />
-        </Link>
-      </Box>
+          Download {format.toUpperCase()}
+        </Button>
+      ))}
     </Paper>
   </Box>
 );

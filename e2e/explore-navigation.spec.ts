@@ -26,6 +26,10 @@ for (const width of [320, 1280]) {
       await expect(nav.getByRole("menu", { name: "Help", exact: true })).toBeVisible();
       await expect(nav.getByRole("menu", { name: "Community", exact: true })).toBeVisible();
       await expect(nav.getByRole("menu", { name: "Data & research" })).toBeVisible();
+      await expect(nav.getByRole("menuitem", { name: "Quick Start" })).toHaveAttribute(
+        "href",
+        "https://docs.powercalc.nl/quick-start/",
+      );
       await expect(nav.getByRole("menuitem").first()).toBeInViewport({ ratio: 1 });
       await expect(nav.getByRole("menuitem").last()).toBeInViewport({ ratio: 1 });
       expect(await popover.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);

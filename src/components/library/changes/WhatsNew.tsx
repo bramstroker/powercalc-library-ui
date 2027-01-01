@@ -1,5 +1,6 @@
 import AddCircleIcon from "@mui/icons-material/AddCircle";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import RssFeedIcon from "@mui/icons-material/RssFeed";
 import UpdateIcon from "@mui/icons-material/Update";
 import {
   Alert,
@@ -20,17 +21,22 @@ import { Link as RouterLink } from "react-router";
 
 import {
   SUPPORTED_LIBRARY_CHANGE_TYPES,
-  type LibraryChange,
   type LibraryChangesPage,
-  type LibraryProfileChange,
   type SupportedLibraryChangeType,
 } from "../../../api/library.api";
+import { WHATS_NEW_FEED } from "../../../config/site";
 import { useUrlSearchParams } from "../../../hooks/useUrlSearchParams";
 import { loadChanges } from "../../../loaders/changes";
 import { formatDateUtc } from "../../../utils/dateFormat";
 import { safeGithubPullRequestUrl } from "../../../utils/externalUrls";
 import { humanizeIdentifier } from "../../../utils/profilePresentation";
 import { profilePath } from "../../../utils/urlSlugs.mjs";
+import {
+  visibleChanges,
+  type VisibleProfileChange,
+  type VisibleLibraryChange,
+  type ChangeTypeFilter,
+} from "../../../utils/visibleChanges";
 import { DeviceTypeIcon } from "../../profile/DeviceTypeIcon";
 import { DirectoryHeader } from "../../shared/directory/DirectoryHeader";
 import { PageBreadcrumbs } from "../../shared/PageBreadcrumbs";
@@ -43,10 +49,6 @@ interface WhatsNewProps {
   initialPage: LibraryChangesPage;
 }
 
-type VisibleProfileChange = LibraryProfileChange & { type: SupportedLibraryChangeType };
-type VisibleLibraryChange = Omit<LibraryChange, "changes"> & { changes: VisibleProfileChange[] };
-type ChangeTypeFilter = "all" | SupportedLibraryChangeType;
-
 const CHANGE_TYPE_FILTERS: Array<{ value: ChangeTypeFilter; label: string }> = [
   { value: "all", label: "All changes" },
   { value: "profile_added", label: "Added profiles" },
@@ -57,23 +59,6 @@ const parseChangeTypeFilter = (value: string | null): ChangeTypeFilter =>
   value && SUPPORTED_LIBRARY_CHANGE_TYPES.includes(value as SupportedLibraryChangeType)
     ? (value as SupportedLibraryChangeType)
     : "all";
-
-const isSupportedChange = (change: LibraryProfileChange): change is VisibleProfileChange =>
-  SUPPORTED_LIBRARY_CHANGE_TYPES.includes(change.type as SupportedLibraryChangeType);
-
-const visibleChanges = (
-  pages: LibraryChangesPage[],
-  filter: ChangeTypeFilter,
-): VisibleLibraryChange[] =>
-  pages.flatMap((page) =>
-    page.items.flatMap((item) => {
-      const changes = item.changes.filter(
-        (change): change is VisibleProfileChange =>
-          isSupportedChange(change) && (filter === "all" || change.type === filter),
-      );
-      return changes.length > 0 ? [{ ...item, changes }] : [];
-    }),
-  );
 
 const dayLabel = (timestamp: string) => {
   const date = new Date(timestamp);
@@ -277,6 +262,16 @@ export const WhatsNew = ({ initialPage }: WhatsNewProps) => {
       <PageBreadcrumbs items={[{ label: "Home", to: "/" }, { label: "What's new" }]} />
       <DirectoryHeader
         title="What's new"
+        actions={
+          <Button
+            variant="outlined"
+            startIcon={<RssFeedIcon />}
+            href={WHATS_NEW_FEED}
+            sx={{ textTransform: "none" }}
+          >
+            RSS feed
+          </Button>
+        }
         summary="Browse new profiles and updated measurements. Follow the pull request link for details."
       />
       <ToggleButtonGroup

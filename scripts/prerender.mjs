@@ -107,6 +107,14 @@ export const renderPath = async (handler, path, { withData }) => {
     }
   }
 
+  // React Router writes resource responses to their exact path, without an HTML wrapper.
+  if (path.endsWith(".xml")) {
+    const response = await handler(new Request(`http://localhost${path}`));
+    assertOk(response, path, "resource");
+    files.push({ path, contents: await response.text() });
+    return files;
+  }
+
   const response = await handler(new Request(documentUrl(path), { headers }));
   assertOk(response, path, "html");
   files.push({ path: `${path}/index.html`, contents: await response.text() });

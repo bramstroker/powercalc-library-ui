@@ -153,6 +153,13 @@ export default defineConfig({
               name: "search-params",
               test: /[\\/](?:useHydratedSearchParams|useUrlSearchParams|PendingResults)\.tsx?$/,
             },
+            // Shared header and layout primitives are present on every page. Packing them
+            // together avoids dozens of tiny requests and compresses their common helpers.
+            {
+              name: "mui-core",
+              test: /node_modules[\\/]@mui[\\/]material[\\/](?:esm[\\/])?(?:Box|Button|IconButton|Paper|Stack|Toolbar|Typography|Link|InputAdornment|OutlinedInput|useMediaQuery)[\\/]/,
+              priority: 10,
+            },
             // Bundle shared icons together, but leave page-specific icons with their routes.
             {
               name: "icons",
