@@ -17,11 +17,11 @@ import { useLibraryPagination } from "../../hooks/useLibraryPagination";
 import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
 import { missingProfilesQuery } from "../../queries/analytics.query";
 import { contributionPath } from "../../utils/reportedModels";
+import { ReportError } from "../shared/ReportError";
 import { ResourceLink } from "../shared/ResourceLink";
 
 import { RankedBars } from "./RankedBars";
 import { RecentMatches } from "./RecentMatches";
-import { ReportError } from "./ReportError";
 
 export const MissingProfiles = ({ names }: { names: Record<string, string> }) => {
   const { data, isError, refetch } = useQuery(missingProfilesQuery());

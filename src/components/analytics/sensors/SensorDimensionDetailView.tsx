@@ -7,6 +7,7 @@ import { numberFormat } from "../../../utils/formatters";
 import { RankingTable } from "../../shared/RankingTable";
 import { AnalyticsHeader } from "../AnalyticsHeader";
 import { DistributionBar } from "../DistributionBars";
+import { reportGroups } from "../reportGroups";
 
 import { DEFAULT_METRIC_OPTIONS, MetricsSelect } from "./MetricsSelect";
 import { sensorCategoryLabel } from "./sensorCategoryLabel";
@@ -38,12 +39,10 @@ export const SensorDimensionDetailView = ({
       <AnalyticsHeader
         title={formattedDimension}
         description={info?.description ?? "Sensor usage by category"}
-        breadcrumbItems={[
-          { label: "Home", to: "/" },
-          { label: "Analytics", to: "/analytics" },
-          { label: "Sensor usage", to: `/analytics/sensor-dimensions?metric=${metric}` },
-          { label: formattedDimension },
-        ]}
+        parent={{
+          label: reportGroups.sensors.title,
+          to: reportGroups.sensors.path + "?metric=" + metric,
+        }}
         filterSection={
           <>
             <Button

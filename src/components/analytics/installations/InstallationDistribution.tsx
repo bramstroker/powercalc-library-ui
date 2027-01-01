@@ -1,7 +1,8 @@
-import { Paper, Stack, Typography } from "@mui/material";
+import { Typography } from "@mui/material";
 import type { ReactNode } from "react";
 
 import { numberFormat } from "../../../utils/formatters";
+import { ReportPanel } from "../../shared/ReportPanel";
 import { DistributionBars } from "../DistributionBars";
 
 import { DistributionDialog } from "./DistributionDialog";
@@ -47,34 +48,18 @@ export const InstallationDistribution = ({
   }
 
   return (
-    <Paper
-      component="section"
-      aria-label={title}
-      variant="outlined"
-      sx={{ borderRadius: 2, p: 2, height: "100%" }}
+    <ReportPanel
+      title={title}
+      sx={{ height: "100%" }}
+      actions={
+        <>
+          {action}
+          {dialogColumn && rows.length > 0 && (
+            <DistributionDialog title={title} column={dialogColumn} rows={rows} />
+          )}
+        </>
+      }
     >
-      <Stack
-        direction="row"
-        sx={{
-          alignItems: "center",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          columnGap: 1,
-          mb: 1.5,
-        }}
-      >
-        <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>
-          {title}
-        </Typography>
-        {(action || (dialogColumn && rows.length > 0)) && (
-          <Stack direction="row" sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}>
-            {action}
-            {dialogColumn && rows.length > 0 && (
-              <DistributionDialog title={title} column={dialogColumn} rows={rows} />
-            )}
-          </Stack>
-        )}
-      </Stack>
       {description && (
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           {description}
@@ -95,6 +80,6 @@ export const InstallationDistribution = ({
           }))}
         />
       )}
-    </Paper>
+    </ReportPanel>
   );
 };

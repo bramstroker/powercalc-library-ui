@@ -17,7 +17,16 @@ export const extractSitemapUrls = (xml) =>
 export const dataUrlForPage = (pageUrl) => {
   const url = new URL(pageUrl);
   if (
-    !["/analytics", "/manufacturers", "/whats-new"].includes(url.pathname) &&
+    ![
+      "/analytics",
+      "/manufacturers",
+      "/whats-new",
+      "/statistics",
+      "/statistics/growth",
+      "/statistics/contributions",
+      "/statistics/coverage",
+      "/statistics/activity",
+    ].includes(url.pathname) &&
     !LOADER_PATH_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))
   )
     return undefined;

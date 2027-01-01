@@ -38,7 +38,18 @@ test("adds data URLs only for routes with prerendered loader data", () => {
       "https://example.com/" + path + ".data",
     );
   }
-  assert.equal(dataUrlForPage("https://example.com/statistics"), undefined);
+  for (const path of [
+    "statistics",
+    "statistics/growth",
+    "statistics/activity",
+    "statistics/contributions",
+    "statistics/coverage",
+  ]) {
+    assert.equal(
+      dataUrlForPage("https://example.com/" + path),
+      "https://example.com/" + path + ".data",
+    );
+  }
 
   const urls = collectWarmUrls(sitemap);
   assert.equal(urls.length, 9);

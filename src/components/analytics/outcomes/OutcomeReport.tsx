@@ -24,16 +24,7 @@ export const OutcomeReport = ({ title, description, dimensions, example, childre
 
   return (
     <>
-      <AnalyticsHeader
-        title={title}
-        description={description}
-        showSampleSize={false}
-        breadcrumbItems={[
-          { label: "Home", to: "/" },
-          { label: "Analytics", to: "/analytics" },
-          { label: title },
-        ]}
-      />
+      <AnalyticsHeader title={title} description={description} showSampleSize={false} />
       <Stack sx={{ gap: 2 }}>
         {preview && (
           <Alert severity="info">Preview with sample data. These figures are fictional.</Alert>

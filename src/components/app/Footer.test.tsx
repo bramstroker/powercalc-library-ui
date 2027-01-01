@@ -28,7 +28,7 @@ describe("Footer", () => {
       ["Browse profiles", "/"],
       ["Manufacturers", "/manufacturers"],
       ["Device types", "/device-types"],
-      ["Library statistics", "/statistics"],
+      ["Project statistics", "/statistics"],
       ["Usage analytics", "/analytics"],
       ["Contributors", "/contributors"],
       ["Quick Start", "https://docs.powercalc.nl/quick-start/"],

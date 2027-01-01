@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { flagsQuery } from "../../../queries/analytics.query";
 import { numberFormat } from "../../../utils/formatters";
-import { ReportError } from "../ReportError";
+import { ReportError } from "../../shared/ReportError";
 
 import { InstallationDistribution } from "./InstallationDistribution";
 

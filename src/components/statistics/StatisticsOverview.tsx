@@ -1,68 +1,51 @@
-import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
-import ElectricalServicesOutlinedIcon from "@mui/icons-material/ElectricalServicesOutlined";
-import FactoryOutlinedIcon from "@mui/icons-material/FactoryOutlined";
+import GitHubIcon from "@mui/icons-material/GitHub";
 import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
-import LibraryBooksOutlinedIcon from "@mui/icons-material/LibraryBooksOutlined";
+import TrendingUpIcon from "@mui/icons-material/TrendingUp";
 
-import { useLibrary } from "../../context/LibraryContext";
-import { DirectoryHeader } from "../shared/directory/DirectoryHeader";
 import { ReportDirectory } from "../shared/directory/ReportDirectory";
-import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
+import { ReportHeader } from "../shared/directory/ReportHeader";
+
+import { ProjectMetrics } from "./ProjectMetrics";
 
 const reports = [
   {
-    title: "Top manufacturers",
-    description: "Which brands have the most profiles?",
-    path: "/statistics/top-manufacturers",
-    icon: FactoryOutlinedIcon,
+    title: "Project growth",
+    description: "Follow library coverage and Marketplace installations over time.",
+    path: "/statistics/growth",
+    icon: TrendingUpIcon,
   },
   {
-    title: "Top device types",
-    description: "Compare profile counts by device type.",
-    path: "/statistics/top-device-types",
+    title: "Library coverage",
+    description: "Compare brands, device types and calculation strategies.",
+    path: "/statistics/coverage",
     icon: CategoryOutlinedIcon,
   },
   {
-    title: "Top contributors",
-    description: "How many profiles credit each contributor?",
-    path: "/statistics/top-contributors",
+    title: "Profile contributions",
+    description: "See who contributed profiles and when they were added.",
+    path: "/statistics/contributions",
     icon: GroupOutlinedIcon,
   },
   {
-    title: "Most-used power meters",
-    description: "Compare the meters used to measure profiles.",
-    path: "/statistics/top-measure-devices",
-    icon: ElectricalServicesOutlinedIcon,
-  },
-  {
-    title: "Weekly contributions",
-    description: "See how many profiles were added each week.",
-    path: "/statistics/weekly-contributions",
-    icon: CalendarMonthOutlinedIcon,
+    title: "GitHub activity",
+    description: "Explore pull requests, releases and the community behind Powercalc.",
+    path: "/statistics/activity",
+    icon: GitHubIcon,
   },
 ];
 
-export const StatisticsOverview = () => {
-  const { total, manufacturers } = useLibrary();
+export const StatisticsOverview = ({ today }: { today: Date }) => {
   return (
     <>
-      <PageBreadcrumbs items={[{ label: "Home", to: "/" }, { label: "Statistics" }]} />
-      <DirectoryHeader
-        title="Library statistics"
-        summary="Explore the devices in the library and the people who measured them."
+      <ReportHeader
+        section="statistics"
+        overview
+        title="Project statistics"
+        summary="Contributors are credited on library profiles. Trends show changes over the last 90 complete days."
       />
-      <ReportDirectory
-        metrics={[
-          { icon: LibraryBooksOutlinedIcon, value: total, label: "Profiles" },
-          {
-            icon: FactoryOutlinedIcon,
-            value: Object.keys(manufacturers).length,
-            label: "Manufacturers",
-          },
-        ]}
-        reports={reports}
-      />
+      <ProjectMetrics today={today} />
+      <ReportDirectory reports={reports} />
     </>
   );
 };

@@ -1,8 +1,9 @@
-import { FormControlLabel, Grid, Paper, Stack, Switch, Typography } from "@mui/material";
+import { FormControlLabel, Grid, Switch, Typography } from "@mui/material";
 import { useState } from "react";
 
 import { numberFormat } from "../../../utils/formatters";
 import { humanizeIdentifier } from "../../../utils/profilePresentation";
+import { ReportPanel } from "../../shared/ReportPanel";
 import { DistributionBars } from "../DistributionBars";
 
 import { type Counts, healthDimensions } from "./counts";
@@ -49,20 +50,12 @@ const HealthRanking = ({
       primary: numberFormat.format(value),
     }));
   return (
-    <Paper
-      component="section"
-      aria-label={title}
-      variant="outlined"
-      sx={{ p: 2, borderRadius: 2, height: "100%" }}
-    >
-      <Stack
-        direction="row"
-        sx={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", mb: 1.5 }}
-      >
-        <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>
-          {title}
-        </Typography>
-        {configuration && counts?.loaded && (
+    <ReportPanel
+      title={title}
+      sx={{ height: "100%" }}
+      actions={
+        configuration &&
+        !!counts?.loaded && (
           <FormControlLabel
             sx={{ mr: 0, "& .MuiFormControlLabel-label": { typography: "body2" } }}
             control={
@@ -74,13 +67,14 @@ const HealthRanking = ({
             }
             label="Include loaded"
           />
-        )}
-      </Stack>
+        )
+      }
+    >
       {rows.length ? (
         <DistributionBars
           title={title}
           unit={configuration ? "entries" : "repairs"}
-          max={rows[0].value}
+          max={Math.max(1, rows[0].value)}
           rows={rows}
         />
       ) : (
@@ -90,7 +84,7 @@ const HealthRanking = ({
             : "No counts reported yet."}
         </Typography>
       )}
-    </Paper>
+    </ReportPanel>
   );
 };
 

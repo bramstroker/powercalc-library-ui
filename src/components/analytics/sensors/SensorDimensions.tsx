@@ -1,6 +1,6 @@
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
-import { Typography, Box, Paper, Grid, Button, Tooltip } from "@mui/material";
+import { Typography, Box, Grid, Button, Tooltip } from "@mui/material";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
@@ -14,9 +14,11 @@ import {
 import { useUrlSearchParams } from "../../../hooks/useUrlSearchParams";
 import { sensorDimensionsQuery } from "../../../queries/analytics.query";
 import { numberFormat } from "../../../utils/formatters";
+import { ReportPanel } from "../../shared/ReportPanel";
 import { AnalyticsHeader } from "../AnalyticsHeader";
 import { DistributionBars } from "../DistributionBars";
 import { outcomePath } from "../outcomes/counts";
+import { reportGroups } from "../reportGroups";
 
 import { MetricsSelect } from "./MetricsSelect";
 import { sensorCategoryLabel } from "./sensorCategoryLabel";
@@ -51,19 +53,11 @@ export const SensorDimensions = () => {
     updateSearchParams({ metric: value });
   };
 
-  const handleShowDetails = (dimension: string) => {
+  const navigateToDimension = (dimension?: string) => {
     const next = new URLSearchParams(searchParams);
     next.set("metric", selectedMetric);
-    void navigate({
-      pathname: `/analytics/sensor-dimensions/${encodeURIComponent(dimension)}`,
-      search: next.toString(),
-    });
-  };
-
-  const handleBackToOverview = () => {
-    const next = new URLSearchParams(searchParams);
-    next.set("metric", selectedMetric);
-    void navigate({ pathname: "/analytics/sensor-dimensions", search: next.toString() });
+    const suffix = dimension ? "/" + encodeURIComponent(dimension) : "";
+    void navigate({ pathname: reportGroups.sensors.path + suffix, search: next.toString() });
   };
 
   const groupedData = useMemo(() => groupByDimension(data), [data]);
@@ -80,7 +74,7 @@ export const SensorDimensions = () => {
         dimension={urlDimension}
         data={groupedData[urlDimension]}
         metric={selectedMetric}
-        onBack={handleBackToOverview}
+        onBack={() => navigateToDimension()}
         onMetricChange={handleMetricChange}
       />
     );
@@ -90,21 +84,9 @@ export const SensorDimensions = () => {
   return (
     <>
       <AnalyticsHeader
-        title="Sensor usage"
+        title={reportGroups.sensors.title}
         description="Compare the most common categories or open Details for all results."
-        breadcrumbItems={[
-          { label: "Home", to: "/" },
-          { label: "Analytics", to: "/analytics" },
-          { label: "Sensor usage" },
-        ]}
-        filterSection={
-          <>
-            <Button component={Link} to="/analytics/group-sizes" sx={{ textTransform: "none" }}>
-              Group sizes
-            </Button>
-            <MetricsSelect value={selectedMetric} onChange={handleMetricChange} />
-          </>
-        }
+        filterSection={<MetricsSelect value={selectedMetric} onChange={handleMetricChange} />}
       />
 
       <SensorMetricContext metric={selectedMetric} />
@@ -126,26 +108,11 @@ export const SensorDimensions = () => {
 
           return (
             <Grid size={{ xs: 12, md: 6 }} key={dimension}>
-              <Paper
-                component="section"
-                aria-label={title}
-                variant="outlined"
-                sx={{ borderRadius: 2, p: { xs: 1.5, sm: 2 }, height: "100%" }}
-              >
-                <Box
-                  sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    mb: 1.5,
-                    flexWrap: "wrap",
-                    gap: 1,
-                  }}
-                >
-                  <Box sx={{ display: "flex", alignItems: "center" }}>
-                    <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
-                      {title}
-                    </Typography>
+              <ReportPanel
+                title={title}
+                sx={{ height: "100%" }}
+                actions={
+                  <>
                     {dimensionInfo?.description && (
                       <Tooltip title={dimensionInfo.description} arrow describeChild>
                         <Box
@@ -159,17 +126,26 @@ export const SensorDimensions = () => {
                         </Box>
                       </Tooltip>
                     )}
-                  </Box>
+                    <Button
+                      size="small"
+                      sx={{ textTransform: "none" }}
+                      endIcon={<ChevronRightIcon />}
+                      onClick={() => navigateToDimension(dimension)}
+                    >
+                      Details
+                    </Button>
+                  </>
+                }
+              >
+                {dimension === "by_group_type" && (
                   <Button
-                    size="small"
-                    sx={{ textTransform: "none" }}
-                    endIcon={<ChevronRightIcon />}
-                    onClick={() => handleShowDetails(dimension)}
+                    component={Link}
+                    to="/analytics/group-sizes"
+                    sx={{ mb: 1, textTransform: "none" }}
                   >
-                    Details
+                    Explore the group size distribution
                   </Button>
-                </Box>
-
+                )}
                 {positive.length === 0 ? (
                   <Typography color="text.secondary">
                     {dimensionInfo?.emptyMessage ?? "No data"}
@@ -209,7 +185,7 @@ export const SensorDimensions = () => {
                     />
                   </>
                 )}
-              </Paper>
+              </ReportPanel>
             </Grid>
           );
         })}

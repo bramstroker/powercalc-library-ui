@@ -1,8 +1,6 @@
 import type { SvgIconComponent } from "@mui/icons-material";
 import { Avatar, Box } from "@mui/material";
 
-import { MetricCard } from "../MetricCard";
-
 import { DirectoryCard } from "./DirectoryCard";
 
 type Report = {
@@ -12,15 +10,7 @@ type Report = {
   icon: SvgIconComponent;
 };
 
-type Metric = { value: number; label: string; icon: SvgIconComponent };
-
-export const ReportDirectory = ({
-  metrics,
-  reports,
-}: {
-  metrics?: [Metric, Metric];
-  reports: Report[];
-}) => (
+export const ReportDirectory = ({ reports }: { reports: Report[] }) => (
   <Box
     sx={{
       display: "grid",
@@ -30,9 +20,6 @@ export const ReportDirectory = ({
       gap: { xs: 1.5, sm: 2 },
     }}
   >
-    {metrics?.map(({ label, value, icon: Icon }) => (
-      <MetricCard key={label} value={value} label={label} icon={<Icon />} />
-    ))}
     {reports.map(({ title, description, path, icon: Icon }, index) => (
       <Box
         key={path}

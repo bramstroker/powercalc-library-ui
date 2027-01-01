@@ -26,7 +26,7 @@ test("highlights link to the matching profile, missing model and sensor report",
       ],
     }),
   );
-  await page.goto("/analytics");
+  await page.goto("/statistics/review-34008375ce2a4689");
   const highlights = page.getByRole("region", { name: "Highlights" });
   await expect(highlights.getByRole("link")).toHaveCount(3);
   await expect(highlights.getByRole("link", { name: /75.00%/ })).toHaveAttribute(
@@ -92,7 +92,12 @@ test("aligns three complete UTC ranges and keeps missing days distinct from zero
   }
   const net = page.getByRole("region", { name: "Net sensor change" });
   await expect(net).toContainText("-38 total · 9 of 10 days reported");
-  await expect(net.locator("tbody td").last()).toHaveText("0");
+  await net.getByText("View data", { exact: true }).click();
+  const data = net.getByRole("table", { name: "Net sensor change" });
+  await expect(data).toBeVisible();
+  await expect(data.locator("tbody td").last()).toHaveText("0");
+  await expect(data.locator("tbody td").first()).toHaveText("-9");
+  await expect(data.locator("tbody td").nth(2)).toHaveText("No data");
   await page.getByRole("combobox", { name: "Grouping" }).click();
   await page.getByRole("option", { name: "Week" }).click();
   for (const table of await tables.all()) {

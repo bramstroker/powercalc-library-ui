@@ -1,4 +1,4 @@
-import { Alert, Grid, Paper, Stack, Typography } from "@mui/material";
+import { Alert, Grid, Stack, Typography } from "@mui/material";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 
@@ -6,8 +6,9 @@ import type { ConfigurationStat } from "../../../api/analytics.api";
 import { useHydrated } from "../../../hooks/useHydratedSearchParams";
 import { configurationStatsQuery } from "../../../queries/analytics.query";
 import { numberFormat } from "../../../utils/formatters";
+import { ReportError } from "../../shared/ReportError";
+import { ReportPanel } from "../../shared/ReportPanel";
 import { DistributionBars } from "../DistributionBars";
-import { ReportError } from "../ReportError";
 
 const labels = {
   config_entry_count: "Configuration entries",
@@ -24,15 +25,7 @@ const ConfigurationCard = ({
   prop: ConfigurationStat["prop"];
   row?: ConfigurationStat;
 }) => (
-  <Paper
-    component="section"
-    aria-label={labels[prop]}
-    variant="outlined"
-    sx={{ p: 2, borderRadius: 2, height: "100%" }}
-  >
-    <Typography component="h3" variant="h6" sx={{ fontWeight: 700 }}>
-      {labels[prop]}
-    </Typography>
+  <ReportPanel title={labels[prop]} level="h3" sx={{ height: "100%" }}>
     {row && row.installation_count > 0 ? (
       <>
         <Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>
@@ -55,7 +48,7 @@ const ConfigurationCard = ({
         No counts reported yet.
       </Typography>
     )}
-  </Paper>
+  </ReportPanel>
 );
 
 export const ConfigurationStats = () => {

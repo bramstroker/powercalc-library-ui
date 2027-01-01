@@ -60,6 +60,7 @@ describe("collectPrerenderPaths", () => {
     assert.ok(paths.includes("/compare/custom"));
     assert.ok(paths.includes("/about"));
     assert.ok(paths.includes("/style-guide"));
+    assert.ok(paths.includes("/statistics/review-34008375ce2a4689"));
     assert.ok(paths.includes("/measurement-quality"));
   });
 

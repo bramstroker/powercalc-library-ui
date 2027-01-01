@@ -78,6 +78,18 @@ test("collects canonical profile, entity, and category URLs", () => {
   assert.equal(byPath.has("/contribute"), true);
   assert.equal(byPath.has("/measurement-quality"), true);
   assert.equal(byPath.has("/statistics"), true);
+  assert.equal(byPath.has("/statistics/growth"), true);
+  assert.equal(byPath.has("/statistics/coverage"), true);
+  assert.equal(byPath.has("/statistics/contributions"), true);
+  for (const old of [
+    "top-manufacturers",
+    "top-device-types",
+    "weekly-contributions",
+    "top-contributors",
+  ])
+    assert.equal(byPath.has("/statistics/" + old), false);
+  assert.equal(byPath.has("/statistics/activity"), true);
+  assert.equal(byPath.has("/statistics/review-34008375ce2a4689"), false);
   assert.ok(byPath.has("/analytics/discovery"));
   assert.ok(byPath.has("/analytics/sensor-health"));
   assert.ok(byPath.has("/analytics/group-sizes"));

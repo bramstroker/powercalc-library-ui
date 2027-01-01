@@ -126,7 +126,14 @@ export const MeasurementQuality = () => (
           id="meters-heading"
           title="Supported meters"
           icon={<ElectricMeterIcon />}
-          actions={<ResourceLink href={METER_SETUP_URL}>Check meter setup options</ResourceLink>}
+          actions={
+            <>
+              <ResourceLink href={METER_SETUP_URL}>Check meter setup options</ResourceLink>
+              <ResourceLink to="/statistics/top-measure-devices">
+                Most-used power meters
+              </ResourceLink>
+            </>
+          }
         >
           <Typography>
             The measure tool can read a Home Assistant power sensor that reports watts. Direct and

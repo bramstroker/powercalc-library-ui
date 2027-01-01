@@ -31,7 +31,7 @@ describe("Header", () => {
       "Device types",
       "Compare devices",
       "Research",
-      "Library statistics",
+      "Project statistics",
       "Usage analytics",
       "Contributors",
       "Contribute",

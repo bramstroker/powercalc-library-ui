@@ -15,7 +15,7 @@ test("weekly contributions match the prerendered UTC weeks across DST boundaries
     await page.goto("/statistics/weekly-contributions");
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
     const rows = await page
-      .locator("main table tbody tr")
+      .locator('main table[aria-label="Profiles added"] tbody tr')
       .evaluateAll((trs) =>
         trs.map((tr) => Array.from(tr.children, (cell) => cell.textContent ?? "")),
       );
@@ -159,4 +159,42 @@ test("updates empty outcome reports from the first live counts after hydration",
     await expect(page.getByText(/Results will appear/)).toHaveCount(0);
     expect(errors, path).toEqual([]);
   }
+});
+
+test("project history hydrates across years and keeps maintainer data out of public snapshots", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.clock.setFixedTime(new Date("2028-01-01T00:01:00Z"));
+  const overview = await page.goto("/statistics");
+  expect(await overview!.text()).toContain("trend-library_authors");
+  await expect(page.getByRole("img", { name: "90-day trend" })).toHaveCount(4);
+  for (const [path, metric] of [
+    ["growth", "library_profiles"],
+    ["activity", "github_prs_merged"],
+  ]) {
+    const response = await page.goto("/statistics/" + path);
+    const html = await response!.text();
+    expect(html).toContain(metric);
+    expect(html).not.toContain("supporter_donations");
+    await expect(page.locator("main")).toContainText("Jan 2027 – Dec 2027 UTC");
+    await expect(page.locator("main details").first()).toBeVisible();
+  }
+  for (const [path, title] of [
+    ["contributions?period=2025&group=month", "2025-01-01 – 2025-12-31 UTC"],
+    ["coverage?by=device", "Current catalog · 2028-01-01"],
+  ]) {
+    const response = await page.goto("/statistics/" + path);
+    expect(await response!.text()).not.toContain("supporter_donations");
+    await expect(page.locator("main")).toContainText(title);
+    await expect(page.locator("main details").first()).toBeVisible();
+  }
+  const response = await page.goto("/statistics/review-34008375ce2a4689");
+  const html = await response!.text();
+  expect(html).toContain("noindex");
+  expect(html).toContain('"@type":"BreadcrumbList"');
+  expect(html).not.toContain("supporter_donations");
+  await expect(page.getByRole("heading", { name: "Release adoption" })).toBeVisible();
+  expect(errors).toEqual([]);
 });

@@ -2,6 +2,7 @@ import { useCallback, useMemo } from "react";
 
 import { useLibrary } from "../../../context/LibraryContext";
 import { useUrlSearchParams } from "../../../hooks/useUrlSearchParams";
+import { analyticsDates } from "../../../queries/analyticsDates";
 import type { ContributorSummary, PowerProfile } from "../../../types/PowerProfile";
 import { CONTRIBUTOR_TIERS } from "../../../utils/contributorTier";
 import { daysSince } from "../../../utils/recency";
@@ -24,10 +25,11 @@ const validDateTime = (date: Date | null) => date?.getTime() ?? Number.NEGATIVE_
 
 const withinRecentWindow = (profile: PowerProfile, now: Date) => {
   const age = daysSince(profile.createdAt, now);
-  return age !== null && age >= 0 && age <= RECENT_ACTIVITY_DAYS;
+  return age !== null && age > 0 && age <= RECENT_ACTIVITY_DAYS;
 };
 
-export const useContributorsViewModel = (now: Date) => {
+export const useContributorsViewModel = (time: Date) => {
+  const now = useMemo(() => analyticsDates(time).today, [time]);
   const { contributorSummaries, powerProfiles, profilesByAuthorSlug } = useLibrary();
   const { searchParams, updateSearchParams } = useUrlSearchParams();
 

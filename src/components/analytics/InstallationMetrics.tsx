@@ -1,6 +1,7 @@
 import SensorsIcon from "@mui/icons-material/Sensors";
 import { Box, Link, Typography } from "@mui/material";
 import type { ReactNode } from "react";
+import { Link as RouterLink } from "react-router";
 
 import type { Summary } from "../../api/analytics.api";
 import { HomeAssistantIcon } from "../shared/HomeAssistantIcon";
@@ -61,7 +62,10 @@ export const InstallationMetrics = ({ summary, optInTrend, sensorTrend }: Props)
               >
                 Home Assistant Analytics
               </Link>
-              . Home Assistant estimates that fewer than 1 in 4 of its users opt in.
+              . Home Assistant estimates that fewer than 1 in 4 of its users opt in.{" "}
+              <Link component={RouterLink} to="/statistics/growth">
+                Project growth
+              </Link>
             </Typography>
           </MetricCard>
         </Box>

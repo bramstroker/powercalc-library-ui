@@ -1,10 +1,11 @@
-import { Box, Paper, Stack, Typography } from "@mui/material";
+import { Box, Stack, Typography } from "@mui/material";
 import type { ReactNode } from "react";
 
-import { numberFormat } from "../../../utils/formatters";
+import { numberFormat, percentFormat } from "../../../utils/formatters";
 import { humanizeIdentifier } from "../../../utils/profilePresentation";
+import { ReportPanel } from "../../shared/ReportPanel";
 
-import { type Counts, percent } from "./counts";
+import { type Counts } from "./counts";
 
 type Props = {
   title: string;
@@ -30,15 +31,7 @@ export const OutcomeCard = ({ title, counts = {}, categories, unit, summary }: P
   }
 
   return (
-    <Paper
-      component="section"
-      aria-label={title}
-      variant="outlined"
-      sx={{ p: 2, borderRadius: 2, height: "100%", fontVariantNumeric: "tabular-nums" }}
-    >
-      <Typography variant="h6" component="h2" sx={{ fontWeight: 700 }}>
-        {title}
-      </Typography>
+    <ReportPanel title={title} sx={{ height: "100%" }}>
       {!total ? (
         <Typography color="text.secondary" variant="body2">
           No counts reported yet.
@@ -80,13 +73,13 @@ export const OutcomeCard = ({ title, counts = {}, categories, unit, summary }: P
                   {numberFormat.format(count)}
                 </Typography>
                 <Typography variant="body2" align="right" sx={{ fontWeight: 600 }}>
-                  {percent.format(count / total)}
+                  {percentFormat.format(count / total)}
                 </Typography>
               </Box>
             ))}
           </Stack>
         </>
       )}
-    </Paper>
+    </ReportPanel>
   );
 };

@@ -31,22 +31,19 @@ export const ContributorActivity = ({
     <SectionHeader
       id="recent-activity-heading"
       title="Recent activity"
-      description={`New profiles and active contributors during the last ${RECENT_ACTIVITY_DAYS} days.`}
+      description={`New profiles and active contributors during the last ${RECENT_ACTIVITY_DAYS} complete UTC days.`}
       actions={
         <>
           <Link variant="body2" component={RouterLink} to="/whats-new">
             View library changes
           </Link>
-          <Link variant="body2" component={RouterLink} to="/statistics/top-contributors">
-            View top contributors
-          </Link>
           <Link
             variant="body2"
             component={RouterLink}
-            to="/statistics/weekly-contributions"
+            to="/statistics/contributions?period=90d"
             prefetch="intent"
           >
-            View weekly contribution trends
+            View profile contributions
           </Link>
         </>
       }

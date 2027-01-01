@@ -14,12 +14,25 @@ export default [
     route("compare/custom", "./route-modules/custom-comparison.tsx"),
     route("compare/:group", "./route-modules/comparison.tsx"),
     route("statistics", "./route-modules/statistics-overview.tsx"),
+    route("statistics/coverage", "./route-modules/coverage.tsx"),
+    route("statistics/contributions", "./route-modules/contributions.tsx"),
+    route("statistics/growth", "./route-modules/project-growth.tsx"),
+    route("statistics/activity", "./route-modules/project-activity.tsx"),
+    route("statistics/review-34008375ce2a4689", "./route-modules/project-review.tsx"),
     route("statistics/top-measure-devices", "./route-modules/top-measure-devices.tsx"),
-    route("statistics/top-contributors", "./route-modules/top-contributors.tsx"),
-    route("statistics/top-manufacturers", "./route-modules/top-manufacturers.tsx"),
-    route("statistics/top-device-types", "./route-modules/top-device-types.tsx"),
+    route("statistics/top-contributors", "./route-modules/contributions.tsx", {
+      id: "top-contributors",
+    }),
+    route("statistics/top-manufacturers", "./route-modules/coverage.tsx", {
+      id: "top-manufacturers",
+    }),
+    route("statistics/top-device-types", "./route-modules/coverage.tsx", {
+      id: "top-device-types",
+    }),
     route("whats-new", "./route-modules/whats-new.tsx"),
-    route("statistics/weekly-contributions", "./route-modules/weekly-contributions.tsx"),
+    route("statistics/weekly-contributions", "./route-modules/contributions.tsx", {
+      id: "weekly-contributions",
+    }),
     route("analytics", "./route-modules/analytics-overview.tsx"),
     route("analytics/sensor-dimensions", "./route-modules/sensor-dimensions.tsx"),
     route("analytics/sensor-dimensions/:dimension", "./route-modules/sensor-dimensions.tsx", {

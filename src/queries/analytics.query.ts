@@ -12,6 +12,7 @@ import {
   fetchSummary,
   fetchTimeseries,
   fetchVersions,
+  type TimeseriesResponse,
 } from "../api/analytics.api";
 
 const ANALYTICS_QUERY_ROOT = ["analytics"] as const;
@@ -107,4 +108,6 @@ export const analyticsTimeSeriesQuery = (
   queryOptions({
     queryKey: analyticsQueryKeys.timeSeries(metric, bucket, timezone, from, to),
     queryFn: () => fetchTimeseries(metric, bucket, timezone, from, to),
+    select: (data: TimeseriesResponse) => data.series.find((s) => s.name === metric)?.points ?? [],
+    retry: false,
   });

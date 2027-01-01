@@ -98,6 +98,8 @@ const server = createServer((request, response) => {
       date <= new Date(query.to);
       date.setUTCDate(date.getUTCDate() + 1)
     ) {
+      if (query.bucket === "month" && date.getUTCDate() !== 1) continue;
+      if (query.bucket === "week" && date.getUTCDay() !== 1) continue;
       const day = date.getUTCDate();
       if (day !== 3)
         points.push({

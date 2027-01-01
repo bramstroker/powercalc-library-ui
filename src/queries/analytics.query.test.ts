@@ -85,7 +85,21 @@ describe("analytics queries", () => {
     ]);
     const queryFn = query.queryFn;
     if (!queryFn) throw new Error("Expected a time-series query function");
-    await queryFn({} as never);
+    const result = await queryFn({} as never);
+    expect(query.select?.(result)).toEqual([]);
+    const points = [
+      { ts: "2026-07-06", value: 0 },
+      { ts: "2026-07-13", value: -5 },
+    ];
+    expect(
+      query.select?.({
+        ...result,
+        series: [
+          { name: "other", points: [] },
+          { name: "sensors", points },
+        ],
+      }),
+    ).toEqual(points);
     expect(fetchTimeseries).toHaveBeenCalledWith("sensors", "week", "UTC", from, to);
   });
 });
