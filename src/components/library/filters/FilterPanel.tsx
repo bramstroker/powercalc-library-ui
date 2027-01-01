@@ -67,6 +67,10 @@ const CHECKBOX_FACET_CONFIG: Record<Exclude<FacetKey, "author">, { searchable: b
   socket: { searchable: false },
   formFactor: { searchable: false },
   connectivity: { searchable: false },
+  powerMonitoring: { searchable: false },
+  discovery: { searchable: false },
+  integration: { searchable: true },
+  standbySource: { searchable: false },
   qualityBand: { searchable: false },
   calculationStrategy: { searchable: false },
   measureMethod: { searchable: false },
@@ -80,6 +84,8 @@ const CHECKBOX_FACETS = Object.entries(CHECKBOX_FACET_CONFIG).map(([key, { searc
 }));
 
 const ADVANCED_FACETS = new Set<FacetKey>([
+  "integration",
+  "standbySource",
   "qualityBand",
   "calculationStrategy",
   "measureMethod",

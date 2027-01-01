@@ -48,6 +48,21 @@ export const getFacetValues = (profile: PowerProfile, key: FacetKey): string[] =
       return profile.deviceSpecs?.formFactor ? [profile.deviceSpecs.formFactor] : [];
     case "connectivity":
       return profile.deviceSpecs?.connectivity ?? [];
+    case "discovery": {
+      // Powercalc defaults to entity discovery when the profile omits discovery_by.
+      const method = profile.discoveryBy ?? "entity";
+      if (method === "manual") return ["manual"];
+      return ["device", "entity", "config_entry"].includes(method) ? ["automatic"] : [];
+    }
+    case "integration":
+      return profile.compatibleIntegrations ?? [];
+    case "powerMonitoring": {
+      const monitoring = profile.deviceSpecs?.powerMonitoring;
+      return monitoring == null ? [] : [monitoring ? "yes" : "no"];
+    }
+    case "standbySource":
+      if (profile.standbyPower == null) return [];
+      return [profile.standbyPowerEstimated ? "estimated" : "reported"];
     case "mainsVoltage":
       return profile.mainsVoltage ? [mainsVoltageBand(profile.mainsVoltage)] : [];
   }

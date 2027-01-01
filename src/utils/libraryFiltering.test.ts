@@ -646,3 +646,37 @@ describe("findFilterRecovery", () => {
     expect(findFilterRecovery(profiles, withFilters({ search: "missing123" }))).toBeNull();
   });
 });
+
+describe("setup and power filters", () => {
+  const automatic = createProfile({
+    deviceSpecs: { powerMonitoring: false },
+    standbyPower: 0,
+    standbyPowerEstimated: true,
+    compatibleIntegrations: ["hue", "zha"],
+  });
+  const manual = createProfile({
+    discoveryBy: "manual",
+    deviceSpecs: { powerMonitoring: true },
+  });
+  const unknown = createProfile({ discoveryBy: "other", standbyPower: null });
+  const filter = (facets: FilterOverrides["facets"]) =>
+    applyFilters([automatic, manual, unknown], withFilters({ facets }));
+  it("uses entity discovery by default and includes zero watt estimates", () => {
+    expect(
+      filter({
+        discovery: ["automatic"],
+        powerMonitoring: ["no"],
+        integration: ["ZHA"],
+        standbySource: ["estimated"],
+      }),
+    ).toEqual([automatic]);
+    expect(
+      filter({ discovery: ["manual"], powerMonitoring: ["yes"], standbySource: ["reported"] }),
+    ).toEqual([manual]);
+  });
+  it("does not infer monitoring or standby measurements from missing data", () => {
+    expect(filter({ powerMonitoring: ["no", "yes"] })).toEqual([automatic, manual]);
+    expect(filter({ standbySource: ["estimated", "reported"] })).toEqual([automatic, manual]);
+    expect(filter({ discovery: ["automatic", "manual"] })).toEqual([automatic, manual]);
+  });
+});

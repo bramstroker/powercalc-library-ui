@@ -31,6 +31,10 @@ export const FACET_ICONS: Record<FacetKey, SvgIconComponent> = {
   socket: SettingsInputComponentIcon,
   formFactor: LightbulbIcon,
   connectivity: SettingsInputSvideoIcon,
+  discovery: HomeIcon,
+  integration: SettingsInputComponentIcon,
+  powerMonitoring: ElectricMeterIcon,
+  standbySource: BedtimeIcon,
   mainsVoltage: ElectricalServicesIcon,
 };
 

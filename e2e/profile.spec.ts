@@ -448,6 +448,7 @@ test("offers setup for manual-only profiles", async ({ page }) => {
   const setup = page.getByTestId("setup-instructions");
   await page.getByRole("button", { name: "Use in Home Assistant" }).click();
   await expect(setup.getByText(/Automatic discovery is not available/)).toBeVisible();
+  await expect(setup.getByRole("heading", { name: "Profile compatibility" })).toHaveCount(0);
   await expect(setup.getByRole("link", { name: "Open in Home Assistant" })).toBeVisible();
   await setup.getByText("Or configure with YAML").click();
   await expect(setup.getByText("light.my_light", { exact: true })).toBeVisible();
@@ -602,4 +603,24 @@ test.describe("touch power definitions", () => {
     await page.getByRole("heading", { name: "Power consumption" }).tap();
     await expect(page.getByRole("tooltip")).toHaveCount(0);
   });
+});
+
+test("lists profile requirements and offers a copyable YAML example without text inputs", async ({
+  page,
+}) => {
+  await page.goto("/profiles/signify/lca001");
+  await page.getByRole("button", { name: "Use in Home Assistant" }).click();
+  const setup = page.getByTestId("setup-instructions");
+  await expect(setup.getByRole("listitem")).toHaveText([
+    "Requires Powercalc 1.16.0 or later.",
+    "Compatible with Philips Hue.",
+  ]);
+  await expect(setup.getByRole("textbox")).toHaveCount(0);
+  await setup.getByText("Device not discovered?").click();
+  await expect(setup.getByText(/Settings → Devices/)).toBeVisible();
+  await setup.getByText("Set up manually instead").click();
+  await setup.getByText("Or configure with YAML").click();
+  await expect(setup.getByRole("textbox")).toHaveCount(0);
+  await expect(setup.getByRole("button", { name: /Copy/ })).toBeEnabled();
+  await expect(setup.locator("pre")).toContainText("entity_id: light.my_light");
 });

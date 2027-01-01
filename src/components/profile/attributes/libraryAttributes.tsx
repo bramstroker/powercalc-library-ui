@@ -21,6 +21,7 @@ export const createLibraryAttributes = (profile: PowerProfile): ProfileAttribute
 
   {
     label: "Compatible integrations",
+    filterKey: "integration",
     wide: true,
     value: profile.compatibleIntegrations,
     group: "library",

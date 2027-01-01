@@ -23,10 +23,12 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 
+import { getFacetValues } from "../../utils/libraryFiltering";
 import { HomeAssistantIcon } from "../shared/HomeAssistantIcon";
 
 import type { SetupProps } from "./ProfileSetup";
 import { buildSensorYaml, getExampleEntityId, MY_HA_CONFIG_FLOW_URL } from "./profileSetupYaml";
+import { SetupCompatibility } from "./SetupCompatibility";
 
 export const ProfileSetupDialog = ({
   expanded,
@@ -70,7 +72,7 @@ const ProfileSetupDetails = ({
   const [subProfile, setSubProfile] = useState(selected ?? "");
   const [copied, setCopied] = useState(false);
   const discoveryBy = profile.discoveryBy ?? "entity";
-  const isManualOnly = discoveryBy === "manual";
+  const discovery = getFacetValues(profile, "discovery")[0];
   const exampleEntityId = getExampleEntityId(profile.deviceType);
   const yaml = buildSensorYaml({
     manufacturerDir: profile.manufacturer.dirName,
@@ -212,19 +214,26 @@ const ProfileSetupDetails = ({
 
   return (
     <>
-      {isManualOnly ? (
+      <SetupCompatibility
+        minVersion={profile.minVersion}
+        compatibleIntegrations={profile.compatibleIntegrations}
+      />
+      {discovery !== "automatic" ? (
         <>
           <Alert severity="info" variant="outlined" sx={{ mb: 2 }}>
-            Automatic discovery is not available for this profile. Set it up manually using one of
-            the options below.
+            {discovery === "manual"
+              ? "Automatic discovery is not available for this profile."
+              : "This profile’s discovery method is unknown."}{" "}
+            Set it up manually using one of the options below.
           </Alert>
           {manualSetup}
         </>
       ) : (
         <>
-          <Alert severity="success" variant="outlined">
-            Powercalc can discover this model automatically (by {discoveryBy}). Look for a discovery
-            prompt in Home Assistant and accept it to create the sensors.{" "}
+          <Alert severity="info" variant="outlined">
+            With a compatible setup, Powercalc can discover this model automatically (by{" "}
+            {discoveryBy.replace("_", " ")}). Look for a discovery prompt in Home Assistant and
+            accept it to create the sensors.{" "}
             <Link
               href="https://docs.powercalc.nl/library/discovery/"
               target="_blank"
@@ -233,6 +242,23 @@ const ProfileSetupDetails = ({
               About discovery
             </Link>
           </Alert>
+          <Box
+            component="details"
+            sx={{
+              mt: 1,
+              typography: "body2",
+              "& summary": { cursor: "pointer", py: 1, fontWeight: 600 },
+            }}
+          >
+            <summary>Device not discovered?</summary>
+            Check that automatic discovery is enabled in Powercalc. In Home Assistant, go to
+            <strong> Settings → Devices &amp; services → Devices</strong> and compare the
+            manufacturer and model with {profile.manufacturer.fullName} {profile.modelId}
+            {profile.aliases.length > 0 ? " or one of its listed aliases" : ""}.
+            {discoveryBy === "entity" &&
+              " Check that the device has an enabled entity in Home Assistant."}{" "}
+            If the device reports a generic or different model, select the profile manually below.
+          </Box>
 
           <Accordion
             disableGutters
