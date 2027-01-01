@@ -64,6 +64,11 @@ describe("ProfileCard", () => {
     expect(screen.queryByText("0.4 W standby")).not.toBeInTheDocument();
   });
 
+  it("marks an estimated standby figure, including zero", () => {
+    renderCard(createProfile({ standbyPower: 0, standbyPowerEstimated: true }));
+    expect(screen.getByText("0 W standby (estimated)")).toBeInTheDocument();
+  });
+
   it("shows icons for the calculation strategy and power", () => {
     renderCard(createProfile({ maxPower: 6.41 }));
 

@@ -102,7 +102,8 @@ type SearchDocument = {
   brandedName: string;
   model: string;
   name: string;
-  identifiers: string[];
+  aliases: string[];
+  barcodes: string[];
 };
 
 type SearchField = {
@@ -186,9 +187,8 @@ const getSearchDocument = (
     brandedName: `${brand} ${normalized(profile.name)}`,
     model: compact(profile.modelId),
     name: compact(profile.name),
-    identifiers: [...profile.aliases, ...(profile.legacyIds ?? []), ...(profile.gtin ?? [])].map(
-      compact,
-    ),
+    aliases: [...profile.aliases, ...(profile.legacyIds ?? [])].map(compact),
+    barcodes: (profile.gtin ?? []).map(compact),
   };
   searchDocumentCache.set(profile, document);
   return document;
@@ -293,12 +293,12 @@ const createSearchRanker = (normalized: string) => {
     }
 
     // Prefer the actual manufacturer's product over another device that lists it as an alias.
-    const { brandedModel, brandedName, model, name, identifiers } = document;
+    const { brandedModel, brandedName, model, name, aliases, barcodes } = document;
     if (normalized === brandedModel || normalized === brandedName) return 7;
     if (query === brandedModel.replaceAll(" ", "") || query === brandedName.replaceAll(" ", ""))
       return 6;
     if (query === model) return 5;
-    if (identifiers.includes(query) || query === name) return 4;
+    if (aliases.includes(query) || barcodes.includes(query) || query === name) return 4;
     return score;
   };
 };
@@ -330,6 +330,35 @@ export const searchProfiles = (profiles: PowerProfile[], term: string): PowerPro
     .map(({ profile }) => profile);
   searchResultsCache.set(profiles, { term: normalized, rows });
   return rows;
+};
+
+export type IdentifierMatch = "model" | "barcode" | "alias";
+
+// Check the complete search result before facets or pagination hide another matching profile.
+// Product names, partial identifiers and fuzzy matches are not evidence of device identity.
+export const identifierMatches = (profiles: PowerProfile[], term: string) => {
+  const matches = new Map<PowerProfile, IdentifierMatch>();
+  const normalized = normalizeSearchText(term);
+  if (!normalized) return matches;
+  const query = normalized.replaceAll(" ", "");
+  const fields = new Map<string, SearchField>();
+  for (const profile of searchProfiles(profiles, term)) {
+    const { model, aliases, barcodes } = getSearchDocument(profile, fields);
+    const { fullName, dirName, aliases: brands } = profile.manufacturer;
+    const identifiers = [query];
+    if (normalized.includes(" ")) {
+      for (const brand of [fullName, dirName, ...brands]) {
+        const prefix = normalizeSearchText(brand) + " ";
+        if (normalized.startsWith(prefix)) {
+          identifiers.push(normalized.slice(prefix.length).replaceAll(" ", ""));
+        }
+      }
+    }
+    if (identifiers.includes(model)) matches.set(profile, "model");
+    else if (identifiers.some((id) => barcodes.includes(id))) matches.set(profile, "barcode");
+    else if (identifiers.some((id) => aliases.includes(id))) matches.set(profile, "alias");
+  }
+  return matches;
 };
 
 const matchesDate = (value: Date | null | undefined, isoDate: string): boolean => {

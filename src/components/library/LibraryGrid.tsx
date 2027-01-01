@@ -1,14 +1,15 @@
 import FilterListIcon from "@mui/icons-material/FilterList";
 import ViewColumnIcon from "@mui/icons-material/ViewColumn";
-import { Badge, Box, Button, Drawer, Stack, Tooltip, Typography } from "@mui/material";
+import { Alert, Badge, Box, Button, Drawer, Link, Stack, Tooltip, Typography } from "@mui/material";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link as RouterLink } from "react-router";
 
 import { useLibrary } from "../../context/LibraryContext";
 import { useHydratedSearchParams } from "../../hooks/useHydratedSearchParams";
 import { DESKTOP_MEDIA_QUERY, useViewport } from "../../hooks/useIsDesktop";
 import { useLibraryFilters } from "../../hooks/useLibraryFilters";
 import { countActiveFilters, FACET_KEYS, RANGE_KEYS } from "../../types/LibraryFilters";
-import { applyFilters } from "../../utils/libraryFiltering";
+import { applyFilters, identifierMatches } from "../../utils/libraryFiltering";
 import { Header } from "../header/Header";
 import { PendingResults } from "../shared/PendingResults";
 
@@ -64,6 +65,10 @@ export const LibraryGrid = () => {
   }, []);
 
   const filtered = useMemo(() => applyFilters(powerProfiles, filters), [powerProfiles, filters]);
+  const matches = useMemo(
+    () => identifierMatches(powerProfiles, filters.search),
+    [powerProfiles, filters.search],
+  );
   const [params] = useHydratedSearchParams();
   const field = params.get("sort");
   const direction = params.get("direction");
@@ -76,7 +81,14 @@ export const LibraryGrid = () => {
     () => librarySortModel(field, direction, usageAvailable),
     [field, direction, usageAvailable],
   );
-  const rows = useMemo(() => sortLibraryRows(filtered, sortModel), [filtered, sortModel]);
+  const sorted = useMemo(() => sortLibraryRows(filtered, sortModel), [filtered, sortModel]);
+  const rows = useMemo(
+    () =>
+      matches.size
+        ? sorted.map((row) => (matches.has(row) ? { ...row, match: matches.get(row) } : row))
+        : sorted,
+    [matches, sorted],
+  );
 
   // The search field already shows the query and has its own clear button.
   const toolbarFilters = { ...filters, search: "" };
@@ -289,6 +301,22 @@ export const LibraryGrid = () => {
         <Box
           sx={{ gridColumn: 2, gridRow: 2, minWidth: 0, display: "flex", flexDirection: "column" }}
         >
+          {matches.size > 1 && (
+            <Alert severity="warning" role="status" sx={{ py: 0, borderRadius: 0 }}>
+              <strong>{matches.size} profiles match this identifier.</strong> Check the model ID on
+              the device label or in Home Assistant under Settings → Devices &amp; services →
+              Devices.{" "}
+              {filtered.filter((row) => matches.has(row)).length < matches.size && (
+                <Link
+                  component={RouterLink}
+                  to={`/?${new URLSearchParams({ q: filters.search })}`}
+                  color="inherit"
+                >
+                  Show all matches
+                </Link>
+              )}
+            </Alert>
+          )}
           {rows.length === 0 ? (
             <LibraryEmptyState profiles={powerProfiles} filters={filters} {...actions} />
           ) : (

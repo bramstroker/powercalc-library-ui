@@ -10,6 +10,7 @@ export const profileSummary = (profile: PowerProfile): ProfileSummary => ({
   createdAt: profile.createdAt,
   calculationStrategy: profile.calculationStrategy,
   standbyPower: profile.standbyPower,
+  ...(profile.standbyPowerEstimated && { standbyPowerEstimated: true }),
   maxPower: profile.maxPower,
   usageStats: profile.usageStats,
 });

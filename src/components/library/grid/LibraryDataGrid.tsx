@@ -1,4 +1,4 @@
-import type { GridRowParams, GridSortModel } from "@mui/x-data-grid";
+import type { GridRowHeightParams, GridRowParams, GridSortModel } from "@mui/x-data-grid";
 import { DataGrid } from "@mui/x-data-grid";
 import type { GridApiCommunity } from "@mui/x-data-grid/internals";
 import { useCallback, useMemo } from "react";
@@ -8,19 +8,23 @@ import { useLibraryPagination } from "../../../hooks/useLibraryPagination";
 import { useUrlSearchParams } from "../../../hooks/useUrlSearchParams";
 import type { PowerProfile } from "../../../types/PowerProfile";
 import { profilePath } from "../../../utils/urlSlugs.mjs";
+import type { LibraryResult } from "../presentation/ResultLabels";
 
 import { LIBRARY_DATA_GRID_COLUMNS } from "./libraryDataGridColumns";
 import { profileRowId } from "./profileRowId";
 import { useLibraryGridColumnVisibility } from "./useLibraryGridColumnVisibility";
 
 export type LibraryDataGridProps = {
-  rows: PowerProfile[];
+  rows: LibraryResult[];
   panelOpen: boolean;
   sortModel: GridSortModel;
   usageAvailable: boolean;
   /** Lets the surrounding action bar open the column picker without a grid toolbar of its own. */
   apiRef: React.RefObject<GridApiCommunity | null>;
 };
+
+const resultHeight = ({ model }: GridRowHeightParams) =>
+  model.match || (model.standbyPowerEstimated && model.standbyPower != null) ? 58 : null;
 
 export const LibraryDataGrid = ({
   rows,
@@ -58,6 +62,7 @@ export const LibraryDataGrid = ({
       rows={rows}
       columns={columns}
       getRowId={profileRowId}
+      getRowHeight={resultHeight}
       onRowClick={handleRowClick}
       columnVisibilityModel={columnVisibilityModel}
       onColumnVisibilityModelChange={handleColumnVisibilityChange}

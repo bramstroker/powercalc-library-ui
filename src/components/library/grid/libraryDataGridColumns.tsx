@@ -13,6 +13,7 @@ import { ColorModeIcons } from "../presentation/ColorModeIcons";
 import { ConnectivityIcons } from "../presentation/ConnectivityIcons";
 import { NewBadge } from "../presentation/NewBadge";
 import { QualityBadge } from "../presentation/QualityBadge";
+import { EstimatedStandby, type LibraryResult, MatchBadge } from "../presentation/ResultLabels";
 
 const ProfileModelLink = ({ profile }: { profile: PowerProfile }) => {
   const location = useLocation();
@@ -25,6 +26,8 @@ const ProfileModelLink = ({ profile }: { profile: PowerProfile }) => {
       prefetch="intent"
       underline="hover"
       color="inherit"
+      sx={{ overflow: "hidden", textOverflow: "ellipsis" }}
+      title={profile.modelId}
       onClick={(event) => event.stopPropagation()}
     >
       {profile.modelId}
@@ -57,10 +60,21 @@ export const LIBRARY_DATA_GRID_COLUMNS: GridColDef<PowerProfile>[] = [
     headerName: librarySortColumns.modelId.label,
     flex: 1,
     minWidth: 140,
-    renderCell: ({ row }: GridRenderCellParams<PowerProfile, string>) => (
-      <Stack direction="row" sx={{ alignItems: "center", gap: 1, height: "100%" }}>
-        <ProfileModelLink profile={row} />
-        {isRecentlyAdded(row) && <NewBadge />}
+    renderCell: ({ row }: GridRenderCellParams<LibraryResult, string>) => (
+      <Stack
+        sx={{
+          justifyContent: "center",
+          alignItems: "flex-start",
+          height: "100%",
+          lineHeight: 1.5,
+          gap: 0.25,
+        }}
+      >
+        <Stack direction="row" sx={{ alignItems: "center", maxWidth: "100%", gap: 1 }}>
+          <ProfileModelLink profile={row} />
+          {isRecentlyAdded(row) && <NewBadge />}
+        </Stack>
+        {row.match && <MatchBadge match={row.match} />}
       </Stack>
     ),
   },
@@ -69,6 +83,21 @@ export const LIBRARY_DATA_GRID_COLUMNS: GridColDef<PowerProfile>[] = [
     headerName: librarySortColumns.name.label,
     flex: 1.5,
     minWidth: 180,
+    renderCell: ({ row }) =>
+      row.standbyPowerEstimated && row.standbyPower != null ? (
+        <Stack sx={{ justifyContent: "center", height: "100%", lineHeight: 1.5 }}>
+          <Box
+            component="span"
+            title={row.name}
+            sx={{ overflow: "hidden", textOverflow: "ellipsis" }}
+          >
+            {row.name}
+          </Box>
+          <EstimatedStandby profile={row} />
+        </Stack>
+      ) : (
+        row.name
+      ),
   },
   {
     field: "aliases",
@@ -144,6 +173,10 @@ export const LIBRARY_DATA_GRID_COLUMNS: GridColDef<PowerProfile>[] = [
     headerName: librarySortColumns.standbyPower.label,
     type: "number",
     width: 140,
+    renderCell: ({ row, formattedValue }) =>
+      row.standbyPowerEstimated && row.standbyPower != null
+        ? `${formattedValue} (estimated)`
+        : formattedValue,
   },
   {
     field: "standbyPowerOn",

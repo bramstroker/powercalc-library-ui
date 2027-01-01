@@ -1,10 +1,43 @@
 import { expect, test } from "@playwright/test";
 
-import { mockApi } from "./fixtures/api";
+import { library, mockApi } from "./fixtures/api";
 
 test.beforeEach(async ({ page }) => {
   await mockApi(page);
 });
+
+for (const width of [360, 1280]) {
+  test(`explains shared identifiers and standby estimates at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const manufacturer = library.manufacturers[0];
+    const first = { ...manufacturer.models[0], gtin: ["8719514291218"] };
+    const other = { ...manufacturer.models[1], aliases: [first.id], gtin: first.gtin };
+    await page.route("**/library/full", (route) =>
+      route.fulfill({ json: { manufacturers: [{ ...manufacturer, models: [first, other] }] } }),
+    );
+    await page.goto("/about");
+    await page.getByRole("banner").getByRole("link", { name: "Powercalc Profile Library" }).click();
+    await expect(page.getByRole("heading", { name: "Find a power profile" })).toBeVisible();
+    const search = page.getByRole("textbox", { name: "Search all profiles" });
+    await search.fill("LCA001");
+    await expect(page.getByText("2 profiles match this identifier.")).toBeVisible();
+    await expect(page.getByText("Exact model ID")).toBeVisible();
+    await expect(page.getByText("Alias match")).toBeVisible();
+    await expect(page.getByText("0.4 W standby (estimated)")).toBeVisible();
+    await search.fill("8719514291218");
+    await expect(page.getByText("Barcode match")).toHaveCount(2);
+    if (width === 1280) {
+      await page.getByRole("checkbox", { name: "E27 1" }).click();
+      await expect(page.getByText("Barcode match")).toHaveCount(1);
+      await expect(page.getByText("2 profiles match this identifier.")).toBeVisible();
+      await page.getByRole("link", { name: "Show all matches" }).click();
+      await expect(page.getByText("Barcode match")).toHaveCount(2);
+    }
+    await search.fill("Hue");
+    await expect(page.getByText("Barcode match")).toHaveCount(0);
+    await expect(page.getByText("2 profiles match this identifier.")).toHaveCount(0);
+  });
+}
 
 test("renders the library grid with all profiles", async ({ page }) => {
   await page.goto("/");

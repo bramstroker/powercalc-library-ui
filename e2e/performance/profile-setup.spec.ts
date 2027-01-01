@@ -20,7 +20,7 @@ test("loads setup code on demand and preserves the opened instructions", async (
 
   await setup.getByRole("button", { name: "Set up manually instead" }).click();
   await setup.getByRole("button", { name: "Or configure with YAML" }).click();
-  await expect(setup.locator("pre")).toContainText("model: ZW117");
+  await expect(setup.locator("pre")).toContainText('model: "ZW117"');
   await page.getByRole("button", { name: "Close setup" }).click();
   await expect(setup.locator("pre")).toBeHidden();
   await toggle.click();
