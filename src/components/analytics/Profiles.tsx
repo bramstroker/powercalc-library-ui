@@ -141,7 +141,7 @@ export const Profiles = ({ names }: Props) => {
         title={missing ? "Missing profiles" : "Profile usage"}
         description={
           missing
-            ? "These models have no match in the current library. At least five installations must report a model before it appears here. Some models may only need an alias."
+            ? "Unmatched models appear here when at least five installations report them. Choose Contribute to check for possible aliases or share measurements."
             : "Compare the share of installations using each profile. One installation can use several profiles."
         }
         showSampleSize={!missing}

@@ -2,6 +2,8 @@ import { API_ENDPOINTS } from "../config/api";
 import type { PlotLink, PowerProfile } from "../types/PowerProfile";
 import { safeProfileResourceUrl } from "../utils/externalUrls";
 
+import type { LibraryChangesPage } from "./library.api";
+
 export interface DownloadLink {
   url: string;
   path: string;
@@ -35,6 +37,22 @@ export const fetchProfileJson = (profile: PowerProfile, signal?: AbortSignal) =>
     `Failed to fetch profile JSON for ${profile.manufacturer.dirName}/${profile.modelId}`,
     signal,
   );
+
+export const fetchProfileHistory = async (
+  profile: PowerProfile,
+  cursor: string | null,
+  signal: AbortSignal,
+) => {
+  const url = new URL(profileJsonUrl(profile) + "/changes");
+  if (cursor) url.searchParams.set("cursor", cursor);
+  const page = await fetchJson<LibraryChangesPage>(
+    url.href,
+    "Failed to fetch profile history",
+    signal,
+  );
+  if (!Array.isArray(page.items)) throw new Error("Invalid profile history");
+  return page;
+};
 
 export const fetchModelFile = (url: string, signal: AbortSignal) => {
   const safe = safeProfileResourceUrl(url);

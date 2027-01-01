@@ -1,16 +1,20 @@
 import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
 import ForumOutlinedIcon from "@mui/icons-material/ForumOutlined";
 import LaunchIcon from "@mui/icons-material/Launch";
+import SearchIcon from "@mui/icons-material/Search";
 import { Alert, Box, Button, Link, Stack, Typography } from "@mui/material";
 import Grid from "@mui/material/Grid";
 import type { ReactNode } from "react";
 import { Link as RouterLink } from "react-router";
 
+import { useHydratedSearchParams } from "../../hooks/useHydratedSearchParams";
 import { DATASET_TERMS_PATH } from "../../seo/dataset";
 import { DirectoryHeader } from "../shared/directory/DirectoryHeader";
 import { InformationCard } from "../shared/InformationCard";
 import { PageBreadcrumbs } from "../shared/PageBreadcrumbs";
 import { ResourceLink } from "../shared/ResourceLink";
+
+import { ReportedModelCard } from "./ReportedModelCard";
 
 const MEASURE_GUIDE_URL = "https://docs.powercalc.nl/contributing/measure/";
 const CONTRIBUTING_GUIDE_URL = "https://docs.powercalc.nl/contributing/";
@@ -63,6 +67,15 @@ const ContributionStep = ({ number, title, children }: StepProps) => (
   </Box>
 );
 
+const SelectedDevice = () => {
+  const [params] = useHydratedSearchParams();
+  const manufacturer = params.get("manufacturer")?.trim();
+  const model = params.get("model")?.trim();
+  return manufacturer && model && manufacturer.length <= 64 && model.length <= 64 ? (
+    <ReportedModelCard manufacturer={manufacturer} model={model} />
+  ) : null;
+};
+
 export const Contribute = () => (
   <>
     <PageBreadcrumbs items={[{ label: "Home", to: "/" }, { label: "Contribute" }]} />
@@ -78,7 +91,6 @@ export const Contribute = () => (
       actions={
         <Button
           variant="contained"
-
           href={MEASURE_GUIDE_URL}
           target="_blank"
           rel="noopener noreferrer"
@@ -88,6 +100,7 @@ export const Contribute = () => (
         </Button>
       }
     />
+    <SelectedDevice />
     <Grid container spacing={2} sx={{ alignItems: "flex-start" }}>
       <Grid size={{ xs: 12, md: 8 }}>
         <InformationCard
@@ -136,17 +149,34 @@ export const Contribute = () => (
       </Grid>
 
       <Grid size={{ xs: 12, md: 4 }}>
-        <InformationCard
-          id="request-heading"
-          title="Need a light profile?"
-          icon={<ForumOutlinedIcon />}
-          actions={<ResourceLink href={LIGHT_REQUEST_URL}>Request a light profile</ResourceLink>}
-        >
-          <Typography>
-            Only light profiles have a request board. Include the manufacturer, product name and
-            model ID so someone with the exact same model can measure it.
-          </Typography>
-        </InformationCard>
+        <Stack spacing={2}>
+          <InformationCard
+            id="missing-heading"
+            title="Which devices need help?"
+            icon={<SearchIcon />}
+            actions={
+              <ResourceLink to="/analytics/profiles?view=missing">
+                Browse missing models
+              </ResourceLink>
+            }
+          >
+            <Typography>
+              See which models are reported by the most installations. An existing profile may only
+              need another model ID.
+            </Typography>
+          </InformationCard>
+          <InformationCard
+            id="request-heading"
+            title="Need a light profile?"
+            icon={<ForumOutlinedIcon />}
+            actions={<ResourceLink href={LIGHT_REQUEST_URL}>Request a light profile</ResourceLink>}
+          >
+            <Typography>
+              Only light profiles have a request board. Include the manufacturer, product name and
+              model ID so someone with the exact same model can measure it.
+            </Typography>
+          </InformationCard>
+        </Stack>
       </Grid>
     </Grid>
   </>

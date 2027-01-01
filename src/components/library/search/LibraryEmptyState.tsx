@@ -1,6 +1,7 @@
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import SearchOffIcon from "@mui/icons-material/SearchOff";
 import { Box, Button, Link, Paper, Stack, Typography } from "@mui/material";
+import { Link as RouterLink } from "react-router";
 
 import type { LibraryFilterActions } from "../../../hooks/useLibraryFilters";
 import { DeviceType } from "../../../types/DeviceType";
@@ -134,6 +135,20 @@ export const LibraryEmptyState = ({ profiles, filters, ...actions }: LibraryEmpt
               sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, minHeight: 36 }}
             >
               Measure and contribute <OpenInNewIcon sx={{ fontSize: 15 }} />
+            </Link>
+            <Link
+              component={RouterLink}
+              to={
+                "/analytics/profiles?" +
+                new URLSearchParams({
+                  view: "missing",
+                  ...(filters.search ? { q: filters.search } : {}),
+                })
+              }
+              variant="body2"
+              sx={{ display: "inline-flex", alignItems: "center", minHeight: 36 }}
+            >
+              Check missing models
             </Link>
             {lightsOnly && (
               <Link
