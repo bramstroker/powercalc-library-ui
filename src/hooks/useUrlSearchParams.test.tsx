@@ -2,10 +2,9 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { SearchParamChanges } from "./useUrlSearchParams";
 import { useUrlSearchParams } from "./useUrlSearchParams";
 
-type UpdateSearchParams = (changes: SearchParamChanges) => void;
+type UpdateSearchParams = ReturnType<typeof useUrlSearchParams>["updateSearchParams"];
 
 const Harness = ({ onReady }: { onReady: (update: UpdateSearchParams) => void }) => {
   const { searchParams, updateSearchParams } = useUrlSearchParams();
@@ -25,7 +24,7 @@ const renderHarness = (initialEntry = "/") => {
     </MemoryRouter>,
   );
   return {
-    update: (changes: SearchParamChanges) => {
+    update: (changes: Parameters<UpdateSearchParams>[0]) => {
       if (!update) throw new Error("harness not ready");
       update(changes);
     },
@@ -53,5 +52,15 @@ describe("useUrlSearchParams", () => {
     });
 
     expect(harness.query()).toBe("q=hue&sort=newest");
+  });
+
+  it("uses the last draft for repeated changes to the same selection", () => {
+    const harness = renderHarness("/?page=2");
+    act(() => {
+      harness.update({ compare: "first" });
+      harness.update((draft) => ({ compare: draft.get("compare") + ",second" }));
+      harness.update((draft) => ({ compare: draft.get("compare") + ",third" }));
+    });
+    expect(harness.query()).toBe("page=2&compare=first%2Csecond%2Cthird");
   });
 });

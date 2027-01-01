@@ -1,5 +1,6 @@
-import { Box, Link, Stack } from "@mui/material";
-import { type MetaFunction } from "react-router";
+import CompareArrowsIcon from "@mui/icons-material/CompareArrows";
+import { Box, Button, Link, Stack } from "@mui/material";
+import { Link as RouterLink, type MetaFunction } from "react-router";
 
 import { DirectoryCard } from "../components/shared/directory/DirectoryCard";
 import { DirectoryHeader } from "../components/shared/directory/DirectoryHeader";
@@ -10,6 +11,7 @@ import { SITE_URL } from "../config/site";
 import { breadcrumbStructuredData } from "../seo/breadcrumbs";
 import { createPageMeta } from "../seo/meta";
 import { StructuredData } from "../seo/StructuredData";
+import { START_COMPARING } from "../utils/comparisonSelection";
 
 const title = "Compare smart home power consumption";
 const description =
@@ -60,7 +62,18 @@ const Comparisons = () => {
       <PageBreadcrumbs items={breadcrumbs} includeStructuredData={false} />
       <DirectoryHeader
         title={title}
-        summary="Compare models in the current library. Enter your electricity price to see annual costs."
+        summary="Pick two to four devices from the library or explore a group below. Enter your electricity price to see annual costs."
+        actions={
+          <Button
+            component={RouterLink}
+            to={START_COMPARING}
+            variant="contained"
+            startIcon={<CompareArrowsIcon />}
+            sx={{ textTransform: "none" }}
+          >
+            Choose devices
+          </Button>
+        }
       />
       <Stack
         component="nav"

@@ -12,6 +12,7 @@ import { profileJsonQuery, profileFilesQuery } from "../../queries/profileDetail
 import { DATASET_TERMS_PATH } from "../../seo/dataset";
 import { CalculationStrategy } from "../../types/CalculationStrategy";
 import type { PowerProfile } from "../../types/PowerProfile";
+import { CUSTOM_COMPARISON } from "../../utils/comparisonSelection";
 import { comparisonGroup, hasSwitchStates, type DeviceLink } from "../../utils/energy";
 import { dailyHours, withPlugHours } from "../../utils/energyScenario";
 import { mainsVoltageBand } from "../../utils/libraryFiltering";
@@ -142,6 +143,7 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
   const back = location.state?.libraryPath;
   const results =
     typeof back === "string" && back.startsWith("/") && !back.startsWith("//") && back !== "/";
+  const backToComparison = results && back.startsWith(CUSTOM_COMPARISON + "?");
   const { names, selected, config, variant, effective, readings, error, loading } = useProfileData(
     profile,
     searchParams.get("variant"),
@@ -223,8 +225,13 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
         </style>
       </noscript>
       {results && (
-        <Link className="pc-results" to={backToPlugs ? withPlugHours(back, hours) : back}>
-          <span aria-hidden="true">←</span> Back to results
+        <Link
+          className="pc-results"
+          to={backToPlugs ? withPlugHours(back, hours) : back}
+          state={backToComparison ? { libraryQuery: location.state.libraryQuery } : undefined}
+        >
+          <span aria-hidden="true">←</span>{" "}
+          {backToComparison ? "Back to comparison" : "Back to results"}
         </Link>
       )}
       <div className="pc-identity">

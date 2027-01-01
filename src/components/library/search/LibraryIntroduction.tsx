@@ -1,3 +1,4 @@
+import CompareArrowsIcon from "@mui/icons-material/CompareArrows";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import HelpOutlinedIcon from "@mui/icons-material/HelpOutlined";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
@@ -23,7 +24,15 @@ const panel = {
   "@supports (top: anchor(bottom))": { top: "calc(anchor(bottom) + 6px)" },
 };
 
-export const LibraryIntroduction = ({ rows }: { rows: PowerProfile[] }) => (
+export const LibraryIntroduction = ({
+  rows,
+  comparing,
+  onCompare,
+}: {
+  rows: PowerProfile[];
+  comparing: boolean;
+  onCompare: () => void;
+}) => (
   <Box
     sx={{
       display: "flex",
@@ -33,6 +42,32 @@ export const LibraryIntroduction = ({ rows }: { rows: PowerProfile[] }) => (
       flexWrap: "wrap",
       // Keep the first toolbar row the same height when filter chips wrap below it.
       minHeight: { md: 36 },
+      // Share the button styles so the prerender only needs one set of MUI rules.
+      "& > .MuiButton-root": {
+        minWidth: 32,
+        textTransform: "none",
+        color: "text.secondary",
+        "&:hover, &:has(+ :popover-open)": {
+          color: "text.primary",
+          bgcolor: "action.hover",
+        },
+      },
+      "& > .compare-action": {
+        ml: "auto",
+        color: comparing ? "primary.main" : "text.secondary",
+        "& .MuiButton-startIcon": { mr: 0.5 },
+      },
+      "& > .export-action": {
+        anchorName: "--library-export",
+        "& .MuiButton-startIcon": { mx: { xs: 0, sm: 0.75 } },
+        "&:has(+ :popover-open) .MuiButton-endIcon": {
+          transform: "rotate(180deg)",
+        },
+        "& .MuiButton-endIcon": {
+          ml: 0.25,
+          display: { xs: "none", sm: "inline-flex" },
+        },
+      },
     }}
   >
     <Typography
@@ -90,21 +125,24 @@ export const LibraryIntroduction = ({ rows }: { rows: PowerProfile[] }) => (
     </Paper>
     <Button
       size="small"
+      startIcon={<CompareArrowsIcon />}
+      onClick={onCompare}
+      className="compare-action"
+    >
+      {comparing ? "Cancel" : "Compare"}
+    </Button>
+    <Button
+      size="small"
+      aria-label="Export"
       popoverTarget="library-export"
       startIcon={<DownloadOutlinedIcon />}
       endIcon={<KeyboardArrowDownIcon />}
       disabled={!rows.length}
-      sx={{
-        anchorName: "--library-export",
-        ml: "auto",
-        textTransform: "none",
-        color: "text.secondary",
-        "&:hover, &:has(+ :popover-open)": { color: "text.primary", bgcolor: "action.hover" },
-        "&:has(+ :popover-open) .MuiButton-endIcon": { transform: "rotate(180deg)" },
-        "& .MuiButton-endIcon": { ml: 0.25 },
-      }}
+      className="export-action"
     >
-      Export
+      <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+        Export
+      </Box>
     </Button>
     <Paper
       elevation={6}
@@ -133,7 +171,11 @@ export const LibraryIntroduction = ({ rows }: { rows: PowerProfile[] }) => (
           fullWidth
           startIcon={<DownloadOutlinedIcon />}
           disabled={!rows.length}
-          sx={{ justifyContent: "flex-start", minHeight: 44, textTransform: "none" }}
+          sx={{
+            justifyContent: "flex-start",
+            minHeight: 44,
+            textTransform: "none",
+          }}
           onClick={(event) => {
             downloadProfiles(rows, format);
             event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();

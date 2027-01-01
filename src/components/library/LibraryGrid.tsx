@@ -5,15 +5,22 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { Link as RouterLink } from "react-router";
 
 import { useLibrary } from "../../context/LibraryContext";
-import { useHydratedSearchParams } from "../../hooks/useHydratedSearchParams";
 import { DESKTOP_MEDIA_QUERY, useViewport } from "../../hooks/useIsDesktop";
 import { useLibraryFilters } from "../../hooks/useLibraryFilters";
+import { useUrlSearchParams } from "../../hooks/useUrlSearchParams";
 import { countActiveFilters, FACET_KEYS, RANGE_KEYS } from "../../types/LibraryFilters";
+import {
+  comparisonKey,
+  MAX_DEVICES,
+  resolveSelection,
+  selectionValue,
+} from "../../utils/comparisonSelection";
 import { applyFilters, identifierMatches } from "../../utils/libraryFiltering";
 import { Header } from "../header/Header";
 import { PendingResults } from "../shared/PendingResults";
 
 import { LibraryCardList } from "./cards/LibraryCardList";
+import { CompareSelection, type Selection } from "./CompareSelection";
 import { ActiveFilterChips } from "./filters/ActiveFilterChips";
 import { FILTER_PANEL_WIDTH } from "./filters/filterPanelLayout";
 import {
@@ -47,7 +54,7 @@ if (typeof window !== "undefined" && window.matchMedia(DESKTOP_MEDIA_QUERY).matc
 const PANEL_COLLAPSED_STORAGE_KEY = "libraryFilterPanelCollapsed";
 
 export const LibraryGrid = () => {
-  const { powerProfiles } = useLibrary();
+  const { powerProfiles, powerProfilesBySlugKey } = useLibrary();
   const { filters, ...actions } = useLibraryFilters();
   const viewport = useViewport();
   const isDesktop = viewport === "desktop";
@@ -69,7 +76,24 @@ export const LibraryGrid = () => {
     () => identifierMatches(powerProfiles, filters.search),
     [powerProfiles, filters.search],
   );
-  const [params] = useHydratedSearchParams();
+  const { searchParams: params, updateSearchParams } = useUrlSearchParams();
+  const compare = params.get("compare");
+  const selection = useMemo<Selection | undefined>(() => {
+    if (compare === null) return;
+    return {
+      profiles: resolveSelection(compare, powerProfilesBySlugKey).profiles,
+      toggle(profile) {
+        updateSearchParams((draft) => {
+          const { profiles } = resolveSelection(draft.get("compare"), powerProfilesBySlugKey);
+          const key = comparisonKey(profile);
+          const others = profiles.filter((item) => comparisonKey(item) !== key);
+          if (others.length === profiles.length && profiles.length < MAX_DEVICES)
+            others.push(profile);
+          return { compare: selectionValue(others) };
+        });
+      },
+    };
+  }, [compare, powerProfilesBySlugKey, updateSearchParams]);
   const field = params.get("sort");
   const direction = params.get("direction");
   // The server can have cached installation counts before the browser has loaded them.
@@ -148,7 +172,11 @@ export const LibraryGrid = () => {
             borderColor: "divider",
           }}
         >
-          <LibraryIntroduction rows={sorted} />
+          <LibraryIntroduction
+            rows={sorted}
+            comparing={!!selection}
+            onCompare={() => updateSearchParams({ compare: selection ? null : "select" })}
+          />
           <Badge
             badgeContent={activeCount}
             color="primary"
@@ -301,6 +329,7 @@ export const LibraryGrid = () => {
         <Box
           sx={{ gridColumn: 2, gridRow: 2, minWidth: 0, display: "flex", flexDirection: "column" }}
         >
+          {selection && <CompareSelection {...selection} />}
           {matches.size > 1 && (
             <Alert severity="warning" role="status" sx={{ py: 0, borderRadius: 0 }}>
               <strong>{matches.size} profiles match this identifier.</strong> Check the model ID on
@@ -309,7 +338,7 @@ export const LibraryGrid = () => {
               {filtered.filter((row) => matches.has(row)).length < matches.size && (
                 <Link
                   component={RouterLink}
-                  to={`/?${new URLSearchParams({ q: filters.search })}`}
+                  to={`/?${new URLSearchParams({ q: filters.search, ...(compare ? { compare } : {}) })}`}
                   color="inherit"
                 >
                   Show all matches
@@ -328,6 +357,7 @@ export const LibraryGrid = () => {
                 {isDesktop ? (
                   <Suspense fallback={<DesktopProfilePreview rows={rows} />}>
                     <DesktopLibraryDataGrid
+                      selection={selection}
                       panelOpen={!collapsed}
                       rows={rows}
                       sortModel={sortModel}
@@ -340,7 +370,7 @@ export const LibraryGrid = () => {
                 )}
               </Box>
               <Box sx={{ display: { xs: "block", md: "none" } }}>
-                {!isDesktop && <LibraryCardList rows={rows} />}
+                {!isDesktop && <LibraryCardList rows={rows} selection={selection} />}
               </Box>
             </>
           )}

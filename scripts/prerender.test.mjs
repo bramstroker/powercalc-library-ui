@@ -57,6 +57,7 @@ describe("collectPrerenderPaths", () => {
     assert.ok(paths.includes("/device-types/light"));
     assert.ok(paths.includes("/contribute"));
     assert.ok(paths.includes("/whats-new/rss.xml"));
+    assert.ok(paths.includes("/compare/custom"));
     assert.ok(paths.includes("/about"));
     assert.ok(paths.includes("/style-guide"));
     assert.ok(paths.includes("/measurement-quality"));

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef } from "react";
+import { useLocation } from "react-router";
 
 import type { FacetKey, LibraryFilters, Range, RangeKey } from "../types/LibraryFilters";
 import {
@@ -103,6 +104,7 @@ const cloneFilters = (filters: LibraryFilters): LibraryFilters => ({
  * state to keep in sync, so deep links, the back button and the UI can never disagree.
  */
 export const useLibraryFilters = (): UseLibraryFilters => {
+  const { state } = useLocation();
   const [searchParams, setSearchParams] = useHydratedSearchParams();
 
   const filterQuery = serializeFilters(parseFilters(searchParams)).toString();
@@ -134,14 +136,14 @@ export const useLibraryFilters = (): UseLibraryFilters => {
 
       const next = serializeFilters(draft);
       // Filter changes restart pagination but retain the chosen size and ordering.
-      for (const key of ["pageSize", "sort", "direction"]) {
+      for (const key of ["pageSize", "sort", "direction", "compare"]) {
         const value = searchParams.get(key);
         if (value !== null) next.set(key, value);
       }
       writtenRef.current = next.toString();
-      setSearchParams(next, { replace: true });
+      setSearchParams(next, { replace: true, state });
     },
-    [searchParams, setSearchParams],
+    [searchParams, setSearchParams, state],
   );
 
   const setSearch = useCallback(
