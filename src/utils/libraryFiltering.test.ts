@@ -13,6 +13,7 @@ import {
   computeFacetCounts,
   computeRanges,
   findFilterRecovery,
+  identifierMatches,
   matchesSearch,
   searchProfiles,
 } from "./libraryFiltering";
@@ -95,6 +96,36 @@ const withFilters = (overrides: FilterOverrides): LibraryFilters => ({
 });
 
 const modelIds = (result: PowerProfile[]) => result.map((profile) => profile.modelId);
+
+describe("identifierMatches", () => {
+  const first = createProfile({ modelId: "929002471901", gtin: ["8719514288195"] });
+  const other = createProfile({
+    modelId: "LTA011",
+    aliases: ["929002471901"],
+    legacyIds: ["Old-ID"],
+    gtin: ["8719514288195"],
+  });
+  const catalog = [first, other];
+
+  it("explains an exact model ID that another profile lists as an alias", () => {
+    for (const term of ["929002471901", "Signify 929002471901"]) {
+      const matches = identifierMatches(catalog, term);
+      expect(matches.get(first)).toBe("model");
+      expect(matches.get(other)).toBe("alias");
+    }
+    expect(identifierMatches(catalog, "old-id").get(other)).toBe("alias");
+  });
+
+  it("counts profiles sharing a barcode and never promotes partial or fuzzy hits", () => {
+    expect([...identifierMatches(catalog, "8719514288195").values()]).toEqual([
+      "barcode",
+      "barcode",
+    ]);
+    for (const term of ["", "87195142", "LTA", "Signfy", "Hue White A60"]) {
+      expect(identifierMatches(catalog, term).size).toBe(0);
+    }
+  });
+});
 
 describe("applyFilters", () => {
   it("returns everything when no filter is active", () => {

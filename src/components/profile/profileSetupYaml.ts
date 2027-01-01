@@ -48,12 +48,13 @@ export const buildSensorYaml = ({
   subProfile?: string;
   entityId: string;
 }): string => {
+  // YAML interprets unquoted IDs like 02626 and 399629_2110 as numbers.
   const model = subProfile ? `${modelId}/${subProfile}` : modelId;
   return [
     "powercalc:",
     "  sensors:",
     `    - entity_id: ${entityId}`,
-    `      manufacturer: ${manufacturerDir}`,
-    `      model: ${model}`,
+    `      manufacturer: ${JSON.stringify(manufacturerDir)}`,
+    `      model: ${JSON.stringify(model)}`,
   ].join("\n");
 };

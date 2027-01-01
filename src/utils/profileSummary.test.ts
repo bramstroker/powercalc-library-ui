@@ -4,6 +4,7 @@ import { CalculationStrategy } from "../types/CalculationStrategy";
 import { DeviceType } from "../types/DeviceType";
 import type { PowerProfile } from "../types/PowerProfile";
 
+import { categoryProfileFromRow, categoryProfileRow } from "./categoryProfileRow";
 import { profileSummary } from "./profileSummary";
 
 it("keeps collection identity and dates without serializing measurement details", () => {
@@ -23,6 +24,7 @@ it("keeps collection identity and dates without serializing measurement details"
     compatibleIntegrations: [],
     gtin: [],
     standbyPower: 0.2,
+    standbyPowerEstimated: true,
     maxPower: 9,
     usageStats: { installationCount: 20, deviceCount: 40, percentage: 1 },
     description: "Product details",
@@ -31,6 +33,8 @@ it("keeps collection identity and dates without serializing measurement details"
     productUrl: "https://example.com/product",
   };
   const summary = profileSummary(profile);
+  expect(summary.standbyPowerEstimated).toBe(true);
+  expect(categoryProfileFromRow(categoryProfileRow(profile)).standbyPowerEstimated).toBe(true);
   expect(summary.createdAt).toEqual(profile.createdAt);
   expect(summary.aliases).toEqual(["E27"]);
   expect(summary.usageStats).toEqual(profile.usageStats);

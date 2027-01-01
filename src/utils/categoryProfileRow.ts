@@ -34,6 +34,7 @@ export const categoryProfileRow = (profile: PowerProfile) => {
     usageStats.deviceCount,
     usageStats.percentage,
     usageStats.available,
+    profile.standbyPowerEstimated,
   ] as const;
 };
 
@@ -60,6 +61,7 @@ export const categoryProfileFromRow = ([
   deviceCount,
   percentage,
   available,
+  standbyPowerEstimated,
 ]: ReturnType<typeof categoryProfileRow>) => ({
   manufacturer: { dirName, fullName, aliases: manufacturerAliases },
   modelId,
@@ -71,6 +73,7 @@ export const categoryProfileFromRow = ([
   createdAt: new Date(createdAt),
   calculationStrategy,
   standbyPower,
+  standbyPowerEstimated,
   maxPower,
   mainsVoltage,
   deviceSpecs: { socket: expand(socket), formFactor, connectivity: expand(connectivity), lumens },

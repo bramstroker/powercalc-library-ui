@@ -33,6 +33,7 @@ import { ExternalResources } from "./ExternalResources";
 import { calibration, fanCurves, operatingStates, power } from "./powerStates";
 import profileStyles from "./Profile.css?inline";
 import { DeviceDetails, ProfileAttributesTab } from "./ProfileAttributesTab";
+import { ProfileFeedback } from "./ProfileFeedback";
 import { Contributors, ModelId } from "./ProfileIdentity";
 import { ProfileMetrics } from "./ProfileMetrics";
 import {
@@ -355,6 +356,7 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
         <aside className="pc-sidebar">
           <ProfileMetrics profile={profile} summary={summary} />
           <DeviceDetails profile={profile} />
+          <ProfileFeedback profile={effective} variant={selected} />
           <Contributors authors={profile.authors} />
           <Link to={DATASET_TERMS_PATH}>Profile data · CC BY 4.0 and attribution</Link>
           <ExternalResources links={resources} />

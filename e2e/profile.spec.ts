@@ -6,6 +6,33 @@ test.beforeEach(async ({ page }) => {
   await mockApi(page);
 });
 
+test("prepares profile feedback without sharing local settings", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/profiles/signify/lca001?hours=5&price=0.37");
+  const report = page.getByRole("button", { name: "Report a profile issue" });
+  await report.click();
+  const dialog = page.getByRole("dialog", { name: "Report a profile issue" });
+  const topic = dialog.getByRole("combobox", { name: "Topic" });
+  await topic.selectOption({ label: "Missing model alias" });
+  const details = dialog.getByRole("textbox", { name: "Profile details" });
+  await expect(details).toHaveValue(
+    /https:\/\/library\.powercalc\.nl\/profiles\/signify\/lca001\n/,
+  );
+  await expect(details).toHaveValue(/0\.4 W \(estimated\)/);
+  const link = dialog.getByRole("link", { name: "Continue on GitHub" });
+  await expect(link).toHaveAttribute(
+    "href",
+    "https://github.com/bramstroker/homeassistant-powercalc/issues/new?template=bug.yml&title=Signify+LCA001+%C2%B7+Missing+model+alias",
+  );
+  await topic.selectOption({ label: "Share new measurements" });
+  await expect(dialog.getByRole("link", { name: "Open discussions" })).toHaveAttribute(
+    "href",
+    "https://github.com/bramstroker/homeassistant-powercalc/discussions/categories/finished-measurements",
+  );
+  await page.keyboard.press("Escape");
+  await expect(report).toBeFocused();
+});
+
 test("shows the profile details for a deep linked profile", async ({ page }) => {
   await page.goto("/profiles/signify/LCA001");
   await expect(page.getByRole("link", { name: /CC BY 4.0 and attribution/ })).toHaveAttribute(
@@ -392,13 +419,13 @@ test("offers manual setup for a profile discovered by entity", async ({ page }) 
 
   await expect(setup.getByText("switch.my_switch", { exact: true })).toBeVisible();
   await expect(setup.locator("pre")).toContainText("entity_id: switch.my_switch");
-  await expect(setup.getByText("manufacturer: sonoff")).toBeVisible();
-  await expect(setup.getByText("model: S31")).toBeVisible();
+  await expect(setup.getByText('manufacturer: "sonoff"')).toBeVisible();
+  await expect(setup.getByText('model: "S31"')).toBeVisible();
 
   await page.getByRole("button", { name: "Close setup" }).click();
-  await expect(setup.getByText("model: S31")).toBeHidden();
+  await expect(setup.getByText('model: "S31"')).toBeHidden();
   await page.getByRole("button", { name: "Use in Home Assistant" }).click();
-  await expect(setup.getByText("model: S31")).toBeVisible();
+  await expect(setup.getByText('model: "S31"')).toBeVisible();
 });
 
 test("offers setup for profiles discovered by device", async ({ page }) => {
@@ -425,8 +452,8 @@ test("offers setup for manual-only profiles", async ({ page }) => {
   await setup.getByText("Or configure with YAML").click();
   await expect(setup.getByText("light.my_light", { exact: true })).toBeVisible();
   await expect(setup.locator("pre")).toContainText("entity_id: light.my_light");
-  await expect(setup.getByText("manufacturer: signify")).toBeVisible();
-  await expect(setup.getByText("model: LCT010")).toBeVisible();
+  await expect(setup.getByText('manufacturer: "signify"')).toBeVisible();
+  await expect(setup.getByText('model: "LCT010"')).toBeVisible();
 });
 
 test("shows the fields the API publishes beyond the basics", async ({ page }) => {

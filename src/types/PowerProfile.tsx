@@ -155,6 +155,7 @@ export type ProfileSummary = Pick<
   | "createdAt"
   | "calculationStrategy"
   | "standbyPower"
+  | "standbyPowerEstimated"
   | "maxPower"
   | "usageStats"
 >;

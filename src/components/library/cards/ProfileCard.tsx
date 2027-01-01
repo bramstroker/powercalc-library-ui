@@ -38,7 +38,7 @@ export const ProfileCard = ({
     profile.maxPower != null
       ? `${profile.maxPower} W max`
       : profile.standbyPower != null
-        ? `${profile.standbyPower} W standby`
+        ? `${profile.standbyPower} W standby${profile.standbyPowerEstimated ? " (estimated)" : ""}`
         : null;
 
   return (

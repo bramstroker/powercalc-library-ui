@@ -11,16 +11,16 @@ import {
 import { Link as RouterLink, useLocation } from "react-router";
 
 import { useLibraryPagination } from "../../../hooks/useLibraryPagination";
-import type { PowerProfile } from "../../../types/PowerProfile";
 import { isRecentlyAdded } from "../../../utils/recency";
 import { profilePath } from "../../../utils/urlSlugs.mjs";
 import { AliasChips } from "../../profile/AliasChips";
 import { DeviceTypeIcon } from "../../profile/DeviceTypeIcon";
 import { profileRowId } from "../grid/profileRowId";
 import { NewBadge } from "../presentation/NewBadge";
+import { EstimatedStandby, type LibraryResult, MatchBadge } from "../presentation/ResultLabels";
 
 export type LibraryCardListProps = {
-  rows: PowerProfile[];
+  rows: LibraryResult[];
 };
 
 /**
@@ -82,6 +82,7 @@ export const LibraryCardList = ({ rows }: LibraryCardListProps) => {
                     {profile.modelId}
                   </Typography>
                   {isRecentlyAdded(profile) && <NewBadge />}
+                  {profile.match && <MatchBadge match={profile.match} />}
                 </Stack>
 
                 <Typography
@@ -91,6 +92,7 @@ export const LibraryCardList = ({ rows }: LibraryCardListProps) => {
                 >
                   {profile.name}
                 </Typography>
+                <EstimatedStandby profile={profile} />
               </Box>
 
               <ChevronRightIcon fontSize="small" sx={{ color: "text.secondary", mt: 0.5 }} />

@@ -5,6 +5,12 @@ import { DeviceType } from "../../types/DeviceType";
 import { buildSensorYaml, getExampleEntityId } from "./profileSetupYaml";
 
 describe("buildSensorYaml", () => {
+  it.each(["02626", "399629_2110", "on", 'Bulb "A"'])("keeps %s as a quoted string", (modelId) => {
+    const yaml = buildSensorYaml({ manufacturerDir: "no", modelId, entityId: "light.test" });
+    expect(yaml).toContain('manufacturer: "no"');
+    expect(JSON.parse(yaml.split("model: ")[1])).toBe(modelId);
+  });
+
   it("builds the library sensor snippet", () => {
     expect(
       buildSensorYaml({
@@ -17,8 +23,8 @@ describe("buildSensorYaml", () => {
         "powercalc:",
         "  sensors:",
         "    - entity_id: light.my_light",
-        "      manufacturer: signify",
-        "      model: LCT010",
+        '      manufacturer: "signify"',
+        '      model: "LCT010"',
       ].join("\n"),
     );
   });
@@ -31,7 +37,7 @@ describe("buildSensorYaml", () => {
       entityId: "light.my_light",
     });
 
-    expect(yaml).toContain("model: LIFX Z/length_9");
+    expect(yaml).toContain('model: "LIFX Z/length_9"');
   });
 
   it("uses a sensor entity for the IKEA ALPSTUGA profile", () => {
@@ -51,6 +57,6 @@ describe("buildSensorYaml", () => {
       entityId: "light.x",
     });
 
-    expect(yaml).toContain("manufacturer: tp-link");
+    expect(yaml).toContain('manufacturer: "tp-link"');
   });
 });
