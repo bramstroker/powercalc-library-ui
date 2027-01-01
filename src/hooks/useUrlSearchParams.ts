@@ -14,16 +14,17 @@ export const useUrlSearchParams = () => {
   const [searchParams, setSearchParams] = useHydratedSearchParams();
   const currentQuery = searchParams.toString();
   const draftRef = useRef(new URLSearchParams(searchParams));
-  const writtenQueryRef = useRef(currentQuery);
+  const observedQueryRef = useRef(currentQuery);
 
-  if (writtenQueryRef.current !== currentQuery) {
+  if (observedQueryRef.current !== currentQuery) {
     draftRef.current = new URLSearchParams(searchParams);
-    writtenQueryRef.current = currentQuery;
+    observedQueryRef.current = currentQuery;
   }
 
   const updateSearchParams = useCallback(
-    (changes: SearchParamChanges) => {
+    (update: SearchParamChanges | ((draft: URLSearchParams) => SearchParamChanges)) => {
       const next = new URLSearchParams(draftRef.current);
+      const changes = typeof update === "function" ? update(next) : update;
       for (const [key, value] of Object.entries(changes)) {
         if (value === null) {
           next.delete(key);
@@ -33,7 +34,6 @@ export const useUrlSearchParams = () => {
       }
 
       draftRef.current = next;
-      writtenQueryRef.current = next.toString();
       setSearchParams(next, { replace: true, preventScrollReset: true, state });
     },
     [setSearchParams, state],

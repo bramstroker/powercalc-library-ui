@@ -235,6 +235,7 @@ export const collectSitemapEntries = (library) => {
 export const collectDocumentPaths = (library) => [
   ...collectSitemapEntries(library).map(({ path }) => decodeURI(path)),
   "/style-guide",
+  "/compare/custom",
   "/whats-new/rss.xml",
 ];
 

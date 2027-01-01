@@ -15,19 +15,21 @@ import { isRecentlyAdded } from "../../../utils/recency";
 import { profilePath } from "../../../utils/urlSlugs.mjs";
 import { AliasChips } from "../../profile/AliasChips";
 import { DeviceTypeIcon } from "../../profile/DeviceTypeIcon";
+import { CompareCheckbox, type Selection } from "../CompareSelection";
 import { profileRowId } from "../grid/profileRowId";
 import { NewBadge } from "../presentation/NewBadge";
 import { EstimatedStandby, type LibraryResult, MatchBadge } from "../presentation/ResultLabels";
 
 export type LibraryCardListProps = {
   rows: LibraryResult[];
+  selection?: Selection;
 };
 
 /**
  * The phone-sized view of the results. A five-column table needs ~770px, so on a 390px screen the
  * DataGrid could only be read by scrolling sideways; one card per profile fits the width instead.
  */
-export const LibraryCardList = ({ rows }: LibraryCardListProps) => {
+export const LibraryCardList = ({ rows, selection }: LibraryCardListProps) => {
   const location = useLocation();
   const { page, pageSize, setPagination } = useLibraryPagination(rows.length);
   const start = page * pageSize;
@@ -45,7 +47,16 @@ export const LibraryCardList = ({ rows }: LibraryCardListProps) => {
     <Box data-testid="library-card-list">
       <List disablePadding>
         {visible.map((profile) => (
-          <Box component="li" key={profileRowId(profile)}>
+          <Box
+            component="li"
+            key={profileRowId(profile)}
+            sx={{ position: "relative", pl: selection ? 5 : 0 }}
+          >
+            {selection && (
+              <Box sx={{ position: "absolute", left: 4, top: 1 }}>
+                <CompareCheckbox selection={selection} profile={profile} />
+              </Box>
+            )}
             <ListItemButton
               component={RouterLink}
               to={profilePath(profile.manufacturer.dirName, profile.modelId)}

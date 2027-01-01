@@ -11,6 +11,7 @@ export default [
     route("research/smart-bulb-rated-vs-measured-power", "./route-modules/rating-study.tsx"),
     route("research/smart-bulb-standby-power", "./route-modules/bulb-study.tsx"),
     route("research/smart-plug-standby-power", "./route-modules/plug-study.tsx"),
+    route("compare/custom", "./route-modules/custom-comparison.tsx"),
     route("compare/:group", "./route-modules/comparison.tsx"),
     route("statistics", "./route-modules/statistics-overview.tsx"),
     route("statistics/top-measure-devices", "./route-modules/top-measure-devices.tsx"),

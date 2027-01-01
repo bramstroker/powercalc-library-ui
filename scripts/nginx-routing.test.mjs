@@ -13,6 +13,7 @@ import { collectLegacyRedirects, renderNginxRedirectMap } from "./generate-sitem
 
 const pages = [
   "compare",
+  "compare/custom",
   "research",
   "developers",
   "whats-new",
