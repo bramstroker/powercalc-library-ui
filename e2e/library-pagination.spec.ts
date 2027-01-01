@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { library, mockApi } from "./fixtures/api";
 
@@ -29,14 +29,18 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-test("keeps the same sorted second page on desktop and mobile", async ({ page }) => {
-  await page.goto("/about");
-  await page.getByRole("banner").getByRole("link", { name: "Powercalc Profile Library" }).click();
+const sortByModelDescending = async (page: Page) => {
   const model = page.getByRole("grid").getByRole("columnheader", { name: /Model/ });
   await model.click();
   await expect(model).toHaveAttribute("aria-sort", "ascending");
   await model.click();
   await expect(model).toHaveAttribute("aria-sort", "descending");
+};
+
+test("keeps the same sorted second page on desktop and mobile", async ({ page }) => {
+  await page.goto("/about");
+  await page.getByRole("banner").getByRole("link", { name: "Powercalc Profile Library" }).click();
+  await sortByModelDescending(page);
   await page.getByRole("button", { name: "Go to next page" }).click();
   const url = "/?sort=modelId&direction=desc&page=2";
   await expect(page).toHaveURL(url);
@@ -93,11 +97,16 @@ test("downloads the complete filtered and sorted selection from page two", async
   await expect(page.getByText("1–25 of 30")).toBeVisible();
   await page.getByRole("textbox", { name: "Search all profiles" }).fill("TEST");
   await expect(page.getByText("1–25 of 29")).toBeVisible();
-  const model = page.getByRole("grid").getByRole("columnheader", { name: /Model/ });
-  await model.click();
-  await model.click();
+  await sortByModelDescending(page);
   await page.getByRole("button", { name: "Go to next page" }).click();
+  await expect(page).toHaveURL("/?q=TEST&sort=modelId&direction=desc&page=2");
   await expect(page.getByText("26–29 of 29")).toBeVisible();
+  await expect(page.locator('[role="gridcell"][data-field="modelId"] a')).toHaveText([
+    "TEST03",
+    "TEST02",
+    "TEST01",
+    "TEST00",
+  ]);
   const trigger = page.getByRole("button", { name: "Export", exact: true });
   const expected = Array.from({ length: 29 }, (_, i) => "TEST" + String(28 - i).padStart(2, "0"));
   for (const format of ["JSON", "CSV"]) {
