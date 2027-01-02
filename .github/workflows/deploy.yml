@@ -120,7 +120,7 @@ jobs:
   deploy:
     concurrency:
       group: library-production
-      cancel-in-progress: false
+      queue: max
     needs: [checks, e2e, build]
     runs-on: ubuntu-latest
 

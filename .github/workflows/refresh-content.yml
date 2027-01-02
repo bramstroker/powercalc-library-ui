@@ -13,11 +13,16 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest waiting refresh, without displacing a pending deploy.
+concurrency:
+  group: library-content-refresh
+  cancel-in-progress: false
+
 jobs:
   refresh:
     concurrency:
       group: library-production
-      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -39,12 +44,18 @@ jobs:
           test -s "$RUNNER_TEMP/powercalc-deploy-ssh/known_hosts"
 
       - name: Render documents on remote server
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # Resolve master after acquiring the production lock. The public API can still
+          # serve its previous snapshot when the profile workflow dispatches this run.
+          library_sha=$(gh api repos/bramstroker/homeassistant-powercalc/commits/master --jq .sha)
+          [[ "$library_sha" =~ ^[0-9a-f]{40}$ ]]
           ssh -i "$RUNNER_TEMP/powercalc-deploy-ssh/id_rsa" \
             -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
             -o UserKnownHostsFile="$RUNNER_TEMP/powercalc-deploy-ssh/known_hosts" \
-            ${{ secrets.SSH_USER }}@${{ secrets.REMOTE_SERVER_ADDRESS }} << 'ENDSSH'
+            ${{ secrets.SSH_USER }}@${{ secrets.REMOTE_SERVER_ADDRESS }} "bash -s -- $library_sha" << 'ENDSSH'
           set -e
           cd ${{ secrets.REMOTE_SERVER_PATH }}
           # Keep the last acknowledged manifest until publish, purge and warm all succeed. A
@@ -53,7 +64,8 @@ jobs:
           mkdir -p documents
           docker compose cp library_ui:/usr/share/nginx/html/.content-manifest.json documents/previous-manifest.json
           docker compose cp library_ui:/usr/share/nginx/html/.redirects.json documents/previous-redirects.json
-          docker compose run --rm --user "$(id -u):$(id -g)" renderer
+          docker compose run --rm --user "$(id -u):$(id -g)" \
+            -e LIBRARY_API_URL="https://raw.githubusercontent.com/bramstroker/homeassistant-powercalc/$1/profile_library/library.json" renderer
           docker compose cp documents/delta/. library_ui:/usr/share/nginx/html/
           docker compose exec -T library_ui sh -c 'while IFS= read -r file; do rm -f "/usr/share/nginx/html/$file"; done' < documents/removed.txt
           docker compose cp documents/nginx-redirects.conf library_ui:/etc/nginx/conf.d/00-legacy-redirects-map.conf
