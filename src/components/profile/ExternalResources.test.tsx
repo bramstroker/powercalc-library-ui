@@ -27,6 +27,32 @@ describe("ExternalResources", () => {
     expect(html).not.toContain("Blakadder");
   });
 
+  it("links to the specific Matter certificate and Matter Alpha device", async () => {
+    const links = await profileResources({
+      manufacturer: ikea,
+      modelId: "LED2404G6",
+      deviceSpecs: { connectivity: ["matter", "thread"] },
+    });
+    const html = renderToStaticMarkup(<ExternalResources links={links} />);
+    expect(html).toContain('href="https://csa-iot.org/csa_product/kajplats-e14-ws-globe-806lm/"');
+    expect(html).toContain(
+      'href="https://www.matteralpha.com/ikea-of-sweden/kajplats-e14-smart-white-spectrum-led-globe-806-lm-p3568"',
+    );
+  });
+
+  it("requires a reviewed Matter device and current Matter support", async () => {
+    const bulb = { manufacturer: ikea, modelId: "LED2404G6" };
+    expect((await profileResources({ ...bulb, deviceSpecs })).map((link) => link.name)).toEqual([
+      "GitHub",
+    ]);
+    const unknown = await profileResources({
+      ...bulb,
+      modelId: "unknown",
+      deviceSpecs: { connectivity: ["matter"] },
+    });
+    expect(unknown.map((link) => link.name)).toEqual(["GitHub"]);
+  });
+
   it("shows manufacturer information independently of Zigbee support", async () => {
     const html = renderToStaticMarkup(
       <ExternalResources

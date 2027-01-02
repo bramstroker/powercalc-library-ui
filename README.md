@@ -71,16 +71,27 @@ requires “Allow GitHub Actions to create and approve pull requests” in the r
 The weekly `npm run resources:check` flags existing links that no longer match their catalogue
 entries. It checks catalogue membership without requesting every individual device page.
 
+Matter links are reviewed separately in [matterResources.json](src/config/matterResources.json).
+For each `manufacturer/model`, verify the variant and decimal vendor and product IDs against the
+[CSA Distributed Compliance Ledger](https://on.dcl.csa-iot.org/dcl/model/models) and the CSA
+certificate linked from Matter Alpha. Store the CSA product slug and the Matter Alpha path,
+including its numeric suffix. Skip ambiguous variants. A numeric profile alias alone is
+insufficient. These checks do not require any network requests during a build.
+
 ### Profile links for external sites
 
-The site build and hourly content refresh publish two JSON objects under `/integrations/`.
+The site build and hourly content refresh publish three JSON objects under `/integrations/`.
 Each maps a case-sensitive device identifier to a canonical Powercalc profile URL.
-Only current Zigbee profiles with a unique match to a device page are included.
+Only current profiles supporting the corresponding protocol with a unique match are included.
 
 - [Zigbee2MQTT](https://library.powercalc.nl/integrations/zigbee2mqtt.json) uses the original
   model ID, including spaces (for example `RB 285 C`). White-label aliases are omitted.
 - [Blakadder](https://library.powercalc.nl/integrations/blakadder.json) uses the page filename
   without `.html`, preserving the vendor and any socket suffix (for example `Ikea_LED1836G9-E27`).
+- [Matter](https://library.powercalc.nl/integrations/matter.json) uses decimal `VID:PID` keys.
+  For example, `4476:36868` (hex `0x117C:0x9004`) maps to the
+  [IKEA KAJPLATS LED2404G6](https://library.powercalc.nl/profiles/ikea/led2404g6) profile.
+  Look up the full pair and omit the link if there is no match.
 
 ## Electricity price defaults
 

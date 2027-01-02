@@ -1,0 +1,260 @@
+{
+  "bosch/A2000i HA180": {
+    "vid": 4617,
+    "pid": 33026,
+    "csa": "air-2000i",
+    "matterAlpha": "bosch/air-2000i-p2349"
+  },
+  "bosch/BSP-FD": {
+    "vid": 4617,
+    "pid": 12310,
+    "csa": "plug-compact-m",
+    "matterAlpha": "bosch/plug-compact-m-p2518"
+  },
+  "govee/H607C": {
+    "vid": 4999,
+    "pid": 24700,
+    "csa": "govee-floor-lamp-2",
+    "matterAlpha": "govee/govee-floor-lamp-p1644"
+  },
+  "govee/H61B8": {
+    "vid": 4999,
+    "pid": 25016,
+    "csa": "govee-strip-light-with-skyline-kit",
+    "matterAlpha": "govee/govee-strip-light-with-skyline-kit-p2365"
+  },
+  "govee/H7094": {
+    "vid": 4999,
+    "pid": 28820,
+    "csa": "govee-outdoor-spotlights-2-2",
+    "matterAlpha": "govee/govee-outdoor-spotlights-2-4-pack-p2326"
+  },
+  "ikea/E2491": {
+    "vid": 4476,
+    "pid": 4096,
+    "csa": "grillplats-plug",
+    "matterAlpha": "ikea-of-sweden/GRILLPLATS-Smart-Plug-p3696"
+  },
+  "ikea/E2495": {
+    "vid": 4476,
+    "pid": 12289,
+    "csa": "alpstuga-air-quality-monitor-2",
+    "matterAlpha": "ikea-of-sweden/alpstuga-air-quality-monitor-p3329"
+  },
+  "ikea/E2516": {
+    "vid": 4476,
+    "pid": 36879,
+    "csa": "varmblixt-pendant-lamp-2",
+    "matterAlpha": "ikea-of-sweden/varmblixt-pendant-lamp-p4194"
+  },
+  "ikea/LED2401G5": {
+    "vid": 4476,
+    "pid": 36873,
+    "csa": "kajplats-e27-ws-g95-clear-806lm",
+    "matterAlpha": "ikea-of-sweden/kajplats-e27-ws-g95-clear-806lm-p3573"
+  },
+  "ikea/LED2402C3": {
+    "vid": 4476,
+    "pid": 36872,
+    "csa": "kajplats-e14-ws-b38-cl-470lm",
+    "matterAlpha": "ikea-of-sweden/kajplats-e14-clear-candle-470-lm-p3572"
+  },
+  "ikea/LED2403R5": {
+    "vid": 4476,
+    "pid": 36866,
+    "csa": "kajplats-gu10-ws-575lm",
+    "matterAlpha": "ikea-of-sweden/kajplats-gu10-ws-575lm-p3566"
+  },
+  "ikea/LED2404G6": {
+    "vid": 4476,
+    "pid": 36868,
+    "csa": "kajplats-e14-ws-globe-806lm",
+    "matterAlpha": "ikea-of-sweden/kajplats-e14-smart-white-spectrum-led-globe-806-lm-p3568"
+  },
+  "ikea/LED2404G6NA": {
+    "vid": 4476,
+    "pid": 36885,
+    "csa": "kajplats-e12-ws-globe-800lm",
+    "matterAlpha": "ikea-of-sweden/kajplats-e12-ws-globe-p3579"
+  },
+  "ikea/LED2405G8": {
+    "vid": 4476,
+    "pid": 36869,
+    "csa": "kajplats-e27-cws-globe-1055lm",
+    "matterAlpha": "ikea-of-sweden/kajplats-e27-cws-globe-1055lm-p3569"
+  },
+  "ikea/LED2405G8NA": {
+    "vid": 4476,
+    "pid": 36886,
+    "csa": "kajplats-e26-cws-globe-1100lm",
+    "matterAlpha": "ikea-of-sweden/kajplats-e26-cws-globe-1100lm-p3580"
+  },
+  "ikea/LED2406G4": {
+    "vid": 4476,
+    "pid": 36864,
+    "csa": "kajplats-e27-ws-globe-470lm",
+    "matterAlpha": "ikea-of-sweden/kajplats-e27-ws-globe-470lm-p3564"
+  },
+  "ikea/LED2407G8": {
+    "vid": 4476,
+    "pid": 36865,
+    "csa": "kajplats-e27-ws-globe-1055lm",
+    "matterAlpha": "ikea-of-sweden/kajplats-e27-ws-globe-1055lm-p3565"
+  },
+  "ikea/LED2407G8NA": {
+    "vid": 4476,
+    "pid": 36882,
+    "csa": "kajplats-e26-ws-globe-1100lm",
+    "matterAlpha": "ikea-of-sweden/kajplats-e26-ws-globe-1100lm-p3576"
+  },
+  "ikea/LED2408G10": {
+    "vid": 4476,
+    "pid": 36867,
+    "csa": "kajplats-e27-ws-globe-1521lm",
+    "matterAlpha": "ikea-of-sweden/kajplats-e27-ws-globe-1521lm-p3567"
+  },
+  "ikea/LED2408G10NA": {
+    "vid": 4476,
+    "pid": 36884,
+    "csa": "kajplats-e26-ws-globe-1600lm",
+    "matterAlpha": "ikea-of-sweden/kajplats-e26-ws-globe-1600lm-p3578"
+  },
+  "ikea/LED2409G6": {
+    "vid": 4476,
+    "pid": 36870,
+    "csa": "kajplats-e14-cws-globe-806lm",
+    "matterAlpha": "ikea-of-sweden/kajplats-e14-806-lumen-colour-and-white-spectrum-smart-led-bulb-p3570"
+  },
+  "ikea/LED2410R5": {
+    "vid": 4476,
+    "pid": 36871,
+    "csa": "kajplats-gu10-cws-470lm",
+    "matterAlpha": "ikea-of-sweden/kajplats-gu10-cws-575lm-p3571"
+  },
+  "ikea/LED2411G3": {
+    "vid": 4476,
+    "pid": 36874,
+    "csa": "kajplats-e27-ws-g60-clear-470lm",
+    "matterAlpha": "ikea-of-sweden/kajplats-e27-ws-g60-clear-470lm-p3574"
+  },
+  "ledvance/AC73907": {
+    "vid": 4489,
+    "pid": 2711,
+    "csa": "smart-mat-a100-tw-827-fr-e27",
+    "matterAlpha": "ledvance/smart-mat-a100-tw-827-fr-e27-p2680"
+  },
+  "ledvance/AC74759": {
+    "vid": 4489,
+    "pid": 2766,
+    "csa": "smart-mat-b40-rgbw-827-fr-e14",
+    "matterAlpha": "ledvance/smart-mat-b40-rgbw-827-fr-e14-p2687"
+  },
+  "meross/MSS115": {
+    "vid": 4933,
+    "pid": 40961,
+    "csa": "smart-plug-mini-29",
+    "matterAlpha": "meross/meross-mss115-matter-smart-wifi-plug-mini-p202"
+  },
+  "shelly/S3PL-00112EU": {
+    "vid": 5264,
+    "pid": 1,
+    "csa": "shelly-plug-s-mtr-gen3",
+    "matterAlpha": "shelly/shelly-plug-s-mtr-gen3-p2710"
+  },
+  "shelly/S3SW-001P16EU": {
+    "vid": 5264,
+    "pid": 4121,
+    "csa": "shelly-1pm-gen3",
+    "matterAlpha": "shelly/shelly-1pm-gen3-p2543"
+  },
+  "shelly/S3SW-001P8EU": {
+    "vid": 5264,
+    "pid": 4118,
+    "csa": "shelly-1pm-mini-gen3",
+    "matterAlpha": "shelly/shelly-1pm-mini-gen3-p2544"
+  },
+  "shelly/S3SW-001X16EU": {
+    "vid": 5264,
+    "pid": 4120,
+    "csa": "shelly-1-gen3",
+    "matterAlpha": "shelly/shelly-1-gen3-p2545"
+  },
+  "shelly/S3SW-001X8EU": {
+    "vid": 5264,
+    "pid": 4117,
+    "csa": "shelly-1-mini-gen3",
+    "matterAlpha": "shelly/shelly-1-mini-gen3-p2796"
+  },
+  "shelly/S3SW-002P16EU": {
+    "vid": 5264,
+    "pid": 4101,
+    "csa": "shelly-2pm-gen3-2",
+    "matterAlpha": "shelly/shelly-2pm-gen3-p2547"
+  },
+  "shelly/S3SW-0A1X1EUL": {
+    "vid": 5264,
+    "pid": 4116,
+    "csa": "shelly-1l-gen3",
+    "matterAlpha": "shelly/shelly-1l-gen3-p2540"
+  },
+  "shelly/S4PL-00416EU": {
+    "vid": 5264,
+    "pid": 6225,
+    "csa": "shelly-power-strip-4-gen4-2",
+    "matterAlpha": "shelly/shelly-power-strip-4-gen4-p3635"
+  },
+  "shelly/S4SW-001P16EU": {
+    "vid": 5264,
+    "pid": 4137,
+    "csa": "shelly-1pm-gen4-2",
+    "matterAlpha": "shelly/shelly-1-gen4-p2725"
+  },
+  "shelly/S4SW-001P8EU": {
+    "vid": 5264,
+    "pid": 4145,
+    "csa": "shelly-1pm-mini-gen4-2",
+    "matterAlpha": "shelly/shelly-1pm-mini-gen4-p2798"
+  },
+  "shelly/S4SW-001X16EU": {
+    "vid": 5264,
+    "pid": 4136,
+    "csa": "shelly-1-gen4-2",
+    "matterAlpha": "shelly/shelly-1-gen4-p2726"
+  },
+  "shelly/S4SW-001X8EU": {
+    "vid": 5264,
+    "pid": 4144,
+    "csa": "shelly-1-mini-gen4-2",
+    "matterAlpha": "shelly/shelly-1-mini-gen4-p2797"
+  },
+  "sonoff/MINIR4M": {
+    "vid": 4897,
+    "pid": 2,
+    "csa": "smart-plug-in-unit",
+    "matterAlpha": "sonoff/mini-extreme-wi-fi-smart-switch-matter-enabled-p693"
+  },
+  "switchbot/W0202203": {
+    "vid": 5015,
+    "pid": 2024,
+    "csa": "hub-mini",
+    "matterAlpha": "switchbot/switchbot-hub-mini-matter-enabled-p850"
+  },
+  "switchbot/W5502310": {
+    "vid": 5015,
+    "pid": 2026,
+    "csa": "switchbot-relay-switch-1pm",
+    "matterAlpha": "switchbot/switchbot-relay-switch-1pm-p2131"
+  },
+  "switchbot/W5502320": {
+    "vid": 5015,
+    "pid": 2031,
+    "csa": "switchbot-relay-switch-2pm",
+    "matterAlpha": "switchbot/switchbot-relay-switch-2pm-p2292"
+  },
+  "tp-link/KP125M": {
+    "vid": 5009,
+    "pid": 257,
+    "csa": "smart-wi-fi-power-strip-20",
+    "matterAlpha": "kasa/kasa-smart-wifi-plug-slim-energy-monitoring-p224"
+  }
+}
