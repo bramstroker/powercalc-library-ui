@@ -15,6 +15,7 @@ export const API_ENDPOINTS = {
   ANALYTICS_GROUP_SIZES: `${API_BASE_URL}/analytics/group-sizes`,
   ANALYTICS_LANGUAGES: `${API_BASE_URL}/analytics/languages`,
   ANALYTICS_FLAGS: `${API_BASE_URL}/analytics/flags`,
+  ANALYTICS_REPAIR_RESOLUTION: `${API_BASE_URL}/analytics/repair-resolution`,
   ANALYTICS_SENSORS: `${API_BASE_URL}/analytics/sensors`,
   ANALYTICS_SUMMARY: `${API_BASE_URL}/analytics/summary`,
   ANALYTICS_MISSING_PROFILES: `${API_BASE_URL}/analytics/missing-profiles`,

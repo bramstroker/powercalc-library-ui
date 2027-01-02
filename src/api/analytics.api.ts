@@ -20,6 +20,18 @@ export interface LanguageStats {
   percentage: number;
 }
 
+export interface RepairComparison {
+  days: 1 | 3 | 7;
+  captured_at: string;
+  paired_installations: number;
+  repairs_before: number;
+  repairs_after: number;
+  overlapping_repairs: number;
+  affected_before: number;
+  affected_after: number;
+  affected_both: number;
+}
+
 export interface FeatureStats {
   flag: string;
   true_installations: number;
@@ -38,6 +50,8 @@ export const fetchConfigurationStats = () =>
   fetchReport<ConfigurationStat>(API_ENDPOINTS.ANALYTICS_CONFIGURATION_STATS);
 export const fetchGroupSizes = () => fetchReport<GroupSize>(API_ENDPOINTS.ANALYTICS_GROUP_SIZES);
 export const fetchLanguages = () => fetchReport<LanguageStats>(API_ENDPOINTS.ANALYTICS_LANGUAGES);
+export const fetchRepairResolution = () =>
+  fetchReport<RepairComparison>(API_ENDPOINTS.ANALYTICS_REPAIR_RESOLUTION);
 export const fetchFlags = () => fetchReport<FeatureStats>(API_ENDPOINTS.ANALYTICS_FLAGS);
 
 export interface SensorStats {

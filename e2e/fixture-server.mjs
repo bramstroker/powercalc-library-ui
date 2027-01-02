@@ -88,6 +88,7 @@ const server = createServer((request, response) => {
         total_installations: 3840,
       },
     ]);
+  if (pathname === "/analytics/repair-resolution") return sendJson(response, []);
   if (pathname === "/analytics/sensors") return sendJson(response, sensors);
   if (pathname === "/analytics/missing-profiles") return sendJson(response, []);
   if (pathname === "/analytics/timeseries") {
