@@ -341,6 +341,20 @@ describe("matchesSearch", () => {
     expect(searchProfiles([plug, plus], "plus")).toEqual([plus]);
   });
 
+  it("finds Fire TV Stick by its common name without turning it into a discovery alias", () => {
+    const stick = createProfile({
+      manufacturer: { fullName: "Amazon", dirName: "amazon", aliases: [] },
+      name: "Fire TV Stick 4K (1st generation)",
+      modelId: "E9L29Y",
+      aliases: ["AFTMM", "AFTMM (Fire TV)", "AKPGW064GI9HE"],
+    });
+    const tv = createProfile({ name: "Fire TV 4K" });
+    for (const term of ["firestick", "Amazon Firestick 4K", "fire stick", "Fire TV Stick"]) {
+      expect(searchProfiles([tv, stick], term)).toEqual([stick]);
+    }
+    expect(identifierMatches([stick], "firestick").size).toBe(0);
+  });
+
   it("matches the two parts of TP-Link together", () => {
     const tp = createProfile({
       manufacturer: { fullName: "TP-Link", dirName: "tp-link", aliases: [] },
