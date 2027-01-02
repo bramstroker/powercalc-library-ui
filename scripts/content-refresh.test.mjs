@@ -41,12 +41,19 @@ test("copies only changed content and leaves the acknowledged manifest intact un
     await writeFile(join(root, "next/integrations/zigbee2mqtt.json"), "{}");
     await writeFile(join(root, "next/integrations/blakadder.json"), "{}");
     await writeFile(join(root, "next/integrations/matter.json"), "{}");
+    await writeFile(join(root, "next/integrations/zwave-js.json"), "{}");
+    await writeFile(join(root, "next/integrations/zwave-alliance.json"), "{}");
     await prepareRefresh(root);
     assert.equal(await readFile(join(root, "delta/whats-new/rss.xml"), "utf8"), "<rss/>");
     assert.equal(await readFile(join(root, "delta/sitemap.xml"), "utf8"), "<urlset/>");
     assert.equal(await readFile(join(root, "delta/integrations/zigbee2mqtt.json"), "utf8"), "{}");
     assert.equal(await readFile(join(root, "delta/integrations/blakadder.json"), "utf8"), "{}");
     assert.equal(await readFile(join(root, "delta/integrations/matter.json"), "utf8"), "{}");
+    assert.equal(await readFile(join(root, "delta/integrations/zwave-js.json"), "utf8"), "{}");
+    assert.equal(
+      await readFile(join(root, "delta/integrations/zwave-alliance.json"), "utf8"),
+      "{}",
+    );
     await assert.rejects(readFile(join(root, "delta/index.html")));
     assert.deepEqual(JSON.parse(await readFile(join(root, "previous-manifest.json"))), previous);
   } finally {
