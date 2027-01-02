@@ -107,6 +107,16 @@ describe("comparison landing pages", () => {
     },
   );
 
+  it("only sends connected load ratings for devices that have one", async () => {
+    const light = await load("ikea-vs-hue", [bulb]);
+    expect(light.devices[0].deviceSpecs).not.toHaveProperty("maxLoadWatts");
+
+    const relay = await load("shelly", [
+      { ...shelly, deviceSpecs: { ...shelly.deviceSpecs, maxLoadWatts: 3500 } },
+    ]);
+    expect(relay.devices[0].deviceSpecs?.maxLoadWatts).toBe(3500);
+  });
+
   it("links to a specific product family while retaining broader rankings", () => {
     expect(comparisonGroup(strip)).toBe("smart-led-strips");
     expect(belongsToComparison(strip, "philips-hue")).toBe(true);

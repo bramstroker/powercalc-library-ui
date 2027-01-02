@@ -157,8 +157,17 @@ export const FilterPanel = ({
     );
   }, [profiles, filters]);
   const visibleRangeKeys = useMemo(
-    () => RANGE_KEYS.filter((key) => key !== "lumens" || hasLightResults || filters.ranges.lumens),
-    [hasLightResults, filters.ranges.lumens],
+    () =>
+      RANGE_KEYS.filter((key) => {
+        if (filters.ranges[key]) return true;
+        if (key === "lumens") return hasLightResults;
+        if (key === "maxLoadWatts")
+          return applyFiltersExcept(profiles, filters, key).some(
+            (profile) => profile.deviceSpecs?.maxLoadWatts != null,
+          );
+        return true;
+      }),
+    [hasLightResults, profiles, filters],
   );
   const advancedId = useId();
   const advancedCount =

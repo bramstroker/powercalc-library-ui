@@ -344,3 +344,21 @@ describe("mapToBasePowerProfile", () => {
     expect(profile.productUrl).toBeNull();
   });
 });
+
+it("keeps supplied measurements separate from contributors and rejects unsafe source links", () => {
+  const model = createModel({
+    measure_device: undefined,
+    measure_method: undefined,
+    measurement_sources: [
+      { type: "manufacturer_lab", name: "Example", url: "javascript:alert(1)" },
+    ],
+    device_specs: {
+      power_monitoring: true,
+      metering_scope: { power: "load_only", url: "https://example.org/manual" },
+    },
+  });
+  const profile = mapToBasePowerProfile(model, manufacturer, usageStats);
+  expect(profile.measurementSources?.[0]).toMatchObject({ name: "Example", url: undefined });
+  expect(profile.authors).toHaveLength(1);
+  expect(profile.deviceSpecs?.meteringScope).toEqual(model.device_specs?.metering_scope);
+});

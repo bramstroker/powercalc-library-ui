@@ -7,6 +7,7 @@ import {
   colorModeLabel,
   connectivityLabel,
   humanizeIdentifier,
+  scopeLabel,
 } from "../../utils/profilePresentation";
 
 const watts = (value?: number | null) => (value == null ? null : value + " W");
@@ -112,6 +113,16 @@ export const comparisonRows = (
               ? "Built in"
               : "No",
         ),
+        row("Power reading (W)", (p) =>
+          p.deviceSpecs?.meteringScope?.power
+            ? scopeLabel(p.deviceSpecs.meteringScope.power)
+            : null,
+        ),
+        row("Energy counter (kWh)", (p) =>
+          p.deviceSpecs?.meteringScope?.energy
+            ? scopeLabel(p.deviceSpecs.meteringScope.energy)
+            : null,
+        ),
         row("Maximum load", (p) => watts(p.deviceSpecs?.maxLoadWatts)),
       ],
     },
@@ -125,6 +136,9 @@ export const comparisonRows = (
         row("Mains voltage", (p) => (p.mainsVoltage == null ? null : p.mainsVoltage + " V")),
         row("LUT smoothness", (p) => (p.lutQuality ? p.lutQuality.score + " / 100" : null)),
         row("Measurements updated", (p) => date(p.measurementUpdatedAt)),
+        row("Manufacturer credits", (p) =>
+          list(p.measurementSources?.map((s) => s.credit ?? s.name)),
+        ),
         row("Measurements from", (p) => p.linkedProfile),
         row("Discovery", (p) => humanizeIdentifier(p.discoveryBy ?? "entity")),
         row("Listed integrations", (p) => list(p.compatibleIntegrations)),

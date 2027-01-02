@@ -471,6 +471,10 @@
 .pc-profile [data-testid="profile-setup"] {
   justify-self: end;
 }
+.pc-sources p {
+  margin: 10px 0 0;
+  overflow-wrap: anywhere;
+}
 .pc-authors a {
   display: flex;
   align-items: center;

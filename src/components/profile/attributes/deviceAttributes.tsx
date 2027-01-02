@@ -4,7 +4,7 @@ import { Link as RouterLink } from "react-router";
 
 import type { PowerProfile } from "../../../types/PowerProfile";
 import { getFacetValues } from "../../../utils/libraryFiltering";
-import { humanizeIdentifier } from "../../../utils/profilePresentation";
+import { humanizeIdentifier, scopeLabel } from "../../../utils/profilePresentation";
 import { manufacturerPath, profilePath } from "../../../utils/urlSlugs.mjs";
 import { ValueChips } from "../AliasChips";
 
@@ -67,6 +67,34 @@ export const createDeviceAttributes = (profile: PowerProfile): ProfileAttribute[
     group: "device",
     filterKey: "powerMonitoring",
     display: humanizeIdentifier,
+  },
+  {
+    label: "Built-in power meter (W)",
+    value: profile.deviceSpecs?.powerMonitoring
+      ? scopeLabel(profile.deviceSpecs.meteringScope?.power)
+      : null,
+    group: "device",
+  },
+  {
+    label: "Built-in energy counter (kWh)",
+    value: profile.deviceSpecs?.powerMonitoring
+      ? scopeLabel(profile.deviceSpecs.meteringScope?.energy)
+      : null,
+    group: "device",
+  },
+  {
+    label: "Meter details",
+    value: profile.deviceSpecs?.meteringScope?.notes ?? profile.deviceSpecs?.meteringScope?.url,
+    group: "device",
+    wide: true,
+    render: () => (
+      <>
+        {profile.deviceSpecs?.meteringScope?.notes}{" "}
+        {profile.deviceSpecs?.meteringScope?.url && (
+          <Link href={profile.deviceSpecs.meteringScope.url}>Meter documentation</Link>
+        )}
+      </>
+    ),
   },
   {
     label: "Linked profile",

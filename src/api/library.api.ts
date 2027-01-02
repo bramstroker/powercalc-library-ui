@@ -1,6 +1,6 @@
 import { API_ENDPOINTS } from "../config/api";
 import type { CalculationStrategy } from "../types/CalculationStrategy";
-import type { Connectivity } from "../types/PowerProfile";
+import type { Connectivity, MeasurementSource, MeteringScope } from "../types/PowerProfile";
 
 export interface LibraryModel {
   id: string;
@@ -18,8 +18,9 @@ export interface LibraryModel {
   updated_at: string;
   created_at: string;
   description: string | null;
-  measure_device: string;
-  measure_method: string;
+  measurement_sources?: MeasurementSource[];
+  measure_device?: string;
+  measure_method?: string;
   measure_description: string | null;
   fields?: Record<string, { label?: string }>;
   calculation_strategy: CalculationStrategy;
@@ -76,6 +77,7 @@ export interface LibraryModel {
     max_load_watts?: number;
     /** Whether a smart switch or dimmer measures the connected load. */
     power_monitoring?: boolean;
+    metering_scope?: MeteringScope;
   };
   product_url?: string;
   gtin?: string[];

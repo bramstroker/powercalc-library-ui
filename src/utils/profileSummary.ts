@@ -17,15 +17,17 @@ export const profileSummary = (profile: PowerProfile): ProfileSummary => ({
 
 // Keep collection pages searchable without sending full measurement records to the browser.
 export const profileSearchFields = (profile: PowerProfile) => {
+  // The router serializes even undefined keys for each device in a comparison.
   const specs = profile.deviceSpecs;
   return {
     mainsVoltage: profile.mainsVoltage,
     deviceSpecs: specs
       ? {
-          socket: specs.socket,
-          lumens: specs.lumens,
-          formFactor: specs.formFactor,
-          connectivity: specs.connectivity,
+          ...(specs.socket != null && { socket: specs.socket }),
+          ...(specs.lumens != null && { lumens: specs.lumens }),
+          ...(specs.maxLoadWatts != null && { maxLoadWatts: specs.maxLoadWatts }),
+          ...(specs.formFactor != null && { formFactor: specs.formFactor }),
+          ...(specs.connectivity != null && { connectivity: specs.connectivity }),
         }
       : undefined,
     ...(profile.gtin?.length ? { gtin: profile.gtin } : {}),

@@ -70,6 +70,7 @@ describe("manufacturer highlights", () => {
 
   it("omits unrelated links and unverified readings", () => {
     expect(manufacturerHighlights([bulb(0.3, { standbyPowerEstimated: true })])).toEqual({
+      labProfiles: 0,
       standby: null,
       links: [],
     });

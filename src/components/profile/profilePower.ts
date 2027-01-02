@@ -1,9 +1,10 @@
+import type { LibraryModel } from "../../api/library.api";
 import { type DownloadLink, subProfileLinks } from "../../api/profileDetails.api";
 import { CalculationStrategy } from "../../types/CalculationStrategy";
 import { DeviceType } from "../../types/DeviceType";
 import type { PowerProfile } from "../../types/PowerProfile";
 import { hasSwitchStates } from "../../utils/energy";
-import { typicalPowerFields } from "../../utils/profileMappers";
+import { mapSources, mapDeviceSpecs, typicalPowerFields } from "../../utils/profileMappers";
 
 import type { ModePair } from "./calculatorModel";
 import { constantWatts, power, record } from "./powerStates";
@@ -67,6 +68,24 @@ export const effectiveProfile = (
     strategy === CalculationStrategy.LUT && profile.deviceType === DeviceType.SMART_DIMMER;
   return {
     ...profile,
+    standbyPowerEstimated:
+      typeof variant?.standby_power_estimated === "boolean"
+        ? variant.standby_power_estimated
+        : profile.standbyPowerEstimated,
+    measureMethod:
+      typeof variant?.measure_method === "string" ? variant.measure_method : profile.measureMethod,
+    measureDevice:
+      typeof variant?.measure_device === "string" ? variant.measure_device : profile.measureDevice,
+    measureDescription:
+      typeof variant?.measure_description === "string"
+        ? variant.measure_description
+        : profile.measureDescription,
+    measurementSources: Array.isArray(variant?.measurement_sources)
+      ? mapSources(variant.measurement_sources as LibraryModel["measurement_sources"])
+      : profile.measurementSources,
+    deviceSpecs: variant?.device_specs
+      ? mapDeviceSpecs(variant.device_specs as LibraryModel["device_specs"])
+      : profile.deviceSpecs,
     calculationStrategy: strategy,
     ...typicalPowerFields(typical?.typical_power, typical?.typical_power_description),
     standbyPower: power(config.standby_power) ?? power(profile.standbyPower) ?? null,
