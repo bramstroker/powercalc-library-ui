@@ -237,7 +237,9 @@ per library entity — and refreshes every profile's social card. `--out` defaul
 In production this runs as the `renderer` image built from the same commit as the serving container
 (`docker compose run --rm renderer`), so a content refresh needs no image build, no container
 recreate, and leaves every content-hashed asset URL — and the tabs holding them open — intact. The
-`Refresh content` workflow does this hourly.
+`Refresh content` workflow runs after Powercalc publishes a catalogue and on an hourly schedule.
+It reads `profile_library/library.json` at the current Powercalc master commit so the first render
+includes new devices even while the API still serves a cached catalogue.
 
 Each refresh fetches the catalogue once and seeds the renderer’s query cache before the first
 route. Documents, the sitemap, redirects, integration links and social cards use that same snapshot.

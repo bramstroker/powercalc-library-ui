@@ -42,8 +42,11 @@ COPY scripts ./scripts
 COPY src/utils/urlSlugs.mjs ./src/utils/urlSlugs.mjs
 COPY src/config/comparisons.mjs ./src/config/comparisons.mjs
 COPY src/config/research.mjs ./src/config/research.mjs
-COPY src/config/profileResources.json ./src/config/profileResources.json
+COPY src/config/*Resources.json ./src/config/
 COPY src/config/sensorDimensions.mjs ./src/config/sensorDimensions.mjs
+
+# Catch missing imports in the production image, where the source tree is absent.
+RUN --network=none node --input-type=module -e "import './scripts/prerender.mjs'; import './scripts/content-refresh.mjs'"
 
 # Publish refreshed redirects together with the documents, then gracefully reload Nginx.
 ENV PRERENDER_OUT=/documents/next \
