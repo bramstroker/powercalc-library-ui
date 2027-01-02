@@ -295,6 +295,7 @@ const createSearchRanker = (normalized: string) => {
   const rankers = joinUnits(normalized)
     .replace(/\b(?:tp link|wi fi|z wave)\b/gu, (phrase) => phrase.replace(" ", ""))
     .replace(/\bplugs\b/gu, "plug")
+    .replace(/\bfirestick\b/gu, "fire stick")
     .split(" ")
     .map(createWordRanker);
   // This cache lives only for the current filter pass, not across an unbounded history of input.
