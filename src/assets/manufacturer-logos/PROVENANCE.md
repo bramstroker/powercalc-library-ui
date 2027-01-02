@@ -11,7 +11,7 @@ Traced entries were vectorised from a bitmap. Those marked `single ink` carry on
 any second colour in the original is lost; the rest were traced once per ink and keep both.
 
 The following manufacturers ship a `<slug>.wide.svg` with the full lockup, because their square file is either
-cropped to the mark or a different file entirely: `antela`, `apc`, `apollo-automation`, `bang-olufsen`, `belkin`, `blaupunkt`, `everspring`, `ewelink`, `fibaro`, `forever-light`, `ggmm`, `gledopto`, `hornbach`, `kobi`, `laundrify`, `ledvance`, `lg`, `lumiman`, `mercator-ikuu`, `mueller-licht`, `nabu-casa`, `nanoleaf`, `netatmo`, `philips`, `reolink`, `roborock`, `sagemcom`, `signify`, `switchbot`, `sylvania`, `third-reality`, `tp-link`, `zengge`.
+cropped to the mark or a different file entirely: `antela`, `apc`, `apollo-automation`, `bang-olufsen`, `belkin`, `blaupunkt`, `everspring`, `ewelink`, `fibaro`, `forever-light`, `ggmm`, `gledopto`, `hornbach`, `kobi`, `laundrify`, `ledvance`, `lg`, `lumiman`, `mercator-ikuu`, `moduel`, `mueller-licht`, `nabu-casa`, `nanoleaf`, `netatmo`, `philips`, `reolink`, `roborock`, `sagemcom`, `signify`, `switchbot`, `sylvania`, `third-reality`, `tp-link`, `zengge`.
 
 ## Traced from a raster
 
@@ -237,9 +237,14 @@ WiiM source: [manufacturer wordmark](https://www.wiimhome.com/assets/wiimLogo-Ca
 GGMM artwork from the cover of the [E3 Setup Guide](https://techplatoon.com.bd/wp-content/uploads/2017/12/E3_Guide.pdf#page=1).
 The square uses the symbol and the wide version preserves the stacked wordmark.
 
-| File       | Manufacturer | Rendering  | Shapes        | Licence                       |
-| ---------- | ------------ | ---------- | ------------- | ----------------------------- |
-| `ggmm.svg` | ggmm         | monochrome | square + wide | trademark of the manufacturer |
+The Moduel symbol and lettering come from the [F1 quick start guide](https://img.bygghemma.se/3be7b6d4-eda5-4298-9765-a63186954ae3/Snabbguide#page=1).
+The pink symbol (`#ff00c8`) matches [Moduel’s app website](https://app.moduel.com/brand/moduel-logo.png).
+The wide version adapts the lettering to the theme.
+
+| File         | Manufacturer | Rendering                            | Shapes        | Licence                       |
+| ------------ | ------------ | ------------------------------------ | ------------- | ----------------------------- |
+| `ggmm.svg`   | ggmm         | monochrome                           | square + wide | trademark of the manufacturer |
+| `moduel.svg` | moduel       | monochrome (square), two-tone (wide) | square + wide | trademark of the manufacturer |
 
 ## Manufacturer press kit
 
