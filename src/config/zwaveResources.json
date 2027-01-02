@@ -1,0 +1,84 @@
+{
+  "aeotec/ZW117": {
+    "configs": [
+      {
+        "jumpTo": "0x0086:0x0004:0x0075:0.0"
+      }
+    ],
+    "alliance": "range-extender-6-3"
+  },
+  "aeotec/ZWA023": {
+    "configs": [
+      {
+        "jumpTo": "0x0371:0x0103:0x0017:0.0"
+      }
+    ],
+    "alliance": "smart-switch-7-3"
+  },
+  "everspring/AN158": {
+    "configs": [
+      {
+        "jumpTo": "0x0060:0x0004:0x0002:0.0"
+      }
+    ]
+  },
+  "fibaro/FGWP-102": {
+    "configs": [
+      {
+        "jumpTo": "0x010f:0x0602:0x1001:0.0",
+        "firmware": "≤ 3.1"
+      },
+      {
+        "jumpTo": "0x010f:0x0602:0x1001:3.2",
+        "firmware": "≥ 3.2"
+      }
+    ],
+    "alliance": "fibaro-wall-plug-e-f"
+  },
+  "greenwave/GWPN1": {
+    "configs": [
+      {
+        "jumpTo": "0x0099:0x0002:0x0002:0.0"
+      }
+    ]
+  },
+  "neo-coolcam/NAS-WR01Z": {
+    "configs": [
+      {
+        "jumpTo": "0x0258:0x0003:0x0087:0.0"
+      }
+    ],
+    "alliance": "smart-power-plug"
+  },
+  "nodon/MSP-3-1-X1": {
+    "configs": [
+      {
+        "jumpTo": "0x0165:0x0001:0x0003:0.0"
+      }
+    ],
+    "alliance": "z-wave-plus-micro-smart-plug-on-off"
+  },
+  "qubino/ZMNHYD1": {
+    "configs": [
+      {
+        "jumpTo": "0x0159:0x0002:0x0054:0.0"
+      }
+    ],
+    "alliance": "smart-plug-16a"
+  },
+  "zipato/RGBWE2": {
+    "configs": [
+      {
+        "jumpTo": "0x0131:0x0002:0x0003:0.0"
+      }
+    ]
+  },
+  "zooz/ZAC38": {
+    "configs": [
+      {
+        "jumpTo": "0x027a:0x0004:0x0510:0.0"
+      }
+    ],
+    "alliance": "range-extender-10"
+  }
+}

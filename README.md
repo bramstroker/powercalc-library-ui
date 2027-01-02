@@ -78,9 +78,18 @@ certificate linked from Matter Alpha. Store the CSA product slug and the Matter 
 including its numeric suffix. Skip ambiguous variants. A numeric profile alias alone is
 insufficient. These checks do not require any network requests during a build.
 
+For Z-Wave, check the manufacturer, model and regional variant against the
+[Z-Wave JS device configurations](https://github.com/zwave-js/zwave-js/tree/master/packages/config/config/devices).
+Open the matching configuration in the [Config DB Browser](https://devices.zwave-js.io/) and
+copy its canonical `jumpTo` value to [zwaveResources.json](src/config/zwaveResources.json).
+When firmware splits a model across pages, add each page with a visible firmware range.
+Only set `alliance` if the [Alliance catalogue](https://products.z-wavealliance.org/) identifies
+the matching variant. Verify the IDs against the configuration's list of supported devices.
+For example, the Neo Coolcam EU plug has product ID `0x1087` on a shared page starting at `0x0087`.
+
 ### Profile links for external sites
 
-The site build and hourly content refresh publish three JSON objects under `/integrations/`.
+The site build and hourly content refresh publish five JSON objects under `/integrations/`.
 Each maps a case-sensitive device identifier to a canonical Powercalc profile URL.
 Only current profiles supporting the corresponding protocol with a unique match are included.
 
@@ -92,6 +101,13 @@ Only current profiles supporting the corresponding protocol with a unique match 
   For example, `4476:36868` (hex `0x117C:0x9004`) maps to the
   [IKEA KAJPLATS LED2404G6](https://library.powercalc.nl/profiles/ikea/led2404g6) profile.
   Look up the full pair and omit the link if there is no match.
+- [Z-Wave JS](https://library.powercalc.nl/integrations/zwave-js.json) uses the Config DB Browser’s
+  canonical `jumpTo` value, e.g. [`0x0131:0x0002:0x0003:0.0`](https://devices.zwave-js.io/?jumpTo=0x0131:0x0002:0x0003:0.0)
+  for [Zipato RGBWE2](https://library.powercalc.nl/profiles/zipato/rgbwe2). The fields are
+  manufacturer ID, product type, product ID and the configuration’s minimum firmware version.
+  Use the shared page identifier, which can differ from a device’s actual firmware and regional IDs.
+- [Z-Wave Alliance](https://library.powercalc.nl/integrations/zwave-alliance.json) uses the product
+  page slug after `/z-wave-product/`, e.g. `range-extender-10` for the Zooz ZAC38.
 
 ## Electricity price defaults
 

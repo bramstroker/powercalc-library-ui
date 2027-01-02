@@ -53,6 +53,35 @@ describe("ExternalResources", () => {
     expect(unknown.map((link) => link.name)).toEqual(["GitHub"]);
   });
 
+  it("distinguishes Z-Wave JS firmware ranges and links the certified product", async () => {
+    const links = await profileResources({
+      manufacturer: { dirName: "fibaro", fullName: "Fibaro", aliases: [] },
+      modelId: "FGWP-102",
+      deviceSpecs: { connectivity: ["zwave"] },
+    });
+    const html = renderToStaticMarkup(<ExternalResources links={links} />);
+    expect(html).toContain("Z-Wave JS (firmware ≤ 3.1)");
+    expect(html).toContain("Z-Wave JS (firmware ≥ 3.2)");
+    expect(html).toContain('href="https://devices.zwave-js.io/?jumpTo=0x010f:0x0602:0x1001:0.0"');
+    expect(html).toContain('href="https://devices.zwave-js.io/?jumpTo=0x010f:0x0602:0x1001:3.2"');
+    expect(html).toContain(
+      'href="https://products.z-wavealliance.org/z-wave-product/fibaro-wall-plug-e-f/"',
+    );
+  });
+
+  it("only shows reviewed links for active Z-Wave profiles", async () => {
+    const bulb = {
+      manufacturer: { dirName: "zipato", fullName: "Zipato", aliases: [] },
+      modelId: "RGBWE2",
+    };
+    const links = await profileResources({ ...bulb, deviceSpecs: { connectivity: ["zwave"] } });
+    expect(links.map((link) => link.name)).toEqual(["Z-Wave JS", "GitHub"]);
+    expect(links[0].href).toBe("https://devices.zwave-js.io/?jumpTo=0x0131:0x0002:0x0003:0.0");
+    expect((await profileResources({ ...bulb, deviceSpecs })).map((link) => link.name)).toEqual([
+      "GitHub",
+    ]);
+  });
+
   it("shows manufacturer information independently of Zigbee support", async () => {
     const html = renderToStaticMarkup(
       <ExternalResources

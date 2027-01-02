@@ -2,6 +2,11 @@ import type { PowerProfile } from "../types/PowerProfile";
 
 import { productUrlLabel } from "./profilePresentation";
 
+type ZwaveResource = {
+  configs: { jumpTo: string; firmware?: string }[];
+  alliance?: string;
+};
+
 type Device = Pick<PowerProfile, "manufacturer" | "modelId" | "deviceSpecs" | "productUrl">;
 
 export type ResourceLink = { name: string; description: string; href: string };
@@ -47,6 +52,25 @@ export const profileResources = async (profile: Device): Promise<ResourceLink[]>
           href: `https://www.matteralpha.com/${device.matterAlpha}`,
         },
       );
+    }
+  }
+  if (profile.deviceSpecs?.connectivity?.includes("zwave")) {
+    const { default: resources } = await import("../config/zwaveResources.json");
+    const devices: Record<string, ZwaveResource> = resources;
+    const device = devices[key];
+    for (const { jumpTo, firmware } of device?.configs ?? []) {
+      links.push({
+        name: firmware ? `Z-Wave JS (firmware ${firmware})` : "Z-Wave JS",
+        description: "Device configuration and parameters",
+        href: `https://devices.zwave-js.io/?jumpTo=${jumpTo}`,
+      });
+    }
+    if (device?.alliance) {
+      links.push({
+        name: "Z-Wave Alliance",
+        description: "Certified product details",
+        href: `https://products.z-wavealliance.org/z-wave-product/${device.alliance}/`,
+      });
     }
   }
   if (profile.productUrl) {
