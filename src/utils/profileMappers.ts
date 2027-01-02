@@ -20,7 +20,17 @@ const mapLutQuality = (quality: LibraryModel["lut_quality"]): LutQuality | null 
     ? { score: quality.score, brightness: quality.brightness, colorTemp: quality.color_temp }
     : null;
 
-const mapDeviceSpecs = (specs: LibraryModel["device_specs"]): DeviceSpecs | null =>
+export const mapSources = (sources: LibraryModel["measurement_sources"]) =>
+  sources?.map(({ type, name, credit, url, measured_on, fields }) => ({
+    type,
+    name,
+    credit,
+    url: safeHttpsUrl(url) ?? undefined,
+    measured_on,
+    fields,
+  }));
+
+export const mapDeviceSpecs = (specs: LibraryModel["device_specs"]): DeviceSpecs | null =>
   specs
     ? {
         socket: specs.socket
@@ -34,6 +44,10 @@ const mapDeviceSpecs = (specs: LibraryModel["device_specs"]): DeviceSpecs | null
         connectivity: specs.connectivity ?? [],
         maxLoadWatts: specs.max_load_watts,
         powerMonitoring: specs.power_monitoring,
+        meteringScope: specs.metering_scope && {
+          ...specs.metering_scope,
+          url: safeHttpsUrl(specs.metering_scope.url) ?? undefined,
+        },
       }
     : null;
 
@@ -81,6 +95,7 @@ export const mapToBasePowerProfile = (
     updatedAt: catalogueDate(model.updated_at),
     createdAt: catalogueDate(model.created_at),
     description: model.description,
+    measurementSources: mapSources(model.measurement_sources),
     measureDevice: model.measure_device,
     measureMethod: model.measure_method,
     measureDescription: model.measure_description,

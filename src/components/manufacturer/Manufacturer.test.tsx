@@ -120,6 +120,7 @@ describe("Manufacturer", () => {
 
   it("renders the measurement summary and a crawlable related comparison", () => {
     const highlights = {
+      labProfiles: 2,
       standby: "Median standby power was 0.3 W across 3 bulbs measured at 230 V.",
       links: [{ to: "/compare/philips-hue", label: "Philips Hue light power consumption" }],
     };
@@ -128,6 +129,7 @@ describe("Manufacturer", () => {
         <Manufacturer manufacturer={signify} highlights={highlights} />
       </MemoryRouter>,
     );
+    expect(screen.getByText(/2 profiles include manufacturer lab data/)).toBeVisible();
     expect(screen.getByText(highlights.standby)).toBeVisible();
     expect(
       screen.getByRole("link", { name: /Philips Hue light power consumption/ }),

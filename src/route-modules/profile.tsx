@@ -117,11 +117,14 @@ export const profileStructuredData = (
   aliases.delete(deviceName);
   for (const code of barcodes) aliases.delete(code);
 
-  // Device pages describe the hardware. Only the GitHub source and linked profiles supply data.
+  // Keep hardware references separate from the sources of the measurements.
   const references = resources.filter((resource) => resource.name !== "GitHub");
   const sources = resources
     .filter((resource) => resource.name === "GitHub")
     .map(({ href }) => href);
+  for (const source of profile.measurementSources ?? []) {
+    if (source.url) sources.push(source.url);
+  }
   if (profile.linkedProfile) {
     const [brand, ...model] = profile.linkedProfile.split("/");
     if (brand && model.length) sources.push(SITE_URL + profilePath(brand, model.join("/")));
@@ -145,7 +148,10 @@ export const profileStructuredData = (
       dateCreated: isoDate(profile.createdAt),
       dateModified: isoDate(profile.updatedAt),
       license: DATASET_LICENSE_URL,
-      creditText: DATASET_CREDIT,
+      creditText: [
+        DATASET_CREDIT,
+        ...(profile.measurementSources ?? []).map((source) => source.credit ?? source.name),
+      ].join(" · "),
       isAccessibleForFree: true,
       publisher: POWERCALC_PUBLISHER,
       isBasedOn: sources.length ? sources : undefined,

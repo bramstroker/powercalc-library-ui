@@ -1,6 +1,19 @@
-import type { PowerProfile } from "../types/PowerProfile";
+import type { PowerProfile, ReadingScope } from "../types/PowerProfile";
 
 import { slugifyPathSegment } from "./urlSlugs.mjs";
+
+export const scopeLabel = (reading?: ReadingScope) => {
+  switch (reading) {
+    case "load_only":
+      return "Connected load only";
+    case "load_and_device":
+      return "Connected load and device consumption";
+    case "configurable":
+      return "Depends on the device setting";
+    default:
+      return "Unknown";
+  }
+};
 
 // Keep Signify for device discovery and URLs, but use the retail name for Hue lights.
 export const profileProductName = ({ manufacturer, name }: PowerProfile) =>

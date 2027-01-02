@@ -32,10 +32,18 @@ export const profileMeasurements = (profile: PowerProfile) => {
     });
   }
   if (profile.standbyPower != null) {
+    const source = profile.measurementSources?.find(
+      (s) => !s.fields || s.fields.includes("standby_power"),
+    );
+    const technique = source
+      ? source.type === "manufacturer_lab"
+        ? "Manufacturer lab measurement"
+        : "Manufacturer specification"
+      : method;
     values.push({
       ...quantity("standby_power", "Standby power"),
       value: profile.standbyPower,
-      measurementTechnique: profile.standbyPowerEstimated ? "Estimate" : method,
+      measurementTechnique: profile.standbyPowerEstimated ? "Estimate" : technique,
     });
   }
   if (hasSwitchStates(profile)) {

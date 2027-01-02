@@ -85,6 +85,8 @@ const getRangeValue = (profile: PowerProfile, key: RangeKey): number | null | un
       return profile.standbyPower;
     case "maxPower":
       return profile.maxPower;
+    case "maxLoadWatts":
+      return profile.deviceSpecs?.maxLoadWatts;
     case "lumens":
       return profile.deviceSpecs?.lumens;
     case "installationCount":

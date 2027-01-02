@@ -3,6 +3,7 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import { useState } from "react";
 import { Link } from "react-router";
 
+import { DATASET_LICENSE_URL } from "../../seo/dataset";
 import type { PowerProfile } from "../../types/PowerProfile";
 import { authorPath } from "../../utils/urlSlugs.mjs";
 import { GithubAvatar } from "../contributor/GithubAvatar";
@@ -54,3 +55,49 @@ export const Contributors = ({ authors }: Pick<PowerProfile, "authors">) =>
       )}
     </section>
   );
+
+const measurementLabels: Record<string, string> = {
+  standby_power: "Standby power",
+  standby_power_on: "Standby power when on",
+  lut: "Lookup table",
+  "multi_switch_config.power": "Relay power",
+  "fixed_config.power": "Fixed power",
+  "linear_config.power_curve": "Power curve",
+};
+
+export const MeasurementCredits = ({
+  measurementSources,
+}: Pick<PowerProfile, "measurementSources">) => {
+  if (!measurementSources?.length) return null;
+  return (
+    <section className="pc-sources" aria-label="Measurement sources">
+      <h2>Measurement sources</h2>
+      {measurementSources.map(({ type, name, url, credit, fields, measured_on }, i) => (
+        <p key={i}>
+          <strong>
+            {fields?.map((field) => measurementLabels[field] ?? field).join(", ") ??
+              "All measurements"}
+          </strong>
+          <br />
+          {type === "manufacturer_lab" ? "Lab measurements" : "Product specifications"} ·{" "}
+          {url ? <a href={url}>{name}</a> : name}
+          {measured_on && (
+            <>
+              {" "}
+              · <time dateTime={measured_on}>{measured_on}</time>
+            </>
+          )}
+          {credit && credit !== name && (
+            <>
+              <br />
+              {credit}
+            </>
+          )}
+        </p>
+      ))}
+      <p>
+        <a href={DATASET_LICENSE_URL}>CC BY 4.0</a>
+      </p>
+    </section>
+  );
+};

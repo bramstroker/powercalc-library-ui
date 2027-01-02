@@ -22,6 +22,10 @@ const exportRow = (profile: PowerProfile) => ({
   standby_power_w: profile.standbyPower ?? null,
   standby_power_estimated: profile.standbyPower == null ? null : !!profile.standbyPowerEstimated,
   standby_power_on_w: profile.standbyPowerOn ?? null,
+  max_load_w: profile.deviceSpecs?.maxLoadWatts ?? null,
+  power_monitoring: profile.deviceSpecs?.powerMonitoring ?? null,
+  metering_scope: profile.deviceSpecs?.meteringScope ?? null,
+  measurement_sources: profile.measurementSources ?? [],
   max_power_w: profile.maxPower ?? null,
   typical_power_w: profile.typicalPower ?? null,
   measure_method: profile.measureMethod ?? null,
@@ -40,10 +44,16 @@ const exportRow = (profile: PowerProfile) => ({
   profile_url: SITE_URL + profilePath(profile.manufacturer.dirName, profile.modelId),
 });
 
-const csvCell = (value: string | string[] | number | boolean | null) => {
+type ExportRow = ReturnType<typeof exportRow>;
+const csvCell = (value: ExportRow[keyof ExportRow]) => {
   if (value == null) return "";
-  if (typeof value !== "string" && !Array.isArray(value)) return String(value);
-  const text = Array.isArray(value) ? value.join(" | ") : value;
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  const text =
+    typeof value === "string"
+      ? value
+      : Array.isArray(value) && value.every((item) => typeof item === "string")
+        ? value.join(" | ")
+        : JSON.stringify(value);
   // Quoting alone does not stop spreadsheets from interpreting a label as a formula.
   const safe = /^\s*[=+@-]/u.test(text) ? "'" + text : text;
   return '"' + safe.replaceAll('"', '""') + '"';

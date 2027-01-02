@@ -47,3 +47,29 @@ describe("profile downloads", () => {
     expect(csv.endsWith("\r\n")).toBe(true);
   });
 });
+
+it("exports load ratings, meter scopes and scoped manufacturer credits", () => {
+  const source = {
+    type: "manufacturer_lab" as const,
+    name: "Example",
+    credit: "Example Labs",
+    fields: ["standby_power"],
+  };
+  const item = {
+    ...profile,
+    measurementSources: [source],
+    deviceSpecs: {
+      maxLoadWatts: 600,
+      powerMonitoring: true,
+      meteringScope: { power: "load_only" as const },
+    },
+  };
+  expect(JSON.parse(serializeProfiles([item], "json"))[0]).toMatchObject({
+    measurement_sources: [source],
+    max_load_w: 600,
+    metering_scope: { power: "load_only" },
+  });
+  const csv = serializeProfiles([item], "csv");
+  expect(csv).toContain("Example Labs");
+  expect(csv).toContain("load_only");
+});

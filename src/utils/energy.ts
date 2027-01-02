@@ -35,6 +35,11 @@ const isTradfriBulb = (profile: PowerProfile) =>
 
 export const originalMeasurement = (profile: PowerProfile) =>
   !profile.standbyPowerEstimated &&
+  !profile.measurementSources?.some(
+    (source) =>
+      source.type === "manufacturer_specification" &&
+      (!source.fields || source.fields.includes("standby_power")),
+  ) &&
   !profile.linkedProfile &&
   !/\bcopied from\b/i.test(profile.measureDescription ?? "");
 

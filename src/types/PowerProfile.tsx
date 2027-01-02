@@ -48,6 +48,23 @@ export type PowerRange = {
   max: number;
 };
 
+export type MeasurementSource = {
+  type: "manufacturer_lab" | "manufacturer_specification";
+  name: string;
+  credit?: string;
+  url?: string;
+  measured_on?: string;
+  fields?: string[];
+};
+
+export type ReadingScope = "load_only" | "load_and_device" | "configurable";
+export type MeteringScope = {
+  power?: ReadingScope;
+  energy?: ReadingScope;
+  notes?: string;
+  url?: string;
+};
+
 export type Connectivity =
   | "zigbee"
   | "wifi"
@@ -73,6 +90,7 @@ export type DeviceSpecs = {
   connectivity?: Connectivity[];
   maxLoadWatts?: number;
   powerMonitoring?: boolean;
+  meteringScope?: MeteringScope;
 };
 
 export type PowerProfile = {
@@ -87,8 +105,9 @@ export type PowerProfile = {
   updatedAt?: Date | null;
   createdAt: Date;
   description: string | null;
-  measureDevice: string;
-  measureMethod: string;
+  measurementSources?: MeasurementSource[];
+  measureDevice?: string;
+  measureMethod?: string;
   measureDescription: string | null;
   inputLabels?: string[];
   calculationStrategy: CalculationStrategy;

@@ -25,7 +25,13 @@ export const FACET_KEYS = [
 
 export type FacetKey = (typeof FACET_KEYS)[number];
 
-export const RANGE_KEYS = ["standbyPower", "maxPower", "lumens", "installationCount"] as const;
+export const RANGE_KEYS = [
+  "standbyPower",
+  "maxPower",
+  "maxLoadWatts",
+  "lumens",
+  "installationCount",
+] as const;
 
 export type RangeKey = (typeof RANGE_KEYS)[number];
 
@@ -64,6 +70,7 @@ export const FACET_LABELS: Record<FacetKey, string> = {
 export const RANGE_LABELS: Record<RangeKey, string> = {
   standbyPower: "Standby power",
   maxPower: "Max power",
+  maxLoadWatts: "Maximum connected load",
   lumens: "Light output",
   installationCount: "Installations",
 };
@@ -71,6 +78,7 @@ export const RANGE_LABELS: Record<RangeKey, string> = {
 export const RANGE_UNITS: Partial<Record<RangeKey, string>> = {
   standbyPower: "W",
   maxPower: "W",
+  maxLoadWatts: "W",
   lumens: "lm",
 };
 

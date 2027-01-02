@@ -680,3 +680,23 @@ describe("setup and power filters", () => {
     expect(filter({ discovery: ["automatic", "manual"] })).toEqual([automatic, manual]);
   });
 });
+
+it("filters by maximum connected load independently of consumption and excludes missing ratings", () => {
+  const plug = createProfile({
+    deviceType: DeviceType.SMART_SWITCH,
+    deviceSpecs: { maxLoadWatts: 2500 },
+    maxPower: 1,
+  });
+  const dimmer = createProfile({
+    deviceType: DeviceType.SMART_DIMMER,
+    deviceSpecs: { maxLoadWatts: 350 },
+  });
+  const profiles = [plug, dimmer, createProfile({ maxPower: 2500 })];
+  expect(computeRanges(profiles).maxLoadWatts).toEqual([350, 2500]);
+  expect(applyFilters(profiles, withFilters({ ranges: { maxLoadWatts: [600, 2500] } }))).toEqual([
+    plug,
+  ]);
+  expect(applyFilters(profiles, withFilters({ ranges: { maxLoadWatts: [350, 350] } }))).toEqual([
+    dimmer,
+  ]);
+});

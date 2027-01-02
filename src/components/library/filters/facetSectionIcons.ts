@@ -41,6 +41,7 @@ export const FACET_ICONS: Record<FacetKey, SvgIconComponent> = {
 export const RANGE_ICONS: Record<RangeKey, SvgIconComponent> = {
   standbyPower: BedtimeIcon,
   maxPower: BoltIcon,
+  maxLoadWatts: ElectricalServicesIcon,
   lumens: LightModeIcon,
   installationCount: HomeIcon,
 };

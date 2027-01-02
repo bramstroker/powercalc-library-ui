@@ -112,6 +112,14 @@ export const ManufacturerHero = ({
                 </Link>
               ),
             )}
+            {!!highlights?.labProfiles && (
+              <>
+                {" "}
+                {highlights.labProfiles}{" "}
+                {highlights.labProfiles === 1 ? "profile includes" : "profiles include"}{" "}
+                manufacturer lab data.
+              </>
+            )}
             {highlights?.standby && (
               <>
                 {" "}

@@ -90,6 +90,9 @@ const relatedLinks = (profiles: PowerProfile[]) => {
 
 // Compute once with the complete records, before the loader discards measurement provenance.
 export const manufacturerHighlights = (profiles: PowerProfile[]) => ({
+  labProfiles: profiles.filter((profile) =>
+    profile.measurementSources?.some((source) => source.type === "manufacturer_lab"),
+  ).length,
   standby: standbySummary(profiles),
   links: relatedLinks(profiles),
 });

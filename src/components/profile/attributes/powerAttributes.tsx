@@ -47,7 +47,7 @@ export const createPowerAttributes = (profile: PowerProfile): ProfileAttribute[]
     display: humanizeIdentifier,
   },
   {
-    label: "Connected load",
+    label: "Connected load in profile",
     value: profile.onlySelfUsage ? "Excluded" : null,
     group: "power",
   },

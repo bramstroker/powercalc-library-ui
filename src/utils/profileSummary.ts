@@ -24,6 +24,7 @@ export const profileSearchFields = (profile: PowerProfile) => {
       ? {
           socket: specs.socket,
           lumens: specs.lumens,
+          maxLoadWatts: specs.maxLoadWatts,
           formFactor: specs.formFactor,
           connectivity: specs.connectivity,
         }

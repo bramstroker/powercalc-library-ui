@@ -33,7 +33,7 @@ import { ExternalResources } from "./ExternalResources";
 import profileStyles from "./Profile.css?inline";
 import { DeviceDetails, ProfileAttributesTab } from "./ProfileAttributesTab";
 import { ProfileFeedback } from "./ProfileFeedback";
-import { Contributors, ModelId } from "./ProfileIdentity";
+import { Contributors, MeasurementCredits, ModelId } from "./ProfileIdentity";
 import { ProfileMetrics } from "./ProfileMetrics";
 import {
   cameraReadings,
@@ -385,8 +385,9 @@ const ProfilePage = ({ profile, summary, related, resources, powerData }: Props)
         </div>
         <aside className="pc-sidebar">
           <ProfileMetrics profile={profile} summary={summary} />
-          <DeviceDetails profile={profile} />
+          <DeviceDetails profile={effective} />
           <ProfileFeedback profile={effective} variant={combined ? undefined : selected} />
+          <MeasurementCredits measurementSources={effective.measurementSources} />
           <Contributors authors={profile.authors} />
           <Link to={DATASET_TERMS_PATH}>Profile data · CC BY 4.0 and attribution</Link>
           <ExternalResources links={resources} />
