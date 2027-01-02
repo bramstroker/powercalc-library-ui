@@ -7,14 +7,14 @@ type Device = Pick<PowerProfile, "manufacturer" | "modelId" | "deviceSpecs" | "p
 export type ResourceLink = { name: string; description: string; href: string };
 
 // Prerender only the matching URLs. The catalogue chunk is needed in the browser
-// only for a live Zigbee profile added after the last static build.
+// only for a live profile added after the last static build.
 export const profileResources = async (profile: Device): Promise<ResourceLink[]> => {
   const links = [];
+  const key = `${profile.manufacturer.dirName}/${profile.modelId}`;
   if (profile.deviceSpecs?.connectivity?.includes("zigbee")) {
     const { default: resources } = await import("../config/profileResources.json");
     const zigbee2mqtt: Record<string, string> = resources.zigbee2mqtt;
     const blakadder: Record<string, string> = resources.blakadder;
-    const key = `${profile.manufacturer.dirName}/${profile.modelId}`;
     if (zigbee2mqtt[key]) {
       links.push({
         name: "Zigbee2MQTT",
@@ -28,6 +28,25 @@ export const profileResources = async (profile: Device): Promise<ResourceLink[]>
         description: "Zigbee compatibility",
         href: `https://zigbee.blakadder.com/${blakadder[key]}.html`,
       });
+    }
+  }
+  if (profile.deviceSpecs?.connectivity?.includes("matter")) {
+    const { default: resources } = await import("../config/matterResources.json");
+    const devices: Record<string, { csa: string; matterAlpha: string }> = resources;
+    const device = devices[key];
+    if (device) {
+      links.push(
+        {
+          name: "Matter (CSA)",
+          description: "Official Matter certification",
+          href: `https://csa-iot.org/csa_product/${device.csa}/`,
+        },
+        {
+          name: "Matter Alpha",
+          description: "Device specifications and compatibility",
+          href: `https://www.matteralpha.com/${device.matterAlpha}`,
+        },
+      );
     }
   }
   if (profile.productUrl) {
