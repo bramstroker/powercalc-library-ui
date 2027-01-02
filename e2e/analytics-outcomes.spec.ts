@@ -54,7 +54,17 @@ for (const width of [320, 1280]) {
     await expect(
       page.getByRole("region", { name: "Profile downloads" }).getByRole("listitem"),
     ).toHaveCount(3);
+    const repairs = page.getByRole("region", { name: "Repair resolution" });
+    await expect(repairs).toContainText("500 installations");
+    await expect(repairs).toContainText("40% of initial repairs");
+    await expect(repairs).toContainText("60% of initial repairs");
+    await expect(repairs).toContainText("10% of current repairs");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    for (const interval of [3, 7]) {
+      await repairs.getByRole("button", { name: interval + " days" }).click();
+      await expect(repairs).toContainText("No paired reports yet");
+      await expect(repairs).not.toContainText("%");
+    }
   });
 }
 
@@ -97,4 +107,72 @@ test("uses counts from the sensor endpoint and keeps dedicated reports out of se
   await expect(page.getByRole("region", { name: "Primary sources" })).toContainText(
     "No counts reported yet.",
   );
+});
+
+test("uses UTC pairs for each interval and distinguishes zero repairs from no data", async ({
+  page,
+}) => {
+  await page.route("**/analytics/sensors", (route) =>
+    route.fulfill({
+      json: [{ dimension: "by_repair_type", key_name: "missing_source", count: 14 }],
+    }),
+  );
+  const sample = {
+    captured_at: "2027-01-02T00:05:00Z",
+    paired_installations: 4,
+    repairs_before: 0,
+    repairs_after: 0,
+    overlapping_repairs: 0,
+    affected_before: 0,
+    affected_after: 0,
+    affected_both: 0,
+  };
+  await page.route("**/analytics/repair-resolution", (route) =>
+    route.fulfill({
+      json: [
+        {
+          ...sample,
+          days: 1,
+          repairs_before: 5,
+          repairs_after: 3,
+          overlapping_repairs: 2,
+          affected_before: 3,
+          affected_after: 2,
+          affected_both: 1,
+        },
+        { ...sample, days: 3, repairs_after: 2, affected_after: 1 },
+        { ...sample, days: 7, paired_installations: 0 },
+      ],
+    }),
+  );
+  await page.goto("/analytics/sensor-health");
+  const repair = page.getByRole("region", { name: "Repair resolution" });
+  await expect(repair).toContainText("Down 2 (40%)");
+  await expect(repair).toContainText("2 of 3 affected installations (66.67%)");
+  await expect(repair).toContainText("1 installation went from none");
+  await expect(repair).toContainText("33.33% of current repairs");
+  await repair.getByRole("button", { name: "3 days" }).click();
+  await expect(repair).toContainText("Dec 30");
+  await expect(repair).toContainText("No initial repairs");
+  await expect(repair).toContainText("100% of current repairs");
+  await expect(repair).not.toContainText(/NaN|Infinity|0 of 0/);
+  await repair.getByRole("button", { name: "7 days" }).click();
+  await expect(repair).toContainText("No paired reports yet");
+  await expect(repair).not.toContainText("%");
+});
+
+test("keeps the existing health report visible when repair comparisons are unavailable", async ({
+  page,
+}) => {
+  await page.route("**/analytics/sensors", (route) =>
+    route.fulfill({
+      json: [{ dimension: "by_repair_type", key_name: "missing_source", count: 14 }],
+    }),
+  );
+  await page.route("**/analytics/repair-resolution", (route) => route.fulfill({ status: 503 }));
+  await page.goto("/analytics/sensor-health");
+  await expect(page.getByRole("region", { name: "Repair resolution" })).toContainText(
+    "temporarily unavailable",
+  );
+  await expect(page.getByRole("region", { name: "Open repairs" })).toContainText("14");
 });

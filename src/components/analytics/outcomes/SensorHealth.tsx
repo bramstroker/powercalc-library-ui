@@ -9,6 +9,7 @@ import { DistributionBars } from "../DistributionBars";
 import { type Counts, healthDimensions } from "./counts";
 import { OutcomeCard } from "./OutcomeCard";
 import { OutcomeReport } from "./OutcomeReport";
+import { RepairResolution } from "./RepairResolution";
 
 const states = [
   ["available", "Available", "success.main"],
@@ -114,7 +115,7 @@ export const SensorHealth = () => (
         : undefined
     }
   >
-    {(counts) => (
+    {(counts, preview) => (
       <>
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, md: 6 }}>
@@ -154,6 +155,7 @@ export const SensorHealth = () => (
           Each ranking scales to its largest visible count. Repairs exclude dismissed and hidden
           issues.
         </Typography>
+        <RepairResolution preview={preview} />
         <OutcomeCard
           title="Profile downloads"
           unit="operations"

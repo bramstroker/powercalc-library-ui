@@ -13,7 +13,7 @@ type Props = {
   description: string;
   dimensions: string[];
   example?: ReportCounts;
-  children: (counts: ReportCounts) => ReactNode;
+  children: (counts: ReportCounts, preview: boolean) => ReactNode;
 };
 
 export const OutcomeReport = ({ title, description, dimensions, example, children }: Props) => {
@@ -31,10 +31,10 @@ export const OutcomeReport = ({ title, description, dimensions, example, childre
         )}
         {Object.keys(counts).length ? (
           <>
-            {children(counts)}
+            {children(counts, Boolean(preview))}
             <Typography variant="caption" color="text.secondary">
-              Counts come from the latest report per installation. The number of installations
-              reporting each field is not available.
+              Unless a comparison is shown, counts come from the latest report per installation. The
+              number of installations reporting each field can vary.
             </Typography>
           </>
         ) : (

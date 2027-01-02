@@ -8,6 +8,7 @@ import {
   fetchLanguages,
   fetchMissingProfiles,
   fetchProfiles,
+  fetchRepairResolution,
   fetchSensors,
   fetchSummary,
   fetchTimeseries,
@@ -22,6 +23,7 @@ const dateKey = (date: Date) => date.toISOString().slice(0, 10);
 
 export const analyticsQueryKeys = {
   summary: [...ANALYTICS_QUERY_ROOT, "summary"] as const,
+  repairResolution: [...ANALYTICS_QUERY_ROOT, "repair-resolution"] as const,
   sensorDimensions: [...ANALYTICS_QUERY_ROOT, "sensor-dimensions"] as const,
   missingProfiles: [...ANALYTICS_QUERY_ROOT, "missing-profiles"] as const,
   configurationStats: [...ANALYTICS_QUERY_ROOT, "configuration-stats"] as const,
@@ -48,6 +50,13 @@ export const dailySummaryQuery = () =>
     queryKey: analyticsQueryKeys.summary,
     queryFn: fetchSummary,
     staleTime: DAILY_STALE_TIME_MS,
+  });
+
+export const repairResolutionQuery = () =>
+  queryOptions({
+    queryKey: analyticsQueryKeys.repairResolution,
+    queryFn: fetchRepairResolution,
+    retry: false,
   });
 
 export const sensorDimensionsQuery = () =>
