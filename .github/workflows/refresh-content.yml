@@ -64,13 +64,17 @@ jobs:
           mkdir -p documents
           docker compose cp library_ui:/usr/share/nginx/html/.content-manifest.json documents/previous-manifest.json
           docker compose cp library_ui:/usr/share/nginx/html/.redirects.json documents/previous-redirects.json
+          # SSH streams this script on stdin. Compose would consume the following
+          # publish commands as container input and exit successfully after rendering.
           docker compose run --rm --user "$(id -u):$(id -g)" \
-            -e LIBRARY_API_URL="https://raw.githubusercontent.com/bramstroker/homeassistant-powercalc/$1/profile_library/library.json" renderer
+            -e LIBRARY_API_URL="https://raw.githubusercontent.com/bramstroker/homeassistant-powercalc/$1/profile_library/library.json" renderer </dev/null
           docker compose cp documents/delta/. library_ui:/usr/share/nginx/html/
           docker compose exec -T library_ui sh -c 'while IFS= read -r file; do rm -f "/usr/share/nginx/html/$file"; done' < documents/removed.txt
           docker compose cp documents/nginx-redirects.conf library_ui:/etc/nginx/conf.d/00-legacy-redirects-map.conf
-          docker compose exec -T library_ui nginx -t
-          docker compose exec -T library_ui nginx -s reload
+          docker compose exec -T library_ui nginx -t </dev/null
+          docker compose exec -T library_ui nginx -s reload </dev/null
+          # Make the plan retrievable only once the serving container has the new files.
+          mv documents/cache-plan.json documents/published-cache-plan.json
           ENDSSH
 
       - name: Retrieve changed URL manifest
@@ -79,7 +83,7 @@ jobs:
             -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
             -o UserKnownHostsFile="$RUNNER_TEMP/powercalc-deploy-ssh/known_hosts" \
-            ${{ secrets.SSH_USER }}@${{ secrets.REMOTE_SERVER_ADDRESS }}:${{ secrets.REMOTE_SERVER_PATH }}/documents/cache-plan.json \
+            ${{ secrets.SSH_USER }}@${{ secrets.REMOTE_SERVER_ADDRESS }}:${{ secrets.REMOTE_SERVER_PATH }}/documents/published-cache-plan.json \
             "$RUNNER_TEMP/library-cache-plan.json"
 
       - name: Setup Node.js
